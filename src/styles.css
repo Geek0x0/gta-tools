@@ -1502,6 +1502,45 @@ a.row-pin:focus-visible {
   min-height: 44px;
 }
 
+.collection-strip {
+  position: absolute;
+  z-index: 1000;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 4px 4px 12px;
+  min-width: 0;
+}
+
+.collection-info {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: none;
+  white-space: nowrap;
+}
+
+.collection-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.collection-list::-webkit-scrollbar {
+  display: none;
+}
+
+.collection-list .fc-chip {
+  flex: none;
+}
+
 .route-info {
   display: flex;
   flex-wrap: wrap;
@@ -1603,7 +1642,8 @@ a.row-pin:focus-visible {
     bottom: 40px;
   }
 
-  .route-strip {
+  .route-strip,
+  .collection-strip {
     left: 12px;
     right: 12px;
     bottom: 40px;

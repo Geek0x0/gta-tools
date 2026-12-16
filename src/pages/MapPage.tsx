@@ -13,6 +13,7 @@ import { SAFES_CATEGORY } from "../lib/guide";
 import { parseSafe } from "../lib/safe";
 import type { PlaceIndex } from "../lib/places";
 import { buildRoute, routeLength } from "../lib/route";
+import { resolveMapCollection } from "../lib/mapCollection";
 import { setBase, setCats, setLabels, toggleFound, useProgress } from "../lib/store";
 import type { BaseMap } from "../lib/store";
 
@@ -120,6 +121,8 @@ function MapView({ places }: { places: PlacesData }) {
   const [params] = useSearchParams();
   const place = params.get("place");
   const routeParam = params.get("route");
+  const pointsParam = params.get("points");
+  const catParam = params.get("cat");
   const navigate = useNavigate();
   const wide = useMediaQuery("(min-width: 900px)");
   const { data: regions } = useAsync(loadRegions);
@@ -146,8 +149,24 @@ function MapView({ places }: { places: PlacesData }) {
   const base: BaseMap = hdFailed && stored !== "aerial" ? "aerial" : stored;
 
   const routeCat = routeParam && catMeta.has(routeParam) ? routeParam : null;
+  const collection = useMemo(
+    () => resolveMapCollection({ route: routeParam, place, points: pointsParam, cat: catParam }, index),
+    [routeParam, place, pointsParam, catParam, index],
+  );
   const visible = useMemo(() => {
     const out: { p: PlacePoint; color: string; trackable: boolean; found: boolean }[] = [];
+    if (collection) {
+      for (const p of collection.points) {
+        const meta = catMeta.get(p.c);
+        out.push({
+          p,
+          color: meta?.color ?? "#888",
+          trackable: !!(p.tr ?? meta?.track),
+          found: foundSet.has(p.k),
+        });
+      }
+      return out;
+    }
     for (const cat of routeCat ? [routeCat] : enabled) {
       const meta = catMeta.get(cat);
       const color = meta?.color ?? "#888";
@@ -158,8 +177,8 @@ function MapView({ places }: { places: PlacesData }) {
       }
     }
     return out;
-  }, [enabled, foundSet, hideFound, pointsByCat, catMeta, routeCat]);
-  const clustered = !routeCat && zoom <= CLUSTER_MAX_ZOOM && visible.length > CLUSTER_MIN_POINTS;
+  }, [collection, enabled, foundSet, hideFound, pointsByCat, catMeta, routeCat]);
+  const clustered = !routeCat && !collection && zoom <= CLUSTER_MAX_ZOOM && visible.length > CLUSTER_MIN_POINTS;
 
   const stops = useMemo(() => {
     if (!routeCat) {
@@ -297,7 +316,7 @@ function MapView({ places }: { places: PlacesData }) {
               bubblingMouseEvents: false,
             },
       )
-        .on("click", () => setSelectedKey(p.k))
+        .on("click", () => (collection ? focusPoint(p) : setSelectedKey(p.k)))
         .addTo(root);
       markers.push(marker);
     };
@@ -326,7 +345,7 @@ function MapView({ places }: { places: PlacesData }) {
     return () => {
       root.remove();
     };
-  }, [visible, base, clustered, clustered ? zoom : -1]);
+  }, [visible, base, clustered, clustered ? zoom : -1, collection]);
 
   useEffect(() => {
     const radius = markerRadius(zoom);
@@ -367,6 +386,26 @@ function MapView({ places }: { places: PlacesData }) {
     const first = index.trackableByCat.get(routeCat) ?? [];
     if (first.length) mapRef.current?.fitBounds(L.latLngBounds(first.map((p) => L.latLng(p.y, p.x))).pad(0.1));
   }, [routeCat]);
+
+  useEffect(() => {
+    if (!collection) return;
+    const missing = [...new Set(collection.points.map((p) => p.c))].filter((c) => !enabled.has(c));
+    if (missing.length) setCats([...enabledList, ...missing]);
+  }, [collection]);
+
+  useEffect(() => {
+    if (!collection) return;
+    if (collection.points.length === 1) {
+      const p = collection.points[0];
+      setSelectedKey(p.k);
+      mapRef.current?.flyTo(L.latLng(p.y, p.x), 6);
+    } else {
+      setSelectedKey(null);
+      mapRef.current?.fitBounds(
+        L.latLngBounds(collection.points.map((p) => L.latLng(p.y, p.x))).pad(0.1),
+      );
+    }
+  }, [collection]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -421,7 +460,7 @@ function MapView({ places }: { places: PlacesData }) {
   return (
     <div className="map-page">
       {wide && <div className="map-panel">{panel}</div>}
-      <div className={`map-wrap${routeCat ? " with-strip" : ""}`}>
+      <div className={`map-wrap${routeCat || collection ? " with-strip" : ""}`}>
         <div ref={containerRef} className="map" style={{ background: BACKGROUNDS[base] }} />
         {hdFailed && stored !== "aerial" && <div className="fc map-notice">高清底图加载失败，已切换到卫星图</div>}
         <ScrollRow className="quick" role="group">
@@ -431,8 +470,8 @@ function MapView({ places }: { places: PlacesData }) {
             return (
               <button
                 key={q.label}
-                className={`fc fc-chip${on && !routeCat ? " on" : ""}`}
-                disabled={!!routeCat}
+                className={`fc fc-chip${on && !routeCat && !collection ? " on" : ""}`}
+                disabled={!!routeCat || !!collection}
                 onClick={() => setCats(ids)}
               >
                 {q.label}
@@ -486,6 +525,34 @@ function MapView({ places }: { places: PlacesData }) {
                 <Icon name="close" size={20} />
               </button>
             </div>
+          </div>
+        )}
+        {collection && (
+          <div className="fc collection-strip">
+            <div className="collection-info">
+              <strong>
+                {collection.kind === "category"
+                  ? (collection.categoryId && catMeta.get(collection.categoryId)?.zh) || "点位集合"
+                  : "匹配点位"}
+              </strong>
+              <span className="muted">
+                <span className="num">{collection.points.length}</span> 个点位
+              </span>
+            </div>
+            <ScrollRow className="collection-list">
+              {collection.points.map((p) => (
+                <button
+                  key={p.k}
+                  className={`fc-chip${selectedKey === p.k ? " on" : ""}`}
+                  onClick={() => focusPoint(p)}
+                >
+                  {p.n}
+                </button>
+              ))}
+            </ScrollRow>
+            <button className="fc-icon" aria-label="退出" onClick={() => navigate("/map")}>
+              <Icon name="close" size={20} />
+            </button>
           </div>
         )}
         {selected && <PointCard point={selected} meta={catMeta.get(selected.c)} onClose={() => setSelectedKey(null)} />}
