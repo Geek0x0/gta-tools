@@ -833,11 +833,13 @@ function FilterPanel(props: {
             </button>
           </div>
           {places.groups.map((g) => {
-            const ids = g.categories.map((c) => c.id);
+            const cats = g.categories.filter((c) => !c.hidden);
+            if (cats.length === 0) return null;
+            const ids = cats.map((c) => c.id);
             const on = ids.filter((id) => enabled.has(id)).length;
             const t = ids.reduce((n, id) => n + (trackableByCat.get(id)?.length ?? 0), 0);
             const f = ids.reduce((n, id) => n + (foundCounts.get(id) ?? 0), 0);
-            const total = g.categories.reduce((n, c) => n + c.count, 0);
+            const total = cats.reduce((n, c) => n + c.count, 0);
             const isOpen = open.has(g.id);
             return (
               <section key={g.id} className="group">
@@ -872,7 +874,7 @@ function FilterPanel(props: {
                   </label>
                 </div>
                 {isOpen &&
-                  g.categories.map((c) => {
+                  cats.map((c) => {
                     const ct = trackableByCat.get(c.id)?.length ?? 0;
                     return (
                       <label key={c.id} className="toggle sub">

@@ -161,6 +161,10 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
   const [openId, setOpenId] = useNavState<string | null>("open", null);
   const open = (data?.vehicles ?? []).find((v) => v.id === openId) ?? null;
   const openTarget = open && places ? vehicleTarget(open, places) : null;
+  const mapLabel =
+    openTarget?.kind === "category" && places
+      ? `查看 ${places.points.filter((p) => p.c === openTarget.categoryId).length} 个点位`
+      : undefined;
 
   const inGroup = useMemo(() => (data?.vehicles ?? []).filter((v) => group === "all" || v.g === group), [data, group]);
   const classes = useMemo(() => [...new Set(inGroup.map((v) => v.c))], [inGroup]);
@@ -227,7 +231,7 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
             <Ratings r={open.r} labels={taxonomy.vehicles.ratings} />
           </MediaDetail>
         ),
-        actions: openTarget ? <MapTargetLink target={openTarget} /> : null,
+        actions: openTarget ? <MapTargetLink target={openTarget} label={mapLabel} /> : null,
       }}
     >
       <Paged items={list} limit={limit} onMore={more} className="grid media">

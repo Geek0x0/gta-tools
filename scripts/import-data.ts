@@ -36,6 +36,16 @@ import { buildTextDict } from "./lib/text.ts";
 import { buildVehicles, buildWeapons } from "./lib/vehicles.ts";
 import type { RawEquipment, RawVehicle, RawWeapon } from "./lib/vehicles.ts";
 
+interface CuratedVehicleLocation {
+  key: string;
+  name: string;
+  nameZh: string;
+  x: number;
+  y: number;
+  desc?: string;
+  source?: string;
+}
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cacheDir = join(root, ".cache");
 
@@ -343,6 +353,24 @@ const readGtavimap = async <T>(rel: string) => JSON.parse((await cachedGtavimap(
 const datasetList = await readGtavimap<{ datasets: { path: string }[] }>("data/datasets.json");
 const datasets: RawDatasetCategory[][] = [];
 for (const d of datasetList.datasets) datasets.push(await readGtavimap<RawDatasetCategory[]>(d.path));
+const curatedVehicles = await readSpec<CuratedVehicleLocation[]>("vehicle-locations.json");
+if (curatedVehicles.length) {
+  datasets.push([
+    {
+      key: "standout_vehicles",
+      group: "vehicles",
+      collectible: false,
+      markers: curatedVehicles.map((p) => ({
+        key: p.key,
+        x: p.x,
+        y: p.y,
+        name: p.name,
+        nameZh: p.nameZh,
+        desc: p.desc,
+      })),
+    },
+  ]);
+}
 const en = await readGtavimap<Locale>("locales/en.json");
 const zh = await readGtavimap<Locale>("locales/zh-Hans.json");
 
@@ -356,7 +384,16 @@ for (const c of summary.perCategory) {
   landmarks.push({ slug: c.slug, name: c.name, items: file.items });
 }
 
-const places = buildPlaces({ datasets, landmarks, en, zh, spec: placesSpec, dict });
+const vehicles = buildVehicles(jsonl<RawVehicle>(vehicleFiles, "menu_vehicles.jsonl"), taxonomy.vehicles, dict);
+const places = buildPlaces({
+  datasets,
+  landmarks,
+  en,
+  zh,
+  spec: placesSpec,
+  dict,
+  vehicleNames: vehicles.vehicles.map((v) => v.en),
+});
 const catalog = buildCatalog({
   clothingGroups: jsonl(shops, "catalog_clothing_groups.jsonl"),
   clothing: jsonl(shops, "catalog_clothing.jsonl"),
@@ -388,7 +425,6 @@ const gangs = buildGangs(jsonl<RawGangOp>(menus, "gang_operations.jsonl"), place
 const cheats = buildCheats(jsonl<RawCheat>(menus, "cheats.jsonl"), dict);
 const animals = buildAnimals(jsonl<RawAnimal>(animalFiles, "menu_animals.jsonl"), dict);
 
-const vehicles = buildVehicles(jsonl<RawVehicle>(vehicleFiles, "menu_vehicles.jsonl"), taxonomy.vehicles, dict);
 const weapons = buildWeapons(
   jsonl<RawWeapon>(weaponFiles, "menu_weapons.jsonl"),
   jsonl<RawEquipment>(menus, "equipment.jsonl"),

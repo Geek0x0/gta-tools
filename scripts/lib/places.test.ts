@@ -18,6 +18,7 @@ const spec: PlacesSpec = {
   gtavimapSnapshot: "2026-01-01",
   groups: [
     { id: "exploration", color: "#111111", defaultOn: true },
+    { id: "vehicles", color: "#444444", defaultOn: false },
     { id: "empty", color: "#222222", defaultOn: false },
     { id: "landmarks", en: "Landmarks", zh: "地标", color: "#333333", defaultOn: false },
   ],
@@ -26,6 +27,7 @@ const spec: PlacesSpec = {
 
 const en = {
   "base.exploration.name": "Exploration",
+  "base.vehicles.name": "Vehicles",
   "base.empty.name": "Empty",
   "base.shards.name": "Shards",
   "base.shards.marker_name": "Shard",
@@ -39,6 +41,7 @@ const en = {
 };
 const zh = {
   "base.exploration.name": "探索",
+  "base.vehicles.name": "载具",
   "base.shards.name": "碎片",
   "base.own.name": "自有名称",
   "base.stuff.desc": "中文描述",
@@ -56,8 +59,8 @@ const landmarks: LandmarkCategory[] = [
   },
 ];
 
-function run(dataset: RawDatasetCategory[][]) {
-  return buildPlaces({ datasets: dataset, landmarks, en, zh, spec, dict });
+function run(dataset: RawDatasetCategory[][], vehicleNames?: string[]) {
+  return buildPlaces({ datasets: dataset, landmarks, en, zh, spec, dict, vehicleNames });
 }
 
 const shards: RawDatasetCategory = {
@@ -87,7 +90,7 @@ describe("buildPlaces", () => {
   ]);
   const point = (k: string) => data.points.find((p) => p.k === k)!;
 
-  it("keeps spec order, drops empty groups and skips vehicle groups and hidden markers", () => {
+  it("keeps spec order, drops empty groups and skips unmatched vehicle groups and hidden non-vehicle markers", () => {
     expect(data.groups.map((g) => g.id)).toEqual(["exploration", "landmarks"]);
     expect(data.snapshot).toBe("2026-01-01");
     expect(data.groups[0]).toMatchObject({ en: "Exploration", zh: "探索", defaultOn: true });
@@ -129,6 +132,59 @@ describe("buildPlaces", () => {
     expect(point("lm1")).toMatchObject({ n: "阳光码头", e: "Sunny Pier", s: "gtadb", a: "Vice County \u00b7 海滩镇" });
     expect(point("lm2")).toMatchObject({ n: "Unknown Place", s: "gtadb" });
     expect("e" in point("lm2")).toBe(false);
+  });
+
+  it("maps catalog-matched native vehicle categories into vehicles and keeps hidden spawn markers", () => {
+    const vehicleEn = {
+      ...en,
+      "base.native_vehicle_model_test.name": "Test Car",
+      "base.contact.name": "Contact",
+    };
+    const vehicleZh = {
+      ...zh,
+      "base.native_vehicle_model_test.name": "测试车",
+      "base.contact.name": "联系人",
+    };
+    const data = buildPlaces({
+      datasets: [
+        [
+          {
+            key: "native_vehicle_model_test",
+            group: "native_vehicle_cars_test",
+            markers: [
+              { key: "v1", x: 1, y: 2 },
+              { key: "v2", x: 3, y: 4, hidden: true },
+            ],
+          },
+          {
+            key: "native_vehicle_model_unmatched",
+            group: "native_vehicle_cars_test",
+            markers: [{ key: "vx", x: 0, y: 0 }],
+          },
+          {
+            key: "contact",
+            group: "vehicles",
+            collectible: true,
+            markers: [{ key: "c1", x: 5, y: 6, hidden: true, name: "Hidden Car", nameZh: "隐藏车", desc: "desc" }],
+          },
+        ],
+      ],
+      landmarks,
+      en: vehicleEn,
+      zh: vehicleZh,
+      spec,
+      dict,
+      vehicleNames: ["Test Car"],
+    });
+    const vehicles = data.groups.find((g) => g.id === "vehicles")!;
+    expect(vehicles.categories).toEqual([
+      { id: "native_vehicle_model_test", en: "Test Car", zh: "测试车", count: 2, track: false, hidden: true },
+      { id: "contact", en: "Contact", zh: "联系人", count: 1, track: true },
+    ]);
+    expect(data.points.find((p) => p.k === "v1")).toMatchObject({ n: "测试车", e: "Test Car" });
+    expect(data.points.some((p) => p.k === "v2")).toBe(true);
+    expect(data.points.find((p) => p.k === "c1")).toMatchObject({ n: "隐藏车", e: "Hidden Car", d: "desc" });
+    expect(data.points.some((p) => p.k === "vx")).toBe(false);
   });
 
   it("throws for an unknown group or a missing category name", () => {

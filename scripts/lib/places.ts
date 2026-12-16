@@ -1,5 +1,6 @@
 import type { PlaceCategory, PlaceGroup, PlacePoint, PlacesData } from "../../src/data/types.ts";
 import type { TextDict } from "./text.ts";
+import { normalizeName } from "../../src/lib/norm.ts";
 
 export interface PlacesSpec {
   gtavimapSnapshot: string;
@@ -14,6 +15,9 @@ export interface RawMarker {
   x: number;
   y: number;
   hidden?: boolean;
+  name?: string;
+  nameZh?: string;
+  desc?: string;
   i18nKey?: string;
   descriptionI18nKey?: string;
   doorCode?: string;
@@ -79,24 +83,38 @@ export function buildPlaces(input: {
   zh: Locale;
   spec: PlacesSpec;
   dict: TextDict;
+  vehicleNames?: Iterable<string>;
 }): PlacesData {
   const { en: EN, zh: ZH, spec, dict } = input;
+  const vehicleNames = new Set([...(input.vehicleNames ?? [])].map(normalizeName));
 
   const nearestArea = nearestAreaFinder(input.landmarks);
 
   const cats = new Map<
     string,
-    { group: string; collectible: boolean; i18nKey: string; markers: RawMarker[] }
+    { group: string; collectible: boolean; i18nKey: string; markers: RawMarker[]; hidden: boolean }
   >();
   for (const dataset of input.datasets) {
     for (const c of dataset) {
-      if ((c.group || "").startsWith("native_vehicle_")) continue;
+      const isNativeVehicle = (c.group || "").startsWith("native_vehicle_");
+      if (isNativeVehicle) {
+        const categoryName = lookup(EN, `base.${c.i18nKey || c.key}.name`);
+        if (!categoryName || !vehicleNames.has(normalizeName(categoryName))) continue;
+      }
+      const group = isNativeVehicle ? "vehicles" : c.group;
       let e = cats.get(c.key);
       if (!e) {
-        e = { group: c.group, collectible: c.collectible === true, i18nKey: c.i18nKey || c.key, markers: [] };
+        e = {
+          group,
+          collectible: c.collectible === true,
+          i18nKey: c.i18nKey || c.key,
+          markers: [],
+          hidden: isNativeVehicle,
+        };
         cats.set(c.key, e);
       }
-      e.markers.push(...c.markers.filter((m) => !m.hidden));
+      const includeHidden = group === "vehicles";
+      e.markers.push(...c.markers.filter((m) => includeHidden || !m.hidden));
     }
   }
 
@@ -113,16 +131,18 @@ export function buildPlaces(input: {
     const cen = lookup(EN, `base.${c.i18nKey}.name`);
     if (!cen) throw new Error(`no name for category ${ck}`);
     const czh = lookup(ZH, `base.${c.i18nKey}.name`) || cen;
-    group.categories.push({ id: ck, en: cen, zh: czh, count: c.markers.length, track: c.collectible });
+    const category: PlaceCategory = { id: ck, en: cen, zh: czh, count: c.markers.length, track: c.collectible };
+    if (c.hidden) category.hidden = true;
+    group.categories.push(category);
 
     for (const m of c.markers) {
       const own = `base.${m.i18nKey || m.key}.name`;
-      const ownEn = lookup(EN, own);
+      const ownEn = m.name ?? lookup(EN, own);
       let en: string;
       let zh: string;
       if (ownEn) {
         en = ownEn;
-        zh = lookup(ZH, own) || dict.enToZh(ownEn) || ownEn;
+        zh = m.nameZh ?? (lookup(ZH, own) || dict.enToZh(ownEn) || ownEn);
       } else {
         en = lookup(EN, `base.${ck}.marker_name`) || cen;
         zh = lookup(ZH, `base.${ck}.marker_name`) || czh;
@@ -132,7 +152,7 @@ export function buildPlaces(input: {
       const area = nearestArea(m.x, m.y);
       if (area) p.a = areaToZh(area, dict);
       const dk = `base.${m.descriptionI18nKey || m.key}.desc`;
-      const d = lookup(ZH, dk) || lookup(EN, dk);
+      const d = m.desc ?? (lookup(ZH, dk) || lookup(EN, dk));
       if (d) p.d = d;
       const hk = `base.${m.key}.hint`;
       const h = lookup(ZH, hk) || lookup(EN, hk);

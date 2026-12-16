@@ -1,5 +1,8 @@
 import type { Animal, ClothingItem, PlacePoint, PlacesData, Store, Vehicle } from "../data/types";
 import taxonomy from "../../scripts/spec/catalog-taxonomy.json";
+import { normalizeName } from "./norm";
+
+export { normalizeName } from "./norm";
 
 export type MapTarget =
   | { kind: "point"; key: string }
@@ -12,15 +15,14 @@ export const WEAPON_TARGET: MapTarget = { kind: "category", categoryId: "native_
 
 const WATCH_CATEGORY = "native_luxury_watches";
 const FISHING_CATEGORY = "native_fishing_hotspots";
-const VEHICLE_CATEGORIES = new Set(["native_vehicle_spawns", "standout_vehicles"]);
-
-export function normalizeName(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/['’"]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
+const SPECIAL_VEHICLE_CATEGORIES = new Set([
+  "native_vehicle_spawns",
+  "standout_vehicles",
+  "randy_vehicles",
+  "moses_vehicles",
+  "native_wyman_cars",
+]);
+const SPAWN_CATEGORY_PREFIX = "native_vehicle_model_";
 
 export function mapTargetHref(target: MapTarget): string {
   switch (target.kind) {
@@ -71,12 +73,48 @@ export function clothingTarget(item: ClothingItem, places: PlacesData, stores: S
   return targetFromKeys(chosen.map((s) => s.place as string));
 }
 
+function vehiclePointName(value: string): string {
+  return value.replace(/\s+-\s+\d+\/\d+$/, "").trim();
+}
+
+function hasYearPrefix(value: string): boolean {
+  return /^['’]?\d{2}\s+/.test(value);
+}
+
+function stripYearPrefix(value: string): string {
+  return value.replace(/^['’]?\d{2}\s+/, "");
+}
+
+function vehicleNamesMatch(pointName: string, itemName: string): boolean {
+  const point = vehiclePointName(pointName);
+  const item = vehiclePointName(itemName);
+  if (normalizeName(point) === normalizeName(item)) return true;
+  if (hasYearPrefix(point) === hasYearPrefix(item)) return false;
+  return normalizeName(stripYearPrefix(point)) === normalizeName(stripYearPrefix(item));
+}
+
 export function vehicleTarget(item: Vehicle, places: PlacesData): MapTarget | null {
-  const matches = matchPointsByName(
-    places.points.filter((p) => VEHICLE_CATEGORIES.has(p.c)),
-    item.en,
+  const vehiclePoints = places.points.filter(
+    (p) => SPECIAL_VEHICLE_CATEGORIES.has(p.c) || p.c.startsWith(SPAWN_CATEGORY_PREFIX),
   );
-  return targetFromKeys(matches.map((p) => p.k));
+  const specialMatches = vehiclePoints.filter(
+    (p) => SPECIAL_VEHICLE_CATEGORIES.has(p.c) && vehicleNamesMatch(p.e ?? p.n, item.en),
+  );
+  if (specialMatches.length > 0) return targetFromKeys(specialMatches.map((p) => p.k));
+
+  const byCategory = new Map<string, PlacePoint[]>();
+  for (const p of vehiclePoints) {
+    if (!p.c.startsWith(SPAWN_CATEGORY_PREFIX) || !vehicleNamesMatch(p.e ?? p.n, item.en)) continue;
+    const list = byCategory.get(p.c);
+    if (list) list.push(p);
+    else byCategory.set(p.c, [p]);
+  }
+  if (byCategory.size === 0) return null;
+  if (byCategory.size === 1) {
+    const [categoryId, points] = [...byCategory.entries()][0];
+    return points.length === 1 ? { kind: "point", key: points[0].k } : { kind: "category", categoryId };
+  }
+  return targetFromKeys([...byCategory.values()].flatMap((points) => points.map((p) => p.k)));
 }
 
 export function animalTarget(item: Animal, places: PlacesData): MapTarget | null {

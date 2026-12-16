@@ -27,6 +27,8 @@ export interface PlaceCategory {
   count: number;
   /** Points of this category can be ticked as found (unless a point overrides it with `tr`). */
   track: boolean;
+  /** Internal vehicle spawn categories stay out of the map layer list. */
+  hidden?: boolean;
 }
 
 export interface PlacePoint {

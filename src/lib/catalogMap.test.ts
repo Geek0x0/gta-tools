@@ -87,6 +87,38 @@ describe("vehicleTarget", () => {
     expect(vehicleTarget(car("DriveShaft Gauntlet"), data)).toEqual({ kind: "point", key: "v2" });
     expect(vehicleTarget(car("Other Car"), data)).toBeNull();
   });
+
+  it("returns a category for regular spawn collections and a point for a unique spawn", () => {
+    const spawns = places([
+      pt("s1", "native_vehicle_model_a", "绝致刺刑官", "Declasse Impaler"),
+      pt("s2", "native_vehicle_model_a", "绝致刺刑官", "Declasse Impaler"),
+      pt("u1", "native_vehicle_model_b", "独特载具", "Unique Ride"),
+    ]);
+    expect(vehicleTarget(car("Declasse Impaler"), spawns)).toEqual({ kind: "category", categoryId: "native_vehicle_model_a" });
+    expect(vehicleTarget(car("Unique Ride"), spawns)).toEqual({ kind: "point", key: "u1" });
+  });
+
+  it("prefers contact/story/standout points over regular spawn collections", () => {
+    const mixed = places([
+      pt("r1", "randy_vehicles", "格兰馥玛佐路索", "Granforma Zorrusso"),
+      pt("s1", "native_vehicle_model_a", "格兰馥玛佐路索", "Granforma Zorrusso"),
+      pt("s2", "native_vehicle_model_a", "格兰馥玛佐路索", "Granforma Zorrusso"),
+    ]);
+    expect(vehicleTarget(car("Granforma Zorrusso"), mixed)).toEqual({ kind: "point", key: "r1" });
+  });
+
+  it("matches Wyman numbered cars and yearless contact names without conflating years", () => {
+    const special = places([
+      pt("w1", "native_wyman_cars", "曼巴GT - 1/4", "'64 Declasse Mamba GT - 1/4"),
+      pt("w2", "native_wyman_cars", "曼巴GT - 2/4", "'64 Declasse Mamba GT - 2/4"),
+      pt("h1", "moses_vehicles", "恶人", "Annis Hellion"),
+      pt("b1", "native_vehicle_model_buffalo", "07猛牛", "'07 Bravado Buffalo"),
+    ]);
+    expect(vehicleTarget(car("'64 Declasse Mamba GT"), special)).toEqual({ kind: "points", keys: ["w1", "w2"] });
+    expect(vehicleTarget(car("'95 Annis Hellion"), special)).toEqual({ kind: "point", key: "h1" });
+    expect(vehicleTarget(car("'19 Bravado Buffalo"), special)).toBeNull();
+    expect(vehicleTarget(car("'07 Bravado Buffalo"), special)).toEqual({ kind: "point", key: "b1" });
+  });
 });
 
 describe("animalTarget", () => {
