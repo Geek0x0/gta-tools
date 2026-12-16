@@ -5,6 +5,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unzipSync } from "fflate";
 import sharp from "sharp";
+import type { ClothingItem } from "../src/data/types.ts";
 import {
   AERIAL_HEIGHT,
   AERIAL_LEFT_PAD,
@@ -206,6 +207,49 @@ async function writeImages(zipSpec: { sha256: string }, load: () => Promise<Buff
   return n;
 }
 
+function isWebp(buf: Buffer): boolean {
+  return buf.length >= 12 && buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP";
+}
+
+async function writeWatchImages(
+  watches: ClothingItem[],
+  spec: Record<string, Record<string, string>>,
+): Promise<number> {
+  const entries = watches.flatMap((item) =>
+    item.v.map((v) => {
+      const url = spec[item.en]?.[v.en];
+      if (!url) throw new Error(`Missing watch image URL for ${item.en} / ${v.en || "(default)"}`);
+      return { id: v.id, url };
+    }),
+  );
+  if (new Set(entries.map((e) => e.id)).size !== entries.length) throw new Error("Duplicate watch variant id");
+  const sha = createHash("sha256").update(JSON.stringify(spec)).digest("hex");
+  const out = join(root, "public/img", "watches");
+  const current = await upToDate(out, sha, entries.length);
+  if (current !== null) return current;
+
+  const urls = [...new Set(entries.map((e) => e.url))];
+  const buffers = new Map<string, Buffer>();
+  for (let i = 0; i < urls.length; i += 8) {
+    await Promise.all(
+      urls.slice(i, i + 8).map(async (url) => {
+        const u = new URL(url);
+        const buf = await cached(url, join("watch-images", u.host, u.pathname.replace(/^\/+/, "")));
+        if (!isWebp(buf)) throw new Error(`Invalid WebP for ${url}`);
+        buffers.set(url, buf);
+      }),
+    );
+  }
+
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  for (const { id, url } of entries) {
+    await writeFile(join(out, `${id}.webp`), buffers.get(url)!);
+  }
+  await markSource(out, sha, entries.length);
+  return entries.length;
+}
+
 async function writeAerialTiles(spec: { sha256: string }, load: () => Promise<Buffer>): Promise<number> {
   const out = join(root, "public/tiles-aerial");
   const expected = Array.from({ length: AERIAL_MAX_ZOOM + 1 }, (_, z) => tileGrid(z)).reduce(
@@ -335,6 +379,11 @@ mergeSwatches(
   (JSON.parse(viData.toString("utf8")) as { items: SwatchItem[] }).items,
   (JSON.parse(viSwatches.toString("utf8")) as { swatches: BarberSwatch[] }).swatches,
 );
+const watchImagesSpec = await readSpec<Record<string, Record<string, string>>>("watch-images.json");
+const watchImageCount = await writeWatchImages(
+  catalog.clothing.filter((c) => c.sub === "watches"),
+  watchImagesSpec,
+);
 const gangs = buildGangs(jsonl<RawGangOp>(menus, "gang_operations.jsonl"), places.groups, places.points, taxonomy.gangs, dict);
 const cheats = buildCheats(jsonl<RawCheat>(menus, "cheats.jsonl"), dict);
 const animals = buildAnimals(jsonl<RawAnimal>(animalFiles, "menu_animals.jsonl"), dict);
@@ -396,6 +445,7 @@ const report: [string, number][] = [
   ["clothing items", catalog.clothing.length],
   ["clothing variants", catalog.clothing.reduce((n, c) => n + c.v.length, 0)],
   ["watch variants", watches.reduce((n, c) => n + c.v.length, 0)],
+  ["watch images", watchImageCount],
   ["barber items", catalog.barber.length],
   ["clothing variants with swatch", catalog.clothing.reduce((n, c) => n + c.v.filter((v) => v.sw).length, 0)],
   ["barber items with swatch", catalog.barber.filter((b) => b.sw).length],

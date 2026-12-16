@@ -36,6 +36,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           test -s dist/client/img/vehicles/akane.webp
+          test -s dist/client/img/watches/0x06CDA1E6.webp
           test -s dist/client/tiles-aerial/0/0/0.jpg
 
       - name: Deploy to Cloudflare Workers

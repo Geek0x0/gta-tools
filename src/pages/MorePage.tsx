@@ -17,6 +17,8 @@ const SOURCES = (snapshot: string | undefined): [string, string, string][] => [
   ],
   ["vi-data (ragetools)", "服饰、发色、妆容和美甲的色块", "https://github.com/ragetools/vi-data"],
   ["GTA VI Landmarks Data (CC BY 4.0)", "地标数据，经 GTA6Help gta6-leonida-data 获取", "https://map.gtadb.org"],
+  ["GTA6Help", "手表图片", "https://gta6help.com"],
+  ["GTA Wardrobe", "GTA6Help 缺失的 2 个 Takio Digital Watch 配色图片", "https://gtawardrobe.com"],
 ];
 
 export function MorePage() {

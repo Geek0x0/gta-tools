@@ -122,6 +122,10 @@ function ColorDot({ hex }: { hex: string | null }) {
   return <span className={`color-dot${hex ? "" : " pattern"}`} style={hex ? { background: hex } : undefined} />;
 }
 
+function localWatchSrc(id: string | undefined): string | null {
+  return id ? `/img/watches/${id}.webp` : null;
+}
+
 function Visual({
   src,
   sec,
@@ -137,7 +141,11 @@ function Visual({
   sw?: string;
   size: "sm" | "lg" | "card";
 }) {
-  if (src) return <img className={`visual ${size}`} src={src} loading="lazy" alt="" />;
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  if (src && !failed) {
+    return <img className={`visual ${size}`} src={src} loading="lazy" alt="" onError={() => setFailed(true)} />;
+  }
   const color = taxonomy.colors.find((c) => c.id === col);
   const icon: IconName = sub === "watches" ? "watch" : (SECTION_ICON[sec] ?? "accessory");
   const style = sw
@@ -275,7 +283,13 @@ function ClothingTab({
           const vs = matching(it);
           const own = vs.filter((v) => ownedSet.has(v.id)).length;
           const chSel = ch === "all" ? null : ch;
-          const src = vc ? ((color !== "all" && variantImage(vc, it.en, vs[0].en, vs[0].ch)) || itemThumb(vc, it.en, chSel)) : null;
+          const local = it.sub === "watches" ? localWatchSrc(vs[0]?.id) : null;
+          const src =
+            (vc
+              ? (color !== "all" && variantImage(vc, it.en, vs[0].en, vs[0].ch)) ||
+                (color !== "all" && local) ||
+                itemThumb(vc, it.en, chSel)
+              : null) || local;
           return (
             <button
               key={it.id}
@@ -300,7 +314,7 @@ function ClothingTab({
           );
         }}
       </Paged>
-      {vc && <VcCredit />}
+      {(vc || activeSub === "watches") && <VcCredit vc={!!vc} watch={activeSub === "watches"} />}
     </TabLayout>
   );
 }
@@ -352,7 +366,8 @@ function ClothingDetail({
   ownedSet: Set<string>;
 }) {
   const first = item.v[0];
-  const hero = vc ? itemThumb(vc, item.en, first?.ch ?? null) : null;
+  const localHero = item.sub === "watches" ? localWatchSrc(first?.id) : null;
+  const hero = (vc ? itemThumb(vc, item.en, first?.ch ?? null) : null) ?? localHero;
   return (
     <>
       {hero && <Visual src={hero} sec={item.sec} sub={item.sub} size="lg" />}
@@ -364,7 +379,10 @@ function ClothingDetail({
           .map((v) => (
             <div key={v.id} className="row">
               <Visual
-                src={vc ? variantImage(vc, item.en, v.en, v.ch) : null}
+                src={
+                  (vc ? variantImage(vc, item.en, v.en, v.ch) : null) ??
+                  (item.sub === "watches" ? localWatchSrc(v.id) : null)
+                }
                 sec={item.sec}
                 sub={item.sub}
                 col={v.col?.[0]}
