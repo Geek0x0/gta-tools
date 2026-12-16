@@ -5,7 +5,8 @@ import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unzipSync } from "fflate";
 import sharp from "sharp";
-import type { ClothingItem } from "../src/data/types.ts";
+import type { BarberItem, ClothingItem, TattooItem } from "../src/data/types.ts";
+import { BARBER_IMAGE_CATS } from "../src/lib/catalogImages.ts";
 import {
   AERIAL_HEIGHT,
   AERIAL_LEFT_PAD,
@@ -330,6 +331,92 @@ async function writeClothingImages(items: ClothingItem[], spec: ClothingImageSpe
   return entries.length;
 }
 
+async function writeBarberImages(items: BarberItem[], spec: Record<string, string>): Promise<number> {
+  const entries: { id: string; url: string }[] = [];
+  const used = new Set<string>();
+  for (const item of items) {
+    const url = spec[item.id];
+    if (!url) {
+      if (BARBER_IMAGE_CATS.has(item.cat)) throw new Error(`Missing barber image URL for ${item.en} (${item.cat})`);
+      continue;
+    }
+    if (!BARBER_IMAGE_CATS.has(item.cat)) throw new Error(`Unsupported barber image category for ${item.en}: ${item.cat}`);
+    entries.push({ id: item.id, url });
+    used.add(item.id);
+  }
+  for (const id of Object.keys(spec)) {
+    if (!used.has(id)) throw new Error(`Unused barber image URL for ${id}`);
+  }
+  if (new Set(entries.map((e) => e.id)).size !== entries.length) throw new Error("Duplicate barber item id");
+  const sha = createHash("sha256").update(JSON.stringify(spec)).digest("hex");
+  const out = join(root, "public/img", "barber");
+  const current = await upToDate(out, sha, entries.length);
+  if (current !== null) return current;
+
+  const urls = [...new Set(entries.map((e) => e.url))];
+  const buffers = new Map<string, Buffer>();
+  for (let i = 0; i < urls.length; i += 8) {
+    await Promise.all(
+      urls.slice(i, i + 8).map(async (url) => {
+        const u = new URL(url);
+        const buf = await cached(url, join("barber-images", u.host, u.pathname.replace(/^\/+/, "")));
+        if (!isWebp(buf)) throw new Error(`Invalid WebP for ${url}`);
+        buffers.set(url, buf);
+      }),
+    );
+  }
+
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  for (const { id, url } of entries) {
+    await writeFile(join(out, `${id}.webp`), buffers.get(url)!);
+  }
+  await markSource(out, sha, entries.length);
+  return entries.length;
+}
+
+async function writeTattooImages(items: TattooItem[], spec: Record<string, string>): Promise<number> {
+  const entries: { id: string; url: string }[] = [];
+  const used = new Set<string>();
+  for (const item of items) {
+    for (const v of item.v) {
+      const url = spec[v.id];
+      if (!url) continue;
+      entries.push({ id: v.id, url });
+      used.add(v.id);
+    }
+  }
+  for (const id of Object.keys(spec)) {
+    if (!used.has(id)) throw new Error(`Unused tattoo image URL for ${id}`);
+  }
+  if (new Set(entries.map((e) => e.id)).size !== entries.length) throw new Error("Duplicate tattoo variant id");
+  const sha = createHash("sha256").update(JSON.stringify(spec)).digest("hex");
+  const out = join(root, "public/img", "tattoos");
+  const current = await upToDate(out, sha, entries.length);
+  if (current !== null) return current;
+
+  const urls = [...new Set(entries.map((e) => e.url))];
+  const buffers = new Map<string, Buffer>();
+  for (let i = 0; i < urls.length; i += 8) {
+    await Promise.all(
+      urls.slice(i, i + 8).map(async (url) => {
+        const u = new URL(url);
+        const buf = await cached(url, join("tattoo-images", u.host, u.pathname.replace(/^\/+/, "")));
+        if (!isWebp(buf)) throw new Error(`Invalid WebP for ${url}`);
+        buffers.set(url, buf);
+      }),
+    );
+  }
+
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  for (const { id, url } of entries) {
+    await writeFile(join(out, `${id}.webp`), buffers.get(url)!);
+  }
+  await markSource(out, sha, entries.length);
+  return entries.length;
+}
+
 async function writeAerialTiles(spec: { sha256: string }, load: () => Promise<Buffer>): Promise<number> {
   const out = join(root, "public/tiles-aerial");
   const expected = Array.from({ length: AERIAL_MAX_ZOOM + 1 }, (_, z) => tileGrid(z)).reduce(
@@ -493,6 +580,10 @@ const watchImageCount = await writeWatchImages(
 );
 const clothingImagesSpec = await readSpec<ClothingImageSpec>("clothing-images.json");
 const clothingImageCount = await writeClothingImages(catalog.clothing, clothingImagesSpec);
+const barberImagesSpec = await readSpec<Record<string, string>>("barber-images.json");
+const barberImageCount = await writeBarberImages(catalog.barber, barberImagesSpec);
+const tattooImagesSpec = await readSpec<Record<string, string>>("tattoo-images.json");
+const tattooImageCount = await writeTattooImages(catalog.tattoos, tattooImagesSpec);
 const gangs = buildGangs(jsonl<RawGangOp>(menus, "gang_operations.jsonl"), places.groups, places.points, taxonomy.gangs, dict);
 const cheats = buildCheats(jsonl<RawCheat>(menus, "cheats.jsonl"), dict);
 const animals = buildAnimals(jsonl<RawAnimal>(animalFiles, "menu_animals.jsonl"), dict);
@@ -556,10 +647,12 @@ const report: [string, number][] = [
   ["watch images", watchImageCount],
   ["clothing images", clothingImageCount],
   ["barber items", catalog.barber.length],
+  ["barber images", barberImageCount],
   ["clothing variants with swatch", catalog.clothing.reduce((n, c) => n + c.v.filter((v) => v.sw).length, 0)],
   ["barber items with swatch", catalog.barber.filter((b) => b.sw).length],
   ["tattoo items", catalog.tattoos.length],
   ["tattoo variants", catalog.tattoos.reduce((n, t) => n + t.v.length, 0)],
+  ["tattoo images", tattooImageCount],
   ["gangs", gangs.gangs.length],
   ["gang ops", ops.length],
   ["ops with place", ops.filter((o) => o.place).length],

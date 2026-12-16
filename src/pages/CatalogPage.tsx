@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import taxonomy from "../../scripts/spec/catalog-taxonomy.json";
 import clothingImagesSpec from "../../scripts/spec/clothing-images.json";
@@ -11,6 +12,7 @@ import type { FilterGroup } from "../components/ui";
 import type { BarberItem, CatalogData, Character, ClothingItem, PlacesData, Store, TattooItem } from "../data/types";
 import { loadCatalog, loadPlaces, loadStores, useAsync } from "../lib/data";
 import { BARBER_TARGET, TATTOO_TARGET, clothingTarget } from "../lib/catalogMap";
+import { TATTOO_IMAGE_MISSING, localBarberSrc, localTattooSrc } from "../lib/catalogImages";
 import type { MapTarget } from "../lib/catalogMap";
 import { chipBackground, iconInk } from "../lib/color";
 import { useNavState } from "../lib/navState";
@@ -178,6 +180,23 @@ function Visual({
       <Icon name={icon} size={size === "sm" ? 28 : size === "card" ? 36 : 48} />
     </div>
   );
+}
+
+function LocalThumb({ src, fallback }: { src: string | null; fallback?: ReactNode }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  if (src && !failed) {
+    return <img className="visual sm" src={src} loading="lazy" alt="" onError={() => setFailed(true)} />;
+  }
+  return fallback ? <>{fallback}</> : null;
+}
+
+function tattooThumbSrc(item: TattooItem): string | null {
+  for (const type of ["Colored", "Shaded", "Outline"]) {
+    const v = item.v.find((v) => v.type === type && !TATTOO_IMAGE_MISSING.has(v.id));
+    if (v) return localTattooSrc(v.id);
+  }
+  return localTattooSrc(item.v.find((v) => !TATTOO_IMAGE_MISSING.has(v.id))?.id);
 }
 
 function ClothingTab({
@@ -518,7 +537,10 @@ function BarberTab({ items }: { items: BarberItem[] }) {
           <Fragment key={it.id}>
             {cat === "all" && list.find((x) => x.cat === it.cat) === it && <SignLabel>{catZh.get(it.cat)}</SignLabel>}
             <div className="row">
-              {it.sw && <i className="sw-chip" style={{ background: chipBackground(it.sw) }} />}
+              <LocalThumb
+                src={localBarberSrc(it)}
+                fallback={it.sw ? <i className="sw-chip" style={{ background: chipBackground(it.sw) }} /> : undefined}
+              />
               <div className="grow">
                 <div className="primary">{it.zh}</div>
                 {showEn(it.zh, it.en) && <div className="en">{it.en}</div>}
@@ -532,6 +554,7 @@ function BarberTab({ items }: { items: BarberItem[] }) {
           </Fragment>
         )}
       </Paged>
+      <VcCredit vc={false} barber />
     </TabLayout>
   );
 }
@@ -569,6 +592,7 @@ function TattooTab({ items }: { items: TattooItem[] }) {
       <Paged items={list} limit={limit} onMore={more} className="rows">
         {(it) => (
           <div key={it.id} className="row tattoo-row">
+            <LocalThumb src={tattooThumbSrc(it)} />
             <div className="grow">
               <div className="primary">{it.zh}</div>
               {showEn(it.zh, it.en) && <div className="en">{it.en}</div>}
@@ -591,6 +615,7 @@ function TattooTab({ items }: { items: TattooItem[] }) {
           </div>
         )}
       </Paged>
+      <VcCredit vc={false} tattoo />
     </TabLayout>
   );
 }

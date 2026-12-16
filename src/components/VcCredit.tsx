@@ -5,10 +5,14 @@ export function VcCredit({
   vc = true,
   watch = false,
   clothing = false,
+  barber = false,
+  tattoo = false,
 }: {
   vc?: boolean;
   watch?: boolean;
   clothing?: boolean;
+  barber?: boolean;
+  tattoo?: boolean;
 }) {
   const credits: ReactNode[] = [];
   if (vc) {
@@ -41,6 +45,20 @@ export function VcCredit({
         Clothing images from{" "}
         <a href="https://gta6help.com" target="_blank" rel="noreferrer">
           GTA6Help
+        </a>
+      </>,
+    );
+  }
+  if (barber || tattoo) {
+    credits.push(
+      <>
+        {barber && tattoo ? "Barber and tattoo images" : barber ? "Barber images" : "Tattoo images"} from{" "}
+        <a href="https://gtawardrobe.com" target="_blank" rel="noreferrer">
+          GTA Wardrobe
+        </a>{" "}
+        and{" "}
+        <a href="https://vice.city" target="_blank" rel="noreferrer">
+          vice.city
         </a>
       </>,
     );
