@@ -1314,7 +1314,7 @@ a.row-pin:focus-visible {
 
 .map-search {
   position: absolute;
-  z-index: 1000;
+  z-index: 1001;
   top: 12px;
   left: 12px;
   right: 64px;
