@@ -14,6 +14,7 @@ import { parseSafe } from "../lib/safe";
 import type { PlaceIndex } from "../lib/places";
 import { buildRoute, nextRouteStop, routeLength } from "../lib/route";
 import { resolveMapCollection } from "../lib/mapCollection";
+import { mapSearchCandidates, searchPlaces } from "../lib/placeSearch";
 import { setBase, setCats, setLabels, toggleFound, useProgress } from "../lib/store";
 import type { BaseMap } from "../lib/store";
 
@@ -189,6 +190,10 @@ function MapView({ places }: { places: PlacesData }) {
     routeRef.current = buildRoute(remaining, next);
     return routeRef.current;
   }, [routeCat, index, foundSet]);
+  const searchPoints = useMemo(
+    () => mapSearchCandidates(places, index, routeCat, collection?.points ?? null, hideFound, foundSet),
+    [places, index, routeCat, collection, hideFound, foundSet],
+  );
   const stopIdx = selectedKey ? stops.indexOf(selectedKey) : -1;
 
   useEffect(() => {
@@ -470,6 +475,7 @@ function MapView({ places }: { places: PlacesData }) {
       onHideFound={setHideFound}
       labels={labels}
       onPick={focusPoint}
+      candidates={searchPoints}
     />
   );
 
@@ -479,6 +485,7 @@ function MapView({ places }: { places: PlacesData }) {
       <div className={`map-wrap${routeCat || collection ? " with-strip" : ""}`}>
         <div ref={containerRef} className="map" style={{ background: BACKGROUNDS[base] }} />
         {hdFailed && stored !== "aerial" && <div className="fc map-notice">高清底图加载失败，已切换到卫星图</div>}
+        {!wide && <MapSearch points={searchPoints} index={index} onPick={focusPoint} />}
         <ScrollRow className="quick" role="group">
           {QUICK_LAYERS.map((q, i) => {
             const ids = activeQuick[i];
@@ -699,6 +706,56 @@ function PointCard({
   );
 }
 
+function MapSearch({
+  points,
+  index,
+  onPick,
+}: {
+  points: PlacePoint[];
+  index: PlaceIndex;
+  onPick: (p: PlacePoint) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const results = useMemo(() => searchPlaces(points, index, query), [points, index, query]);
+  const show = !!query.trim();
+  return (
+    <div className="map-search">
+      <div className="search">
+        <Icon name="search" size={20} className="search-icon" />
+        <input
+          className="input"
+          type="search"
+          placeholder="搜索点位或分类"
+          aria-label="搜索点位"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      {show && (
+        <div className="map-search-results">
+          {results.length === 0 && <p className="muted pad">无结果</p>}
+          {results.map((p) => (
+            <button
+              key={p.k}
+              className="row-btn"
+              onClick={() => {
+                onPick(p);
+                setQuery("");
+              }}
+            >
+              <span>
+                {p.n}
+                {showEn(p.n, p.e, index.catMeta.get(p.c)?.zh) && <span className="en block">{p.e}</span>}
+              </span>
+              <span className="muted">{index.catMeta.get(p.c)?.zh}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function FilterPanel(props: {
   places: PlacesData;
   index: PlaceIndex;
@@ -708,6 +765,7 @@ function FilterPanel(props: {
   onHideFound: (v: boolean) => void;
   labels: boolean;
   onPick: (p: PlacePoint) => void;
+  candidates: PlacePoint[];
 }) {
   const { places, index, enabled, enabledList } = props;
   const { found } = useProgress();
@@ -716,20 +774,10 @@ function FilterPanel(props: {
   const [open, setOpen] = useState<Set<string>>(new Set());
   const foundCounts = useMemo(() => foundByCategory(found, index), [found, index]);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    const out: PlacePoint[] = [];
-    for (const p of places.points) {
-      const meta = catMeta.get(p.c);
-      const hay = `${p.n}\n${p.e ?? ""}\n${meta?.zh ?? ""}\n${meta?.en ?? ""}`.toLowerCase();
-      if (hay.includes(q)) {
-        out.push(p);
-        if (out.length >= 30) break;
-      }
-    }
-    return out;
-  }, [query, places, catMeta]);
+  const results = useMemo(
+    () => searchPlaces(props.candidates, index, query),
+    [props.candidates, index, query],
+  );
 
   function setMany(ids: string[], on: boolean): void {
     const rest = enabledList.filter((c) => !ids.includes(c));
