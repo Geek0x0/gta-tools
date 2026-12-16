@@ -1,9 +1,10 @@
 import { Link } from "react-router";
 import { Icon } from "../components/icons";
 import { PageHeader, SignHeading, Tabs } from "../components/ui";
-import { loadStory, useAsync } from "../lib/data";
+import { loadStory, loadStoryGuide, useAsync } from "../lib/data";
 import { useNavState } from "../lib/navState";
 import { showEn } from "../lib/places";
+import { GUIDE_KIND_LABELS, relatedMissions } from "../lib/storyGuide";
 
 function Disclosure({
   title,
@@ -40,6 +41,7 @@ function Disclosure({
 
 export function GuideStoryPage() {
   const { data, error } = useAsync(loadStory);
+  const { data: guide } = useAsync(loadStoryGuide);
   const [chapter, setChapter] = useNavState("chapter", 1);
   const [open, setOpen] = useNavState<string[]>("open", []);
   if (error) return <p className="empty">数据加载失败</p>;
@@ -47,6 +49,7 @@ export function GuideStoryPage() {
 
   const toggle = (id: string) => setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
   const c = data.chapters.find((x) => x.n === chapter) ?? data.chapters[0];
+  const chapterGuide = guide?.chapters.find((g) => g.n === c.n);
 
   return (
     <div className="page">
@@ -60,6 +63,42 @@ export function GuideStoryPage() {
         options={data.chapters.map((x) => ({ id: String(x.n), label: `第${x.n}章` }))}
       />
       <SignHeading sub={<span className="en">{c.en}</span>}>第 {c.n} 章</SignHeading>
+      {chapterGuide && chapterGuide.items.length > 0 && (
+        <section className="story-guide" aria-labelledby="story-guide-title">
+          <div className="story-guide-head">
+            <h2 id="story-guide-title">本章必做与注意</h2>
+            <span className="muted">
+              更新于 {guide?.updated} · 内容来自小红书玩家笔记，版本更新后可能变化，以游戏内为准
+            </span>
+          </div>
+          <div className="guide-items">
+            {chapterGuide.items.map((item) => {
+              const linked = relatedMissions(item, c.missions);
+              return (
+                <article key={item.id} className={`guide-item guide-${item.kind}`}>
+                  <div className="guide-item-head">
+                    <span className={`guide-kind guide-kind-${item.kind}`}>{GUIDE_KIND_LABELS[item.kind]}</span>
+                    <h3>{item.title}</h3>
+                  </div>
+                  <p className="desc">{item.body}</p>
+                  {linked.length > 0 && (
+                    <div className="guide-missions">相关任务：{linked.map((m) => m.zh).join("、")}</div>
+                  )}
+                  <div className="guide-sources">
+                    <span className="muted">来源：</span>
+                    {item.sources.map((s) => (
+                      <span key={s.noteId} className="guide-source">
+                        {s.author}《{s.title}》
+                        <span className="guide-note-id">{s.noteId}</span>
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <div className="rows">
         {c.missions.map((m, i) => (
           <div key={m.id} className="row top">

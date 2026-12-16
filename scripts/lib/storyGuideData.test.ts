@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { StoryData, StoryGuideData } from "../data/types.ts";
+import type { StoryData, StoryGuideData } from "../../src/data/types.ts";
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
 const story = readJson<StoryData>("public/data/story.json");

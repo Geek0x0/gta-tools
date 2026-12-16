@@ -19,7 +19,7 @@ export function GuidePage() {
     {
       to: "/guide/story",
       title: "章节攻略",
-      sub: "各章任务、剧情概要与目标",
+      sub: "各章任务、剧情概要、必做与注意事项",
       n: story?.chapters.reduce((s, c) => s + c.missions.length, 0),
     },
     {
