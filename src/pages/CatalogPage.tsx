@@ -4,10 +4,13 @@ import taxonomy from "../../scripts/spec/catalog-taxonomy.json";
 import { VcCredit } from "../components/VcCredit";
 import { Icon } from "../components/icons";
 import type { IconName } from "../components/icons";
+import { MapTargetLink } from "../components/MapTargetLink";
 import { OwnedToggle, Paged, Price, SignLabel, Tabs, TabLayout, useLimit } from "../components/ui";
 import type { FilterGroup } from "../components/ui";
-import type { BarberItem, CatalogData, Character, ClothingItem, TattooItem } from "../data/types";
-import { loadCatalog, useAsync } from "../lib/data";
+import type { BarberItem, CatalogData, Character, ClothingItem, PlacesData, Store, TattooItem } from "../data/types";
+import { loadCatalog, loadPlaces, loadStores, useAsync } from "../lib/data";
+import { BARBER_TARGET, TATTOO_TARGET, clothingTarget } from "../lib/catalogMap";
+import type { MapTarget } from "../lib/catalogMap";
 import { chipBackground, iconInk } from "../lib/color";
 import { useNavState } from "../lib/navState";
 import { showEn } from "../lib/places";
@@ -55,6 +58,8 @@ export function CatalogPage() {
   const { tab } = useParams();
   const navigate = useNavigate();
   const { data, error } = useAsync(loadCatalog);
+  const { data: places } = useAsync(loadPlaces);
+  const { data: stores } = useAsync(loadStores);
   if (!tab || !TABS.some(([id]) => id === tab)) return <Navigate to="/catalog" replace />;
   const own = OWN_DATA_TABS.includes(tab);
 
@@ -71,14 +76,27 @@ export function CatalogPage() {
       {tab === "stores" && <StoresTab />}
       {!own && error && <p className="empty">数据加载失败</p>}
       {!own && !data && !error && <p className="empty">加载中</p>}
-      {!own && data && <TabBody key={tab} tab={tab} data={data} />}
+      {!own && data && (
+        <TabBody key={tab} tab={tab} data={data} places={places} stores={stores?.stores ?? null} />
+      )}
     </div>
   );
 }
 
-function TabBody({ tab, data }: { tab: string; data: CatalogData }) {
-  if (tab === "clothing") return <ClothingTab items={data.clothing} />;
-  if (tab === "watches") return <ClothingTab items={data.clothing} fixed={{ sec: "accessories", sub: "watches" }} />;
+function TabBody({
+  tab,
+  data,
+  places,
+  stores,
+}: {
+  tab: string;
+  data: CatalogData;
+  places: PlacesData | null;
+  stores: Store[] | null;
+}) {
+  if (tab === "clothing") return <ClothingTab items={data.clothing} places={places} stores={stores} />;
+  if (tab === "watches")
+    return <ClothingTab items={data.clothing} fixed={{ sec: "accessories", sub: "watches" }} places={places} stores={stores} />;
   if (tab === "barber") return <BarberTab items={data.barber} />;
   return <TattooTab items={data.tattoos} />;
 }
@@ -134,7 +152,17 @@ function Visual({
   );
 }
 
-function ClothingTab({ items, fixed }: { items: ClothingItem[]; fixed?: { sec: string; sub: string } }) {
+function ClothingTab({
+  items,
+  fixed,
+  places,
+  stores,
+}: {
+  items: ClothingItem[];
+  fixed?: { sec: string; sub: string };
+  places: PlacesData | null;
+  stores: Store[] | null;
+}) {
   const ownedSet = useOwned();
   const [query, setQuery] = useNavState("query", "");
   const [ch, setCh] = useNavState<ChFilter>("ch", "all");
@@ -145,6 +173,7 @@ function ClothingTab({ items, fixed }: { items: ClothingItem[]; fixed?: { sec: s
   const [color, setColor] = useNavState("color", "all");
   const [openId, setOpenId] = useNavState<string | null>("open", null);
   const open = items.find((it) => it.id === openId) ?? null;
+  const openTarget = open && places && stores ? clothingTarget(open, places, stores) : null;
   const vc = useVcIndex();
 
   const activeSec = fixed?.sec ?? (sec === "all" ? null : sec);
@@ -235,7 +264,7 @@ function ClothingTab({ items, fixed }: { items: ClothingItem[]; fixed?: { sec: s
         resultCount: list.length,
       }}
       detail={{
-        content: open && <ClothingDetail item={open} color={color} vc={vc} ownedSet={ownedSet} />,
+        content: open && <ClothingDetail item={open} color={color} vc={vc} ownedSet={ownedSet} target={openTarget} />,
         onClose: () => setOpenId(null),
         label: "服饰详情",
       }}
@@ -280,11 +309,13 @@ function ClothingDetail({
   color,
   vc,
   ownedSet,
+  target,
 }: {
   item: ClothingItem;
   color: string;
   vc: VcIndex | null;
   ownedSet: Set<string>;
+  target: MapTarget | null;
 }) {
   const first = item.v[0];
   const hero = vc ? itemThumb(vc, item.en, first?.ch ?? null) : null;
@@ -320,6 +351,7 @@ function ClothingDetail({
             </div>
           ))}
       </div>
+      <MapTargetLink target={target} />
     </>
   );
 }
@@ -404,6 +436,7 @@ function BarberTab({ items }: { items: BarberItem[] }) {
                 </div>
               </div>
               <OwnedToggle checked={ownedSet.has(it.id)} onChange={() => toggleOwned(it.id)} />
+              <MapTargetLink target={BARBER_TARGET} label="查看美容美发店" iconOnly />
             </div>
           </Fragment>
         )}
@@ -463,6 +496,7 @@ function TattooTab({ items }: { items: TattooItem[] }) {
                 );
               })}
             </div>
+            <MapTargetLink target={TATTOO_TARGET} label="查看纹身店" iconOnly />
           </div>
         )}
       </Paged>

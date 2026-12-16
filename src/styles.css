@@ -491,6 +491,10 @@ button {
   border-color: rgba(255, 255, 255, 0.28);
 }
 
+.map-link {
+  gap: 8px;
+}
+
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
