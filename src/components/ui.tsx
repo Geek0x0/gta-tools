@@ -289,17 +289,28 @@ export function SignLabel({ children }: { children: ReactNode }) {
 export function Sheet({
   onClose,
   label,
+  footer,
+  close,
   children,
 }: {
   onClose: () => void;
   label: string;
+  footer?: ReactNode;
+  close?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div className="backdrop" onClick={onClose}>
-      <div className="sheet enter" role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()}>
+      <div
+        className={`sheet enter${footer ? " has-footer" : ""}`}
+        role="dialog"
+        aria-label={label}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="sheet-handle" aria-hidden="true" />
-        {children}
+        {close}
+        {footer ? <div className="sheet-scroll">{children}</div> : children}
+        {footer && <div className="sheet-footer">{footer}</div>}
       </div>
     </div>
   );
@@ -388,7 +399,7 @@ export function TabLayout({
 }: {
   filters?: FiltersProps;
   inline?: { search: string; onSearch: (v: string) => void; chips?: ReactNode };
-  detail?: { content: ReactNode | null; onClose: () => void; label: string };
+  detail?: { content: ReactNode | null; onClose: () => void; label: string; actions?: ReactNode };
   children: ReactNode;
 }) {
   const wide = useMediaQuery("(min-width: 900px)");
@@ -441,14 +452,19 @@ export function TabLayout({
         {children}
       </div>
       {detail && detailOpen && huge && (
-        <aside className="detail enter">
+        <aside className={`detail enter${detail.actions ? " has-actions" : ""}`}>
           <CloseButton onClick={detail.onClose} />
-          {detail.content}
+          {detail.actions ? <div className="detail-scroll">{detail.content}</div> : detail.content}
+          {detail.actions && <div className="detail-actions">{detail.actions}</div>}
         </aside>
       )}
       {detail && detailOpen && !huge && (
-        <Sheet onClose={detail.onClose} label={detail.label}>
-          <CloseButton onClick={detail.onClose} />
+        <Sheet
+          onClose={detail.onClose}
+          label={detail.label}
+          footer={detail.actions}
+          close={<CloseButton onClick={detail.onClose} />}
+        >
           {detail.content}
         </Sheet>
       )}
