@@ -538,6 +538,7 @@ button {
 
 .scroll-row {
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
 }
 
@@ -586,7 +587,7 @@ button {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
   background: var(--band);
 }
