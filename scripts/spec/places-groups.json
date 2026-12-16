@@ -1,0 +1,117 @@
+{
+  "gtavimapSnapshot": "2026-12-16",
+  "groups": [
+    {
+      "id": "exploration",
+      "color": "#f5b301",
+      "defaultOn": true
+    },
+    {
+      "id": "collectible_cards",
+      "color": "#e8590c",
+      "defaultOn": false
+    },
+    {
+      "id": "waink_locations",
+      "color": "#d6336c",
+      "defaultOn": false
+    },
+    {
+      "id": "stunts",
+      "color": "#e03131",
+      "defaultOn": false
+    },
+    {
+      "id": "racing",
+      "color": "#f76707",
+      "defaultOn": false
+    },
+    {
+      "id": "sports",
+      "color": "#2f9e44",
+      "defaultOn": false
+    },
+    {
+      "id": "activities",
+      "color": "#66a80f",
+      "defaultOn": false
+    },
+    {
+      "id": "random_encounters",
+      "color": "#94d82d",
+      "defaultOn": false
+    },
+    {
+      "id": "easter_eggs",
+      "color": "#9c36b5",
+      "defaultOn": false
+    },
+    {
+      "id": "missions",
+      "color": "#7048e8",
+      "defaultOn": false
+    },
+    {
+      "id": "illegal_operations",
+      "color": "#c2255c",
+      "defaultOn": false
+    },
+    {
+      "id": "robberies",
+      "color": "#a61e4d",
+      "defaultOn": false
+    },
+    {
+      "id": "vehicles",
+      "color": "#0c8599",
+      "defaultOn": false
+    },
+    {
+      "id": "vehicle_dropoffs",
+      "color": "#1098ad",
+      "defaultOn": false
+    },
+    {
+      "id": "goods_dropoffs",
+      "color": "#22b8cf",
+      "defaultOn": false
+    },
+    {
+      "id": "points_of_interest",
+      "color": "#1c7ed6",
+      "defaultOn": false
+    },
+    {
+      "id": "locations",
+      "color": "#4263eb",
+      "defaultOn": false
+    },
+    {
+      "id": "style",
+      "color": "#ae3ec9",
+      "defaultOn": false
+    },
+    {
+      "id": "food_drink",
+      "color": "#f08c00",
+      "defaultOn": false
+    },
+    {
+      "id": "landmarks",
+      "en": "Landmarks",
+      "zh": "地标",
+      "color": "#868e96",
+      "defaultOn": false
+    }
+  ],
+  "landmarkCategories": {
+    "landmark-real": "现实原型建筑",
+    "landmark-named": "具名建筑",
+    "airports": "机场",
+    "marinas": "游艇码头",
+    "public-services": "警局、医院与监狱",
+    "safehouses": "安全屋",
+    "sights": "景点",
+    "landmark-unnamed": "未命名建筑"
+  }
+}

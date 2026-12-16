@@ -1,0 +1,719 @@
+{
+  "characterTags": {
+    "0xBA83522E": "J",
+    "0x207EC4AF": "L"
+  },
+  "clothing": {
+    "sections": [
+      {
+        "id": "tops",
+        "zh": "上装",
+        "prefixes": [
+          "Wardrobe > Tops",
+          "Clothing > Gilets"
+        ]
+      },
+      {
+        "id": "bottoms",
+        "zh": "下装",
+        "prefixes": [
+          "Wardrobe > Bottoms",
+          "Clothing > Shorts",
+          "Clothing > Skirts",
+          "Clothing > Leggings"
+        ]
+      },
+      {
+        "id": "onepiece",
+        "zh": "连体与裙装",
+        "prefixes": [
+          "Wardrobe > One Pieces",
+          "Clothing > Dresses"
+        ]
+      },
+      {
+        "id": "footwear",
+        "zh": "鞋类",
+        "prefixes": [
+          "Wardrobe > Footwear"
+        ]
+      },
+      {
+        "id": "accessories",
+        "zh": "配饰",
+        "prefixes": [
+          "Wardrobe > Accessories",
+          "Clothing > Jewelry"
+        ]
+      },
+      {
+        "id": "other",
+        "zh": "其他",
+        "prefixes": []
+      }
+    ],
+    "subs": {
+      "tops": [
+        {
+          "id": "t-shirts",
+          "zh": "T恤",
+          "match": "T-Shirts"
+        },
+        {
+          "id": "tank-tops",
+          "zh": "背心",
+          "match": "Tank Tops"
+        },
+        {
+          "id": "jackets",
+          "zh": "夹克外套",
+          "match": "Jackets"
+        },
+        {
+          "id": "shirts",
+          "zh": "衬衫",
+          "match": "Shirts"
+        },
+        {
+          "id": "crop-tops",
+          "zh": "短上衣",
+          "match": "Crop Tops"
+        }
+      ],
+      "bottoms": [
+        {
+          "id": "pants",
+          "zh": "长裤",
+          "match": "Pants"
+        },
+        {
+          "id": "shorts",
+          "zh": "短裤",
+          "match": "Shorts"
+        },
+        {
+          "id": "skirts",
+          "zh": "半身裙",
+          "match": "Skirts"
+        }
+      ],
+      "onepiece": [
+        {
+          "id": "dresses",
+          "zh": "连衣裙",
+          "match": "Dresses"
+        }
+      ],
+      "footwear": [
+        {
+          "id": "sneakers",
+          "zh": "运动鞋",
+          "match": "Sneakers"
+        }
+      ],
+      "accessories": [
+        {
+          "id": "watches",
+          "zh": "手表",
+          "match": "0xDBE270F9"
+        },
+        {
+          "id": "headwear",
+          "zh": "帽子",
+          "match": "Headwear"
+        },
+        {
+          "id": "eyewear",
+          "zh": "眼镜",
+          "match": "Eyewear"
+        },
+        {
+          "id": "jewelry",
+          "zh": "首饰",
+          "match": "Jewelry"
+        },
+        {
+          "id": "masks",
+          "zh": "面具",
+          "match": "Masks"
+        },
+        {
+          "id": "headphones",
+          "zh": "耳机",
+          "match": "Headphones"
+        }
+      ],
+      "other": []
+    },
+    "otherSub": {
+      "id": "other",
+      "zh": "其他"
+    }
+  },
+  "barber": {
+    "categories": [
+      {
+        "id": "hairstyle",
+        "zh": "发型",
+        "prefix": "Hair & Makeup > Hairstyle"
+      },
+      {
+        "id": "hair-color",
+        "zh": "发色",
+        "prefix": "Barber > Hair Color"
+      },
+      {
+        "id": "facial-hair",
+        "zh": "胡须样式",
+        "prefix": "Barber > Facial Hair Style"
+      },
+      {
+        "id": "facial-hair-color",
+        "zh": "胡须颜色",
+        "prefix": "Barber > Facial Hair Color"
+      },
+      {
+        "id": "makeup",
+        "zh": "妆容",
+        "prefix": "Hair & Makeup > Makeup"
+      },
+      {
+        "id": "nails",
+        "zh": "美甲",
+        "prefix": "Manicure"
+      },
+      {
+        "id": "grillz",
+        "zh": "牙套",
+        "prefix": "Grillz"
+      },
+      {
+        "id": "piercings",
+        "zh": "穿孔饰品",
+        "prefix": "Wardrobe > Accessories"
+      },
+      {
+        "id": "other",
+        "zh": "其他",
+        "prefix": null
+      }
+    ],
+    "rootCharacters": {
+      "Barber": "J",
+      "Hair & Makeup": "L",
+      "Manicure": "L"
+    },
+    "creativeSegment": "Creative Styles",
+    "subs": [
+      {
+        "id": "standard",
+        "zh": "标准",
+        "match": "Standard"
+      },
+      {
+        "id": "signature",
+        "zh": "招牌",
+        "match": "Signature"
+      },
+      {
+        "id": "magazine",
+        "zh": "杂志",
+        "match": "Magazine Styles"
+      },
+      {
+        "id": "special",
+        "zh": "特别",
+        "match": "Special"
+      },
+      {
+        "id": "creative",
+        "zh": "创意",
+        "match": null
+      },
+      {
+        "id": "other",
+        "zh": "其他",
+        "match": null
+      }
+    ]
+  },
+  "tattoos": {
+    "parts": [
+      {
+        "id": "head-neck",
+        "zh": "头颈",
+        "match": "Head & Neck"
+      },
+      {
+        "id": "torso",
+        "zh": "躯干",
+        "match": "Torso"
+      },
+      {
+        "id": "back",
+        "zh": "背部",
+        "match": "Back"
+      },
+      {
+        "id": "left-arm",
+        "zh": "左臂",
+        "match": "Left Arm"
+      },
+      {
+        "id": "right-arm",
+        "zh": "右臂",
+        "match": "Right Arm"
+      },
+      {
+        "id": "left-leg",
+        "zh": "左腿",
+        "match": "Left Leg"
+      },
+      {
+        "id": "right-leg",
+        "zh": "右腿",
+        "match": "Right Leg"
+      },
+      {
+        "id": "back-left-leg",
+        "zh": "左腿后侧",
+        "match": "Back Left Leg"
+      },
+      {
+        "id": "back-right-leg",
+        "zh": "右腿后侧",
+        "match": "Back Right Leg"
+      },
+      {
+        "id": "front-legs",
+        "zh": "双腿前侧",
+        "match": "Front Legs"
+      },
+      {
+        "id": "back-legs",
+        "zh": "双腿后侧",
+        "match": "Back Legs"
+      },
+      {
+        "id": "other",
+        "zh": "未分类",
+        "match": null
+      }
+    ],
+    "types": {
+      "Outline": "线稿",
+      "Shaded": "阴影",
+      "Colored": "彩色"
+    }
+  },
+  "gangs": {
+    "zh": {
+      "Criminals": "独立犯罪团伙"
+    },
+    "placeAliases": {
+      "Cigar Import Front": "Cigar Import"
+    }
+  },
+  "cheats": {
+    "categories": [
+      {
+        "id": "Player",
+        "zh": "玩家"
+      },
+      {
+        "id": "Combat",
+        "zh": "战斗"
+      },
+      {
+        "id": "Spawn Vehicle",
+        "zh": "生成载具"
+      },
+      {
+        "id": "Environment",
+        "zh": "环境"
+      },
+      {
+        "id": "Screen Filters",
+        "zh": "画面滤镜"
+      }
+    ]
+  },
+  "animals": {
+    "groups": [
+      {
+        "id": "Hunting",
+        "zh": "狩猎"
+      },
+      {
+        "id": "Fishing",
+        "zh": "钓鱼"
+      },
+      {
+        "id": "Birds",
+        "zh": "鸟类"
+      },
+      {
+        "id": "Mammals",
+        "zh": "哺乳动物"
+      },
+      {
+        "id": "Reptiles & Amphibians",
+        "zh": "爬行与两栖"
+      },
+      {
+        "id": "Aquatic",
+        "zh": "水生"
+      },
+      {
+        "id": "Cats & Dogs",
+        "zh": "猫狗"
+      },
+      {
+        "id": "Other",
+        "zh": "其他"
+      }
+    ]
+  },
+  "vehicles": {
+    "groups": [
+      {
+        "id": "Cars",
+        "zh": "汽车"
+      },
+      {
+        "id": "Bikes",
+        "zh": "摩托及其他"
+      },
+      {
+        "id": "Service",
+        "zh": "服务载具"
+      },
+      {
+        "id": "Watercraft",
+        "zh": "水上载具"
+      },
+      {
+        "id": "Aircraft",
+        "zh": "飞行载具"
+      },
+      {
+        "id": "Standout",
+        "zh": "特色载具"
+      }
+    ],
+    "classZh": {
+      "Lowriders": "低底盘车",
+      "Hot Rods": "热棒改装车",
+      "Leonida Man": "雷奥奈达人",
+      "All-Terrain": "全地形",
+      "Donks": "高脚车"
+    },
+    "ratings": [
+      "速度",
+      "加速",
+      "柏油路操控",
+      "越野操控",
+      "坚固度"
+    ],
+    "ratingKeys": [
+      "Speed",
+      "Acceleration",
+      "Asphalt Handling",
+      "Off-Road Handling",
+      "Strength"
+    ]
+  },
+  "weapons": {
+    "groups": [
+      {
+        "id": "Guns",
+        "zh": "枪支"
+      },
+      {
+        "id": "Melee",
+        "zh": "近战"
+      },
+      {
+        "id": "Explosives",
+        "zh": "爆炸物"
+      },
+      {
+        "id": "Variants",
+        "zh": "独特改款"
+      }
+    ],
+    "ratings": [
+      "伤害",
+      "精准度",
+      "操控",
+      "射程"
+    ],
+    "ratingKeys": [
+      "Damage",
+      "Accuracy",
+      "Handling",
+      "Range"
+    ]
+  },
+  "stores": {
+    "menuSets": [
+      "0x39C5D33F",
+      "0x9D28EA9C"
+    ],
+    "types": [
+      {
+        "id": "Clothing",
+        "zh": "服装店"
+      },
+      {
+        "id": "StandaloneClothing",
+        "zh": "独立服装店"
+      },
+      {
+        "id": "ClothesSports",
+        "zh": "运动服饰店"
+      },
+      {
+        "id": "ClothesFormal",
+        "zh": "正装店"
+      },
+      {
+        "id": "ClothesThrift",
+        "zh": "二手服装店"
+      },
+      {
+        "id": "Shoe",
+        "zh": "鞋店"
+      }
+    ],
+    "placeGroup": "style",
+    "placeMaxDistance": 50,
+    "catZh": {
+      "Outfit": "套装",
+      "Slip-Ons": "懒人鞋",
+      "Slides": "一字拖",
+      "Sunglasses": "墨镜",
+      "Top": "上衣",
+      "Watch": "手表",
+      "Leather Jacket": "皮夹克",
+      "Dress": "连衣裙",
+      "Customs 90~case_lower~s~case_end~ Sneakers": "定制90年代运动鞋",
+      "90~case_lower~s~case_end~ Sneakers": "90年代运动鞋"
+    },
+    "unnamedPattern": "^(Standalone )?Clothing \\(.+\\)$",
+    "unnamedBrand": "未命名服装店"
+  },
+  "colors": [
+    {
+      "id": "black",
+      "zh": "黑",
+      "hex": "#111111",
+      "words": [
+        "black",
+        "onyx"
+      ]
+    },
+    {
+      "id": "white",
+      "zh": "白",
+      "hex": "#f5f5f0",
+      "words": [
+        "white",
+        "ivory",
+        "cream",
+        "ecru",
+        "snow"
+      ]
+    },
+    {
+      "id": "gray",
+      "zh": "灰",
+      "hex": "#8a8f98",
+      "words": [
+        "gray",
+        "grey",
+        "silver",
+        "charcoal",
+        "slate",
+        "steel",
+        "pewter",
+        "ash",
+        "smoky",
+        "gunmetal",
+        "platinum",
+        "anthracite",
+        "stone"
+      ]
+    },
+    {
+      "id": "red",
+      "zh": "红",
+      "hex": "#d62839",
+      "words": [
+        "red",
+        "burgundy",
+        "scarlet",
+        "ruby",
+        "maroon",
+        "cherry",
+        "oxblood",
+        "raspberry",
+        "blood",
+        "crimson",
+        "wine"
+      ]
+    },
+    {
+      "id": "pink",
+      "zh": "粉",
+      "hex": "#ff6fa3",
+      "words": [
+        "pink",
+        "fuchsia",
+        "magenta",
+        "rose",
+        "coral",
+        "salmon",
+        "strawberry"
+      ]
+    },
+    {
+      "id": "orange",
+      "zh": "橙",
+      "hex": "#f77f00",
+      "words": [
+        "orange",
+        "tangerine",
+        "apricot",
+        "peach",
+        "amber",
+        "terracotta"
+      ]
+    },
+    {
+      "id": "yellow",
+      "zh": "黄",
+      "hex": "#f6c90e",
+      "words": [
+        "yellow",
+        "gold",
+        "golden",
+        "ocher",
+        "mustard",
+        "lemon",
+        "straw",
+        "champagne"
+      ]
+    },
+    {
+      "id": "green",
+      "zh": "绿",
+      "hex": "#2a9d4b",
+      "words": [
+        "green",
+        "olive",
+        "moss",
+        "forest",
+        "lime",
+        "mint",
+        "sage",
+        "emerald",
+        "fern",
+        "seafoam",
+        "chartreuse",
+        "grass"
+      ]
+    },
+    {
+      "id": "blue",
+      "zh": "蓝",
+      "hex": "#2f6fde",
+      "words": [
+        "blue",
+        "navy",
+        "indigo",
+        "teal",
+        "cyan",
+        "aqua",
+        "aquamarine",
+        "turquoise",
+        "cornflower",
+        "denim"
+      ]
+    },
+    {
+      "id": "purple",
+      "zh": "紫",
+      "hex": "#8e44c9",
+      "words": [
+        "purple",
+        "violet",
+        "lilac",
+        "plum",
+        "lavender",
+        "mauve"
+      ]
+    },
+    {
+      "id": "brown",
+      "zh": "棕",
+      "hex": "#8b5e3c",
+      "words": [
+        "brown",
+        "tan",
+        "beige",
+        "taupe",
+        "sand",
+        "sandstone",
+        "walnut",
+        "chestnut",
+        "chocolate",
+        "almond",
+        "camel",
+        "khaki",
+        "cedar",
+        "cinnamon",
+        "russet",
+        "ginger",
+        "bronze",
+        "tortoiseshell",
+        "gum"
+      ]
+    },
+    {
+      "id": "pattern",
+      "zh": "花纹",
+      "hex": null,
+      "words": [
+        "camo",
+        "print",
+        "plaid",
+        "leopard",
+        "paisley",
+        "striped",
+        "stripe",
+        "stripes",
+        "pinstripe",
+        "snakeskin",
+        "tiger",
+        "floral",
+        "checkered",
+        "checked",
+        "zebra",
+        "cheetah",
+        "cow",
+        "tropical",
+        "botanical",
+        "abstract",
+        "geometric",
+        "pattern",
+        "patterned",
+        "dye",
+        "ombré",
+        "multicolor",
+        "rainbow",
+        "tricolor"
+      ]
+    }
+  ]
+}

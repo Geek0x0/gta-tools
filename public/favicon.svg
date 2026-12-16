@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="logo-g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6a3df0"/>
+      <stop offset=".38" stop-color="#ff4f8b"/>
+      <stop offset=".78" stop-color="#ff9e4a"/>
+      <stop offset="1" stop-color="#ffd166"/>
+    </linearGradient>
+    <mask id="logo-m">
+      <rect width="40" height="40" fill="#fff"/>
+      <path d="M8.4 11.5h4.4l1.7 8.3 1.7-8.3h4.4L16.9 25h-4.8z"/>
+      <path d="M22 11.5h4V25h-4z"/>
+      <path d="M24 11.2Q19.32 7.24 19.32 10.48 21.48 9.62 24 11.2zM24 11.2Q22.2 6.16 19.68 6.88 21.84 8.9 24 11.2zM24 11.2Q24.36 6.88 23.28 4.72 23.28 9.04 24 11.2zM24 11.2Q26.88 7.6 27.96 5.44 25.08 9.04 24 11.2zM24 11.2Q28.32 6.16 30.12 8.68 26.74 9.47 24 11.2zM24 11.2Q31.2 7.96 31.56 15.16 27.96 10.48 24 11.2z"/>
+      <rect y="26.6" width="40" height="1.3"/>
+      <rect y="29.8" width="40" height="1.7"/>
+      <rect y="33.4" width="40" height="2.1"/>
+    </mask>
+  </defs>
+  <path d="M20 1.5a13.5 13.5 0 0 1 13.5 13.5c0 9.3-9.9 17-13.5 23.5C16.4 32 6.5 24.3 6.5 15A13.5 13.5 0 0 1 20 1.5z" fill="url(#logo-g)" mask="url(#logo-m)"/>
+</svg>

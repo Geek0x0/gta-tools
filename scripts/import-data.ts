@@ -1,0 +1,429 @@
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { basename, dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { unzipSync } from "fflate";
+import sharp from "sharp";
+import {
+  AERIAL_HEIGHT,
+  AERIAL_LEFT_PAD,
+  AERIAL_MAX_ZOOM,
+  AERIAL_SOURCE_WIDTH,
+  AERIAL_TILE,
+  AERIAL_WIDTH,
+  tileGrid,
+} from "./lib/aerial.ts";
+import { buildAnimals } from "./lib/animals.ts";
+import type { RawAnimal } from "./lib/animals.ts";
+import { buildCatalog } from "./lib/catalog.ts";
+import type { CatalogTaxonomy } from "./lib/catalog.ts";
+import { buildCheats } from "./lib/cheats.ts";
+import type { RawCheat } from "./lib/cheats.ts";
+import { parseCsv } from "./lib/csv.ts";
+import { buildGangs } from "./lib/gangs.ts";
+import type { GangsSpec, RawGangOp } from "./lib/gangs.ts";
+import { buildPlaces, nearestAreaFinder } from "./lib/places.ts";
+import type { LandmarkCategory, Locale, PlacesSpec, RawDatasetCategory } from "./lib/places.ts";
+import { buildRegions, buildStory } from "./lib/story.ts";
+import type { RawObjective, RawRecap, RawRegion, RawStoryMission } from "./lib/story.ts";
+import { buildStores } from "./lib/stores.ts";
+import type { RawShop, StoresSpec } from "./lib/stores.ts";
+import { mergeSwatches } from "./lib/swatch.ts";
+import type { BarberSwatch, SwatchItem } from "./lib/swatch.ts";
+import { buildTextDict } from "./lib/text.ts";
+import { buildVehicles, buildWeapons } from "./lib/vehicles.ts";
+import type { RawEquipment, RawVehicle, RawWeapon } from "./lib/vehicles.ts";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const cacheDir = join(root, ".cache");
+
+const LP = "https://leonidapedia.wiki/media/downloads";
+const ZIPS = {
+  shops: {
+    url: `${LP}/data/shops-b8ec78b6ce.zip`,
+    sha256: "b8ec78b6ce84f5d9e94182e63726237142c58f3c347e6b4164c066ce1eaf20af",
+  },
+  menus: {
+    url: `${LP}/data/menus-721b98c3ca.zip`,
+    sha256: "721b98c3cab859459f05f1eb267a50c4db41e49b373307fa71c44860d5b598c4",
+  },
+  textEn: {
+    url: `${LP}/data/text-en-us-5c7df93fa1.zip`,
+    sha256: "5c7df93fa176a9f31b52636d02af84424d52a7b95c53ab40a03d803c7516dd2f",
+  },
+  textZh: {
+    url: `${LP}/data/text-zh-hans-39d7943af0.zip`,
+    sha256: "39d7943af0e0b4a4bacb3192f77b879d2a83d9f0264f09e1da7c2d9ada1b9446",
+  },
+  animals: {
+    url: `${LP}/data/animals-8f0fb2bc5b.zip`,
+    sha256: "8f0fb2bc5b0d602242171e1f8831e21eb60f95f71cc0e88567d0a94dc8bc5863",
+  },
+  vehicles: {
+    url: `${LP}/data/vehicles-af50256f60.zip`,
+    sha256: "af50256f6093f9910e790d0ee43d85f12ccc14bae977a590abfb6b9c99f36d86",
+  },
+  weapons: {
+    url: `${LP}/data/weapons-936a50c45f.zip`,
+    sha256: "936a50c45f14d0be067519897f10a56f9e5e7153e17c8c4d95ed959279ab3db5",
+  },
+  story: {
+    url: `${LP}/data/story-3939d3ea81.zip`,
+    sha256: "3939d3ea81fb6394eec142d392daae31b15001ff9adf92af3eb1ef81b594dd30",
+  },
+  mapLayers: {
+    url: `${LP}/data/map-layers-0121494c38.zip`,
+    sha256: "0121494c38fd858e04136d9d92e13336032de66bc0a2feda6bf9e1a05ad56894",
+  },
+  vehicleImages: {
+    url: `${LP}/images/images-vehicles-a53cb43be5.zip`,
+    sha256: "54624af72fbb3bf65e2dc11a4b2723e52edc3a8c9dfbc65388cc208c12c7d1c1",
+  },
+  weaponImages: {
+    url: `${LP}/images/images-weapons-914068a7b8.zip`,
+    sha256: "1fb1470fa99771fa5fafc56822982ee51e453e4933b01f66d91e2a31cf5eb49f",
+  },
+  aerial: {
+    url: "https://leonidapedia.wiki/media/map-aerial/poster/leonida-aerial-1.5m.jpg",
+    sha256: "97124d9eba51973c03a0a63e208191861048b5f91b7316ae15b551e3f84fad4c",
+  },
+  animalImages: {
+    url: `${LP}/images/images-animals-9fb340c6b9.zip`,
+    sha256: "acf7c2dfb1903067115694a54e003e9fb960d029bb84b2c413f58cff463964f9",
+  },
+};
+const GTAVIMAP_BASE = "https://jeanropke.github.io/GTAVIMap/";
+const VIDATA_COMMIT = "83e3ab27f58fd6afef54bd1ba0d0a09052468b33";
+const VIDATA_SHA256 = "8f392a31889958d3460130c609a52ef3c5c9e737f71d5eeb73b9829efd6198a9";
+const VIDATA_SWATCHES_SHA256 = "e91e67acce96a8566480396cb4d3e528a54d995455a9da04d02ea9bcabdd4bf3";
+const LEONIDA_COMMIT = "ed1b8df860bed5a3e3e9824f7b48ff8253969fba";
+const LEONIDA_BASE = `https://raw.githubusercontent.com/clientswebynite-blip/gta6-leonida-data/${LEONIDA_COMMIT}/data`;
+
+async function cached(url: string, relPath = basename(url)): Promise<Buffer> {
+  const file = join(cacheDir, relPath);
+  if (!existsSync(file)) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`GET ${url}: ${res.status}`);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, Buffer.from(await res.arrayBuffer()));
+  }
+  return readFile(file);
+}
+
+function cachedLeonida(rel: string): Promise<Buffer> {
+  return cached(`${LEONIDA_BASE}/${rel}`, join(`leonida-${LEONIDA_COMMIT}`, rel));
+}
+
+function cachedGtavimap(snapshot: string, rel: string): Promise<Buffer> {
+  return cached(`${GTAVIMAP_BASE}${rel}`, join(`gtavimap-${snapshot}`, rel));
+}
+
+async function cachedZip(z: { url: string; sha256: string }): Promise<Buffer> {
+  const buf = await cached(z.url);
+  const sum = createHash("sha256").update(buf).digest("hex");
+  if (sum !== z.sha256) throw new Error(`sha256 mismatch for ${z.url}: ${sum}`);
+  return buf;
+}
+
+function jsonl<T>(files: Record<string, Uint8Array>, name: string): T[] {
+  const data = files[name];
+  if (!data) throw new Error(`Missing ${name} in zip`);
+  return new TextDecoder()
+    .decode(data)
+    .split("\n")
+    .filter((l) => l.trim())
+    .map((l) => JSON.parse(l) as T);
+}
+
+async function readSpec<T>(name: string): Promise<T> {
+  return JSON.parse(await readFile(join(root, "scripts/spec", name), "utf8")) as T;
+}
+
+async function writeJson(rel: string, value: unknown): Promise<void> {
+  const file = join(root, rel);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, JSON.stringify(value));
+}
+
+async function countFiles(dir: string): Promise<number> {
+  if (!existsSync(dir)) return 0;
+  let n = 0;
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    n += e.isDirectory() ? await countFiles(join(dir, e.name)) : 1;
+  }
+  return n;
+}
+
+const MARKER = ".source";
+
+async function upToDate(dir: string, sha: string, expected?: number): Promise<number | null> {
+  const marker = await readFile(join(dir, MARKER), "utf8").catch(() => null);
+  if (!marker) return null;
+  const [hash, count] = marker.trim().split("\n");
+  const n = (await countFiles(dir)) - 1;
+  if (hash !== sha || n !== Number(count) || (expected !== undefined && n !== expected)) return null;
+  console.log(`skipped ${relative(root, dir)} (unchanged, ${n} files)`);
+  return n;
+}
+
+async function markSource(dir: string, sha: string, count: number): Promise<void> {
+  await writeFile(join(dir, MARKER), `${sha}\n${count}\n`);
+}
+
+function textPairs(zip: Buffer): [string, string][] {
+  const files = unzipSync(new Uint8Array(zip), { filter: (f) => f.name === "strings.jsonl" });
+  const text = new TextDecoder().decode(files["strings.jsonl"]);
+  const pairs: [string, string][] = [];
+  for (let start = 0; start < text.length; ) {
+    let end = text.indexOf("\n", start);
+    if (end < 0) end = text.length;
+    const line = text.slice(start, end);
+    start = end + 1;
+    if (!line.trim()) continue;
+    const r = JSON.parse(line) as { label_hash: string; text_plain?: string | null };
+    const t = (r.text_plain || "").trim();
+    if (t) pairs.push([r.label_hash, t]);
+  }
+  return pairs;
+}
+
+async function writeImages(zipSpec: { sha256: string }, load: () => Promise<Buffer>, name: string): Promise<number> {
+  const out = join(root, "public/img", name);
+  const current = await upToDate(out, zipSpec.sha256);
+  if (current !== null) return current;
+  const files = unzipSync(new Uint8Array(await load()), { filter: (f) => f.name.endsWith(".webp") || f.name === "pictures.csv" });
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  let n = 0;
+  for (const row of parseCsv(new TextDecoder().decode(files["pictures.csv"]))) {
+    const data = files[row.file];
+    if (!data) throw new Error(`Missing ${name} image ${row.file}`);
+    await writeFile(join(out, `${row.key}.webp`), data);
+    n++;
+  }
+  await markSource(out, zipSpec.sha256, n);
+  return n;
+}
+
+async function writeAerialTiles(spec: { sha256: string }, load: () => Promise<Buffer>): Promise<number> {
+  const out = join(root, "public/tiles-aerial");
+  const expected = Array.from({ length: AERIAL_MAX_ZOOM + 1 }, (_, z) => tileGrid(z)).reduce(
+    (n, g) => n + g.cols * g.rows,
+    0,
+  );
+  const current = await upToDate(out, spec.sha256, expected);
+  if (current !== null) return current;
+
+  const jpeg = await load();
+  await rm(out, { recursive: true, force: true });
+  const corner = await sharp(jpeg, { limitInputPixels: false })
+    .extract({ left: 0, top: 0, width: 1, height: 1 })
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+  const background = { r: corner[0], g: corner[1], b: corner[2] };
+  const decoded = await sharp(jpeg, { limitInputPixels: false })
+    .removeAlpha()
+    .extend({ left: AERIAL_LEFT_PAD, background })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  if (decoded.info.width !== AERIAL_WIDTH || decoded.info.height !== AERIAL_HEIGHT) {
+    throw new Error(`Unexpected aerial size ${decoded.info.width}x${decoded.info.height} (source ${AERIAL_SOURCE_WIDTH})`);
+  }
+  const channels = decoded.info.channels;
+
+  for (let z = 0; z <= AERIAL_MAX_ZOOM; z++) {
+    const { width, height, cols, rows } = tileGrid(z);
+    const level =
+      z === AERIAL_MAX_ZOOM
+        ? decoded.data
+        : await sharp(decoded.data, { raw: { width: AERIAL_WIDTH, height: AERIAL_HEIGHT, channels } })
+            .resize(width, height, { kernel: "lanczos3" })
+            .raw()
+            .toBuffer();
+    const jobs: { x: number; y: number }[] = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) jobs.push({ x, y });
+    for (let i = 0; i < jobs.length; i += 16) {
+      await Promise.all(
+        jobs.slice(i, i + 16).map(async ({ x, y }) => {
+          const left = x * AERIAL_TILE;
+          const top = y * AERIAL_TILE;
+          const w = Math.min(AERIAL_TILE, width - left);
+          const h = Math.min(AERIAL_TILE, height - top);
+          const dir = join(out, String(z), String(x));
+          await mkdir(dir, { recursive: true });
+          await sharp(level, { raw: { width, height, channels } })
+            .extract({ left, top, width: w, height: h })
+            .extend({ right: AERIAL_TILE - w, bottom: AERIAL_TILE - h, background })
+            .jpeg({ quality: 80 })
+            .toFile(join(dir, `${y}.jpg`));
+        }),
+      );
+    }
+  }
+  const written = await countFiles(out);
+  await markSource(out, spec.sha256, written);
+  return written;
+}
+
+const shops = unzipSync(new Uint8Array(await cachedZip(ZIPS.shops)));
+const menus = unzipSync(new Uint8Array(await cachedZip(ZIPS.menus)));
+const animalFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.animals)), {
+  filter: (f) => f.name === "menu_animals.jsonl",
+});
+const animalImageCount = await writeImages(ZIPS.animalImages, () => cachedZip(ZIPS.animalImages), "animals");
+const vehicleImageCount = await writeImages(ZIPS.vehicleImages, () => cachedZip(ZIPS.vehicleImages), "vehicles");
+const weaponImageCount = await writeImages(ZIPS.weaponImages, () => cachedZip(ZIPS.weaponImages), "weapons");
+const aerialTileCount = await writeAerialTiles(ZIPS.aerial, () => cachedZip(ZIPS.aerial));
+const vehicleFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.vehicles)), { filter: (f) => f.name === "menu_vehicles.jsonl" });
+const weaponFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.weapons)), { filter: (f) => f.name === "menu_weapons.jsonl" });
+const storyFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.story)), {
+  filter: (f) => f.name === "missions.jsonl" || f.name === "objectives.jsonl",
+});
+const mapShopFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.mapLayers)), { filter: (f) => f.name === "map_shops.jsonl" });
+const dict = buildTextDict(textPairs(await cachedZip(ZIPS.textEn)), textPairs(await cachedZip(ZIPS.textZh)));
+
+const placesSpec = await readSpec<PlacesSpec>("places-groups.json");
+const taxonomy = await readSpec<
+  CatalogTaxonomy & {
+    gangs: GangsSpec;
+    vehicles: { classZh: Record<string, string>; ratingKeys: string[] };
+    weapons: { ratingKeys: string[] };
+    stores: StoresSpec;
+  }
+>("catalog-taxonomy.json");
+
+const snapshot = placesSpec.gtavimapSnapshot;
+const readGtavimap = async <T>(rel: string) => JSON.parse((await cachedGtavimap(snapshot, rel)).toString("utf8")) as T;
+const datasetList = await readGtavimap<{ datasets: { path: string }[] }>("data/datasets.json");
+const datasets: RawDatasetCategory[][] = [];
+for (const d of datasetList.datasets) datasets.push(await readGtavimap<RawDatasetCategory[]>(d.path));
+const en = await readGtavimap<Locale>("locales/en.json");
+const zh = await readGtavimap<Locale>("locales/zh-Hans.json");
+
+const summary = JSON.parse((await cachedLeonida("map/summary.json")).toString("utf8")) as {
+  perCategory: { slug: string; name: string; group: string; file: string }[];
+};
+const landmarks: LandmarkCategory[] = [];
+for (const c of summary.perCategory) {
+  if (c.group !== "Landmarks") continue;
+  const file = JSON.parse((await cachedLeonida(c.file)).toString("utf8")) as Pick<LandmarkCategory, "items">;
+  landmarks.push({ slug: c.slug, name: c.name, items: file.items });
+}
+
+const places = buildPlaces({ datasets, landmarks, en, zh, spec: placesSpec, dict });
+const catalog = buildCatalog({
+  clothingGroups: jsonl(shops, "catalog_clothing_groups.jsonl"),
+  clothing: jsonl(shops, "catalog_clothing.jsonl"),
+  barber: jsonl(shops, "catalog_barber.jsonl"),
+  tattoos: jsonl(shops, "catalog_tattoos.jsonl"),
+  taxonomy,
+});
+const viData = await cached(
+  `https://raw.githubusercontent.com/ragetools/vi-data/${VIDATA_COMMIT}/items.json`,
+  join(`vi-data-${VIDATA_COMMIT.slice(0, 8)}`, "items.json"),
+);
+if (createHash("sha256").update(viData).digest("hex") !== VIDATA_SHA256) throw new Error("sha256 mismatch for vi-data items.json");
+const viSwatches = await cached(
+  `https://raw.githubusercontent.com/ragetools/vi-data/${VIDATA_COMMIT}/swatches.json`,
+  join(`vi-data-${VIDATA_COMMIT.slice(0, 8)}`, "swatches.json"),
+);
+if (createHash("sha256").update(viSwatches).digest("hex") !== VIDATA_SWATCHES_SHA256) throw new Error("sha256 mismatch for vi-data swatches.json");
+mergeSwatches(
+  catalog,
+  (JSON.parse(viData.toString("utf8")) as { items: SwatchItem[] }).items,
+  (JSON.parse(viSwatches.toString("utf8")) as { swatches: BarberSwatch[] }).swatches,
+);
+const gangs = buildGangs(jsonl<RawGangOp>(menus, "gang_operations.jsonl"), places.groups, places.points, taxonomy.gangs, dict);
+const cheats = buildCheats(jsonl<RawCheat>(menus, "cheats.jsonl"), dict);
+const animals = buildAnimals(jsonl<RawAnimal>(animalFiles, "menu_animals.jsonl"), dict);
+
+const vehicles = buildVehicles(jsonl<RawVehicle>(vehicleFiles, "menu_vehicles.jsonl"), taxonomy.vehicles, dict);
+const weapons = buildWeapons(
+  jsonl<RawWeapon>(weaponFiles, "menu_weapons.jsonl"),
+  jsonl<RawEquipment>(menus, "equipment.jsonl"),
+  taxonomy.weapons,
+  dict,
+);
+const story = buildStory(
+  jsonl<RawStoryMission>(storyFiles, "missions.jsonl"),
+  jsonl<RawObjective>(storyFiles, "objectives.jsonl"),
+  jsonl<RawRecap>(menus, "story_recap.jsonl"),
+  dict,
+);
+const regionFile = await readGtavimap<{ markers: RawRegion[] }[]>("data/gtavi/regions.json");
+const regions = buildRegions(regionFile[0].markers, dict);
+const stores = buildStores(
+  jsonl<RawShop>(mapShopFiles, "map_shops.jsonl"),
+  places.groups,
+  places.points,
+  taxonomy.stores,
+  nearestAreaFinder(landmarks),
+  dict,
+);
+
+await writeJson("public/data/places.json", places);
+await writeJson("public/data/catalog.json", catalog);
+await writeJson("public/data/gangs.json", gangs);
+await writeJson("public/data/cheats.json", cheats);
+await writeJson("public/data/animals.json", animals);
+await writeJson("public/data/vehicles.json", vehicles);
+await writeJson("public/data/weapons.json", weapons);
+await writeJson("public/data/story.json", story);
+await writeJson("public/data/regions.json", regions);
+await writeJson("public/data/stores.json", stores);
+
+const P = places.points;
+const withField = (f: keyof (typeof P)[number]) => P.filter((p) => f in p).length;
+const watches = catalog.clothing.filter((c) => c.sub === "watches");
+const ops = gangs.gangs.flatMap((g) => g.ops);
+const report: [string, number][] = [
+  ["place groups", places.groups.length],
+  ["place categories", places.groups.reduce((n, g) => n + g.categories.length, 0)],
+  ["place points", P.length],
+  ["points gtavimap", P.filter((p) => p.s === "gtavimap").length],
+  ["points gtadb", P.filter((p) => p.s === "gtadb").length],
+  ["points with e", withField("e")],
+  ["points with a", withField("a")],
+  ["points with d", withField("d")],
+  ["points with h", withField("h")],
+  ["points with code", withField("code")],
+  ["points with cl", withField("cl")],
+  ["points with p", withField("p")],
+  ["points with tr", withField("tr")],
+  ["track categories", places.groups.reduce((n, g) => n + g.categories.filter((c) => c.track).length, 0)],
+  ["clothing items", catalog.clothing.length],
+  ["clothing variants", catalog.clothing.reduce((n, c) => n + c.v.length, 0)],
+  ["watch variants", watches.reduce((n, c) => n + c.v.length, 0)],
+  ["barber items", catalog.barber.length],
+  ["clothing variants with swatch", catalog.clothing.reduce((n, c) => n + c.v.filter((v) => v.sw).length, 0)],
+  ["barber items with swatch", catalog.barber.filter((b) => b.sw).length],
+  ["tattoo items", catalog.tattoos.length],
+  ["tattoo variants", catalog.tattoos.reduce((n, t) => n + t.v.length, 0)],
+  ["gangs", gangs.gangs.length],
+  ["gang ops", ops.length],
+  ["ops with place", ops.filter((o) => o.place).length],
+  ["cheats", cheats.cheats.length],
+  ["animals", animals.animals.length],
+  ["animal images", animalImageCount],
+  ["vehicles", vehicles.vehicles.length],
+  ["vehicles with ratings", vehicles.vehicles.filter((v) => v.r).length],
+  ["vehicle classes", Object.keys(vehicles.classes).length],
+  ["weapons", weapons.weapons.length],
+  ["weapons with ratings", weapons.weapons.filter((w) => w.r).length],
+  ["equipment", weapons.equipment.length],
+  ["chapters", story.chapters.length],
+  ["missions", story.chapters.reduce((n, c) => n + c.missions.length, 0)],
+  ["missions with objectives", story.chapters.reduce((n, c) => n + c.missions.filter((m) => m.obj).length, 0)],
+  ["regions", regions.regions.length],
+  ["stores", stores.stores.length],
+  ["stores with place", stores.stores.filter((s) => s.place).length],
+  ["store brands", new Set(stores.stores.map((s) => s.brand)).size],
+  ["variants with colour", catalog.clothing.reduce((n, c) => n + c.v.filter((v) => v.col).length, 0)],
+  ["vehicle images", vehicleImageCount],
+  ["weapon images", weaponImageCount],
+  ["aerial tiles", aerialTileCount],
+];
+for (const [k, v] of report) console.log(`${k.padEnd(20)} ${v}`);
+console.log(`ops without place: ${ops.filter((o) => !o.en || !o.place).map((o) => o.en).join(", ") || "-"}`);

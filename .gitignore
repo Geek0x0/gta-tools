@@ -1,0 +1,8 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+.cache
+public/img
+public/tiles-aerial
+cookies.json

@@ -1,0 +1,106 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import worker from "./index";
+
+const KEY = "secret-key";
+const UPSTREAM = "https://vice.city/api/v1/clothing/?limit=200&offset=0";
+
+let store: Map<string, Response>;
+let fetchMock: ReturnType<typeof vi.fn>;
+let waitUntil: ReturnType<typeof vi.fn>;
+
+function call(path: string, init: RequestInit = {}, key: string | null = KEY) {
+  const ctx = { waitUntil } as unknown as ExecutionContext;
+  const env = { VICE_CITY_API_KEY: key ?? undefined } as unknown as Env;
+  return worker.fetch(new Request(`https://app.test${path}`, init) as never, env, ctx);
+}
+
+beforeEach(() => {
+  store = new Map();
+  fetchMock = vi.fn(async () => new Response('{"data":[]}', { status: 200 }));
+  waitUntil = vi.fn();
+  vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("caches", {
+    default: {
+      match: async (req: Request) => store.get(req.url)?.clone(),
+      put: async (req: Request, res: Response) => {
+        store.set(req.url, res);
+      },
+    },
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("vice.city proxy", () => {
+  it("returns 503 no_key without calling upstream", async () => {
+    const res = await call("/api/vc/clothing/?limit=200&offset=0", {}, null);
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect((await res.json()) as unknown).toMatchObject({ error: { code: "no_key" } });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects non-GET with 405", async () => {
+    const res = await call("/api/vc/clothing/", { method: "POST" });
+    expect(res.status).toBe(405);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("returns 404 for unlisted paths", async () => {
+    expect((await call("/api/vc/weapons/")).status).toBe(404);
+    expect((await call("/api/other")).status).toBe(404);
+  });
+
+  it("allows the vehicle list and detail routes", async () => {
+    await call("/api/vc/vehicles/?limit=200&offset=0&foo=1");
+    expect(fetchMock.mock.calls[0][0]).toBe("https://vice.city/api/v1/vehicles/?limit=200&offset=0");
+    fetchMock.mockClear();
+    const res = await call("/api/vc/vehicles/dundreary-arcturus-1993/?limit=5");
+    expect(res.status).toBe(200);
+    expect(fetchMock.mock.calls[0][0]).toBe("https://vice.city/api/v1/vehicles/dundreary-arcturus-1993/");
+  });
+
+  it("rejects bad vehicle slugs and extra segments", async () => {
+    expect((await call("/api/vc/vehicles/Bad_Slug/")).status).toBe(404);
+    expect((await call("/api/vc/vehicles/a/b/")).status).toBe(404);
+    expect((await call("/api/vc/vehicles/a")).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("forwards only allowlisted params, sorted, with the bearer token", async () => {
+    const res = await call("/api/vc/clothing/?offset=0&foo=1&limit=200");
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(UPSTREAM);
+    expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${KEY}`);
+  });
+
+  it("caches 2xx responses for a day", async () => {
+    const res = await call("/api/vc/clothing/?limit=200&offset=0");
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=86400");
+    expect(res.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
+    expect(waitUntil).toHaveBeenCalledTimes(1);
+    await waitUntil.mock.calls[0][0];
+    expect(store.has(UPSTREAM)).toBe(true);
+    expect(await res.text()).toBe('{"data":[]}');
+  });
+
+  it("serves cache hits without calling upstream", async () => {
+    store.set(UPSTREAM, new Response("cached"));
+    const res = await call("/api/vc/clothing/?limit=200&offset=0");
+    expect(await res.text()).toBe("cached");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("passes upstream errors through uncached", async () => {
+    fetchMock.mockResolvedValueOnce(new Response('{"error":"slow down"}', { status: 429 }));
+    const res = await call("/api/vc/gangs/?limit=200");
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(await res.text()).toBe('{"error":"slow down"}');
+    expect(waitUntil).not.toHaveBeenCalled();
+  });
+});

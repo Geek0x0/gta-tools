@@ -1,0 +1,47 @@
+import { HubHero, HubList, HubRow, PageHeader } from "../components/ui";
+import { loadAnimals, loadCatalog, loadStores, loadVehicles, loadWeapons, useAsync } from "../lib/data";
+import { useProgress } from "../lib/store";
+
+export function CatalogHubPage() {
+  const { owned } = useProgress();
+  const { data: catalog } = useAsync(loadCatalog);
+  const { data: vehicles } = useAsync(loadVehicles);
+  const { data: weapons } = useAsync(loadWeapons);
+  const { data: animals } = useAsync(loadAnimals);
+  const { data: stores } = useAsync(loadStores);
+  const total = catalog
+    ? catalog.clothing.reduce((n, c) => n + c.v.length, 0) +
+      catalog.barber.length +
+      catalog.tattoos.reduce((n, t) => n + t.v.length, 0)
+    : 0;
+  const rows: [string, string, string, number | undefined][] = [
+    ["clothing", "服饰", "上装、下装、鞋类与配饰", catalog?.clothing.length],
+    ["watches", "手表", "各品牌腕表", catalog?.clothing.filter((c) => c.sub === "watches").length],
+    ["barber", "发型妆容", "发型、胡须、妆容与美甲", catalog?.barber.length],
+    ["tattoos", "纹身", "按身体部位浏览", catalog?.tattoos.length],
+    ["vehicles", "载具", "含评级与说明", vehicles?.vehicles.length],
+    ["weapons", "武器", "含评级与说明，另有装备", weapons?.weapons.length],
+    ["animals", "动物", "狩猎、钓鱼与其他", animals?.animals.length],
+    ["stores", "服装店", "各店货架类别与位置", stores?.stores.length],
+  ];
+  return (
+    <div className="page hub">
+      <PageHeader title="图鉴" sub="服饰、载具、武器与更多" />
+      <HubHero
+        value={
+          <>
+            {owned.length}
+            {total > 0 && <span className="hero-total">/{total}</span>}
+          </>
+        }
+        caption="已拥有"
+        progress={total > 0 ? { value: owned.length, total } : undefined}
+      />
+      <HubList>
+        {rows.map(([id, title, sub, n], i) => (
+          <HubRow key={id} to={`/catalog/${id}`} index={i} title={title} sub={sub} value={n ?? ""} />
+        ))}
+      </HubList>
+    </div>
+  );
+}

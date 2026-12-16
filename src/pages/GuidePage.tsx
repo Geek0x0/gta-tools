@@ -1,0 +1,55 @@
+import { HubList, HubRow, PageHeader } from "../components/ui";
+import { loadCheats, loadGangs, loadPlaces, loadStory, useAsync } from "../lib/data";
+import { ROBBERY_EXCLUDED } from "../lib/guide";
+
+export function GuidePage() {
+  const { data: gangs } = useAsync(loadGangs);
+  const { data: places } = useAsync(loadPlaces);
+  const { data: cheats } = useAsync(loadCheats);
+  const { data: story } = useAsync(loadStory);
+  const robberyCats = new Set(
+    places?.groups
+      .find((g) => g.id === "robberies")
+      ?.categories.filter((c) => !ROBBERY_EXCLUDED.includes(c.id))
+      .map((c) => c.id),
+  );
+  const robberyCount = places?.points.filter((p) => robberyCats.has(p.c)).length;
+  const count = (n: number | undefined) => (n === undefined ? "" : String(n));
+  const rows = [
+    {
+      to: "/guide/story",
+      title: "章节攻略",
+      sub: "各章任务、剧情概要与目标",
+      n: story?.chapters.reduce((s, c) => s + c.missions.length, 0),
+    },
+    {
+      to: "/guide/gangs",
+      title: "帮派据点",
+      sub: "各帮派的行动与关键贵重物品",
+      n: gangs?.gangs.reduce((s, g) => s + g.ops.length, 0),
+    },
+    {
+      to: "/guide/robberies",
+      title: "抢劫点位",
+      sub: "银行、商店、珠宝店等",
+      n: robberyCount,
+    },
+    {
+      to: "/guide/codes",
+      title: "保险箱与门禁",
+      sub: "密码门与保险箱密码",
+      n: places?.points.filter((p) => p.c === "keypad_doors" || p.c === "native_keypad_safes").length,
+    },
+    { to: "/guide/cheats", title: "作弊码", sub: "手机输入的方向键序列", n: cheats?.cheats.length },
+  ];
+  return (
+    <div className="page hub">
+      <PageHeader title="攻略" sub="帮派、抢劫、密码与作弊码" />
+      <HubList>
+        {rows.map((r, i) => (
+          <HubRow key={r.to} to={r.to} index={i} title={r.title} sub={r.sub} value={count(r.n)} />
+        ))}
+      </HubList>
+    </div>
+  );
+}

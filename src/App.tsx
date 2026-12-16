@@ -1,0 +1,130 @@
+import { useEffect, useRef } from "react";
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router";
+import { Icon } from "./components/icons";
+import type { IconName } from "./components/icons";
+import { Logo, Progress } from "./components/ui";
+import { loadPlaces, useAsync } from "./lib/data";
+import { foundByCategory, usePlaceIndex } from "./lib/places";
+import { useProgress } from "./lib/store";
+import type { PlacesData } from "./data/types";
+import { CatalogHubPage } from "./pages/CatalogHubPage";
+import { CatalogPage } from "./pages/CatalogPage";
+import { CollectPage } from "./pages/CollectPage";
+import { GuideCheatsPage } from "./pages/GuideCheatsPage";
+import { GuideGangsPage } from "./pages/GuideGangsPage";
+import { GuideStoryPage } from "./pages/GuideStoryPage";
+import { GuidePage } from "./pages/GuidePage";
+import { GuideCodesPage, GuideRobberiesPage } from "./pages/GuidePlacesPage";
+import { MapPage } from "./pages/MapPage";
+import { MorePage } from "./pages/MorePage";
+
+const NAV: [string, string, IconName][] = [
+  ["/map", "地图", "map"],
+  ["/collect", "收集", "collect"],
+  ["/guide", "攻略", "guide"],
+  ["/catalog", "图鉴", "catalog"],
+  ["/more", "更多", "more"],
+];
+
+function RailProgressInner({ places }: { places: PlacesData }) {
+  const { found } = useProgress();
+  const index = usePlaceIndex(places);
+  const done = [...foundByCategory(found, index).values()].reduce((n, v) => n + v, 0);
+  let total = 0;
+  for (const list of index.trackableByCat.values()) total += list.length;
+  return (
+    <div className="rail-progress">
+      <div className="num rail-value">
+        {done}
+        <span className="muted">/{total}</span>
+      </div>
+      <Progress value={done} total={total} />
+      <div className="muted rail-caption">已找到</div>
+    </div>
+  );
+}
+
+function RailProgress() {
+  const { data: places } = useAsync(loadPlaces);
+  return places ? <RailProgressInner places={places} /> : null;
+}
+
+function useScrollRestore(ref: React.RefObject<HTMLElement | null>): void {
+  const location = useLocation();
+  const type = useNavigationType();
+  const key = `scroll:${location.key}:${location.pathname}`;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    let timer = 0;
+    let last = type === "POP" ? Number(sessionStorage.getItem(key) ?? 0) : 0;
+    if (type === "POP") {
+      const target = Number(sessionStorage.getItem(key) ?? 0);
+      const started = performance.now();
+      const attempt = () => {
+        el.scrollTop = target;
+        if (Math.abs(el.scrollTop - target) > 1 && performance.now() - started < 1000) frame = requestAnimationFrame(attempt);
+      };
+      frame = requestAnimationFrame(attempt);
+    } else {
+      el.scrollTop = 0;
+    }
+    const onScroll = () => {
+      last = el.scrollTop;
+      if (timer) return;
+      timer = window.setTimeout(() => {
+        timer = 0;
+        sessionStorage.setItem(key, String(last));
+      }, 100);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      sessionStorage.setItem(key, String(last));
+      el.removeEventListener("scroll", onScroll);
+    };
+  }, [key, type, ref]);
+}
+
+export function App() {
+  const mainRef = useRef<HTMLElement>(null);
+  useScrollRestore(mainRef);
+  return (
+    <div className="app">
+      <nav className="nav">
+        <Link to="/map" className="brand" aria-label="GTA 6 工具箱" title="GTA 6 工具箱">
+          <Logo />
+        </Link>
+        {NAV.map(([to, label, icon]) => (
+          <NavLink key={to} to={to} className={({ isActive }) => (isActive ? "active" : undefined)}>
+            <Icon name={icon} size={22} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+        <RailProgress />
+      </nav>
+      <main className="main" ref={mainRef}>
+        <Routes>
+          <Route path="/" element={<Navigate to="/map" replace />} />
+          <Route path="/map" element={<MapPage />} />
+          <Route path="/collect" element={<CollectPage />} />
+          <Route path="/collect/:categoryId" element={<CollectPage />} />
+          <Route path="/guide" element={<GuidePage />} />
+          <Route path="/guide/story" element={<GuideStoryPage />} />
+          <Route path="/guide/gangs" element={<GuideGangsPage />} />
+          <Route path="/guide/robberies" element={<GuideRobberiesPage />} />
+          <Route path="/guide/codes" element={<GuideCodesPage />} />
+          <Route path="/guide/cheats" element={<GuideCheatsPage />} />
+          <Route path="/gangs" element={<Navigate to="/guide/gangs" replace />} />
+          <Route path="/catalog" element={<CatalogHubPage />} />
+          <Route path="/catalog/:tab" element={<CatalogPage />} />
+          <Route path="/more" element={<MorePage />} />
+          <Route path="*" element={<Navigate to="/map" replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
