@@ -34,7 +34,9 @@ describe("story-guide.json", () => {
         for (const source of item.sources) {
           expect(source.title.trim().length).toBeGreaterThan(0);
           expect(source.author.trim().length).toBeGreaterThan(0);
-          expect(source.noteId).toMatch(/^[0-9a-f]{24}$/);
+          const hasNoteId = typeof source.noteId === "string" && /^[0-9a-f]{24}$/.test(source.noteId);
+          const hasUrl = typeof source.url === "string" && /^https?:\/\/\S+$/.test(source.url);
+          expect(hasNoteId || hasUrl, `${item.id}: source needs a valid noteId or url`).toBe(true);
         }
       }
     }

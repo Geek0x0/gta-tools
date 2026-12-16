@@ -256,7 +256,10 @@ export type GuideKind = "must" | "missable" | "warning" | "tip";
 export interface GuideSource {
   title: string;
   author: string;
-  noteId: string;
+  /** Xiaohongshu note id, when the source is a player note. */
+  noteId?: string;
+  /** Public guide URL, when the source is a website. */
+  url?: string;
 }
 
 export interface GuideItem {

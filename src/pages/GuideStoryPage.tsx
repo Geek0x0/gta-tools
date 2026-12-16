@@ -68,7 +68,7 @@ export function GuideStoryPage() {
           <div className="story-guide-head">
             <h2 id="story-guide-title">本章必做与注意</h2>
             <span className="muted">
-              更新于 {guide?.updated} · 内容来自小红书玩家笔记，版本更新后可能变化，以游戏内为准
+              更新于 {guide?.updated} · 内容来自小红书玩家笔记与公开攻略站，版本更新后可能变化，以游戏内为准
             </span>
           </div>
           <div className="guide-items">
@@ -87,9 +87,15 @@ export function GuideStoryPage() {
                   <div className="guide-sources">
                     <span className="muted">来源：</span>
                     {item.sources.map((s) => (
-                      <span key={s.noteId} className="guide-source">
+                      <span key={s.url ?? s.noteId} className="guide-source">
                         {s.author}《{s.title}》
-                        <span className="guide-note-id">{s.noteId}</span>
+                        {s.url ? (
+                          <a className="guide-source-link" href={s.url} target="_blank" rel="noreferrer">
+                            {new URL(s.url).hostname.replace(/^www\./, "")}
+                          </a>
+                        ) : (
+                          <span className="guide-note-id">{s.noteId}</span>
+                        )}
                       </span>
                     ))}
                   </div>

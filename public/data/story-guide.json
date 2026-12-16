@@ -8,7 +8,7 @@
           "id": "ch1-skunk-ape",
           "kind": "missable",
           "title": "臭猿/柯克支线：结局与奖励",
-          "body": "第1章可触发：先看生锈铁锚酒吧门口的传单，再联系柯克；电话不接时可先推进主线。支线共3阶段：夜间在哈姆雷特镇西侧追踪无人机、在沼泽找3个树上的玩偶、最后在木屋和直升机聚光灯下用麻醉枪收尾。结局选择：帮柯克打臭猿可得约 $5,000–$15,000 和特殊狙击枪，但柯克会被臭猿带上直升机后坠机；开枪打柯克或谁都不打没有钱。具体金额和细节以当前版本为准。",
+          "body": "第1章可触发：先看生锈铁锚酒吧门口的传单，再联系柯克；电话不接时可先推进主线。支线共3阶段：夜间在哈姆雷特镇西侧追踪无人机、在沼泽找3个树上的玩偶、最后在木屋和直升机聚光灯下用麻醉枪收尾。结局选择：帮柯克打臭猿可得约 $5,000–$15,000 和特殊狙击枪，但柯克会被臭猿带上直升机后坠机；开枪打柯克或谁都不打没有钱。有攻略称该支线在「岛屿之梦」后更容易接到。具体金额和细节以当前版本为准。",
           "sources": [
             {
               "title": "臭猿任务如何拿最多钱&背景故事",
@@ -19,14 +19,22 @@
               "title": "沼泽神秘巨猿 3 阶段全攻略",
               "author": "夏季芭乐游戏测评",
               "noteId": "6b20cded000000001100e744"
+            },
+            {
+              "title": "GTA 6 第1章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/1"
             }
           ]
         },
         {
           "id": "ch1-meditation",
           "kind": "tip",
-          "title": "冥想点与收集提示",
-          "body": "冥想点属于收集内容，有玩家实测第1章漏掉冥想不影响奖杯/成就；若要做全收集，建议关闭小游戏简化，否则部分互动可能无法正常计数。遇到进度异常时先检查是否漏点。",
+          "title": "冥想点与露西亚阳台冥想",
+          "body": "冥想点属于收集内容，有玩家实测第1章漏掉冥想不影响奖杯/成就；若要做全收集，建议关闭小游戏简化，否则部分互动可能无法正常计数。遇到进度异常时先检查是否漏点。\n第1章还有一个容易错过的剧情冥想：完成「如梦方醒」后，次日早晨在厨房和露西亚对话，跟她去阳台，弹出可选任务时选择接受；拒绝后本章不能再补。100% 只需 18 个冥想点中的 15 个，所以漏掉一个不影响全收集，但奖杯是否强制有争议，建议做掉并单独存档。",
+          "missions": [
+            "com_kbos_plndate"
+          ],
           "sources": [
             {
               "title": "冥想点全收集 01",
@@ -37,6 +45,182 @@
               "title": "实测第一章没有触发冥想不影响跳杯!",
               "author": "momo",
               "noteId": "6b078a67000000002203ac8a"
+            },
+            {
+              "title": "GTA 6 Chapter 1 walkthrough: all missions in order and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-1-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            }
+          ]
+        },
+        {
+          "id": "ch1-point-of-no-return",
+          "kind": "must",
+          "title": "第1章不可逆点：回家前先做这些",
+          "body": "第1章最后的自由活动大致在「渔过天晴」回家接到露西亚电话前后；也有攻略把界点放在「游客陷阱」。取更早的「渔过天晴」最稳：之后「游客陷阱」→「甜蜜的家」→「出院时间」会直接进入第2章。\n不可逆前建议完成：\n1）至少把 $5,000 存进家庭储蓄；第1章结束会永久失去 Key Lento 的房子和随身现金，家庭储蓄会保留（银行/屋内藏钱是否丢失各攻略说法不一，别把重要现金留在身上）。\n2）接受露西亚的阳台冥想；做完 Shirley 的两个任务（取朗姆酒、偷踏板车）。\n3）想做的房屋修缮、支线和收集品先清掉；检查屋内 5 本读物，拿 Jason 床下现金、房屋照片等小收集。\n4）在独立手动存档槽存档。GTA 6 没有任务重玩，这是回头补内容的唯一方式。",
+          "missions": [
+            "ho_par_keyco",
+            "bil_pick",
+            "bil_house",
+            "bil_wheel"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 Chapter 1 walkthrough: all missions in order and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-1-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 第1章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/1"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            }
+          ]
+        },
+        {
+          "id": "ch1-house-collectibles",
+          "kind": "missable",
+          "title": "Key Lento 房屋：5 本读物与修缮",
+          "body": "房子在第1章末会永久失去，离开前检查 5 本杂志/书：\n·《Ashes of Glory》——床边桌子\n·《Lethal By Design》——客厅桌子\n·《Orca: A Whole Different Animal》——东侧窗边桌子\n·《Off the Hook》——屋下棚屋\n·《Body Copy》——后甲板健身器材旁\n房屋还有 4 项可选修缮（楼梯、屋顶、后阳台栏杆、卧室墙面与粉刷），材料免费；在「回家」接露西亚出狱前做完，她会注意到并称赞，不影响主线。\n其他易漏小物：离开房子前拿小架子上的照片；「渔过天晴」前拿 Jason 床下的现金；「垂钓」里白/红拖车上的现金要在上飞机前拿；「管道活」结尾有 3 支 Macizo 雪茄；「自在一日」游艇上有露西亚的眼镜；「甜蜜的家」可拿 Andy 夹克。部分小物是否计入 100% 说法不一，顺手拿最稳。",
+          "missions": [
+            "int_chase",
+            "com_kbos_neighb",
+            "com_kbos_plndate",
+            "int_priso",
+            "bil_fun",
+            "ho_par_keyco",
+            "bil_house"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 Chapter 1 walkthrough: all missions in order and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-1-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            },
+            {
+              "title": "GTA 6 第1章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/1"
+            }
+          ]
+        },
+        {
+          "id": "ch1-shirley-cal",
+          "kind": "missable",
+          "title": "Shirley 与 Cal 的限时支线",
+          "body": "邻居 Shirley：前往「管道活」路上她会叫住你，接第一个任务「Get Shirley's Rum」；约一天后她会再打来电话触发「Steal the Scooter」。这两个任务在第1章不可逆点后消失，有攻略称不计入奖杯/100%，但想看剧情就尽早做完。\nCal 钓鱼：完成「风水」后可接绿色鹦嘴鱼任务；「沼泽困境」中在 Rusty Anchor 与 Cal 对话可触发可选任务「Ring the Bell!」，有攻略称要在见 Brian 前完成。Cal 的钓鱼和黄色帮派据点后续还会回来，但第1章能做的先做掉。",
+          "missions": [
+            "com_kbos_neighb",
+            "com_sfh_mvfn",
+            "int_air"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 Chapter 1 walkthrough: all missions in order and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-1-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 第1章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/1"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            }
+          ]
+        },
+        {
+          "id": "ch1-donnie-unique-gun",
+          "kind": "missable",
+          "title": "Donnie 的 H&L .38 与拖车眼镜",
+          "body": "「消失的老唐」中，在炸掉/处理 Donnie 的车前先打开后备箱，拿独特左轮 H&L .38；错过可能无法补。离开 Donnie 的拖车前拿飞行员墨镜；拖车围栏在「沼泽困境」前开放。Donnie 在「沼泽困境」后消失，Brian 稍后也不再收赃物，手上有要卖的战利品先清掉。\n另：「嘿，阿诺德！」码头追逐结束后选择放走 Arnold，有攻略称 Brian 之后会发短信和解并给 $10,000；杀与放即时奖励和过场基本一样，主要影响犯罪档案。",
+          "missions": [
+            "com_kbos_clean",
+            "int_air",
+            "com_kbos_radr"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第1章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/1"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            },
+            {
+              "title": "GTA 6 all missables: everything you can miss, by chapter",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/all-missables"
+            }
+          ]
+        },
+        {
+          "id": "ch1-hey-arnold",
+          "kind": "tip",
+          "title": "「嘿，阿诺德！」放走还是击杀",
+          "body": "码头追逐结束后可选择杀或放 Arnold；即时奖励和过场基本一样，主要影响犯罪档案。有攻略称放走 Arnold 后，Brian 之后会发短信和解并给 $10,000；想拿钱或走缓和路线可放走。具体触发时间与金额以当前版本为准。",
+          "missions": [
+            "com_kbos_radr"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第1章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/1"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            }
+          ]
+        },
+        {
+          "id": "ch1-side-unlocks",
+          "kind": "tip",
+          "title": "第1章支线开启顺序",
+          "body": "柯克臭猿支线（见上条）、Kenton 前 5 个潜水点（「岛屿之梦」后）、Last Flush/TRUTH 二维码海报（「岛屿之梦」后）、Cal 绿色鹦嘴鱼（「风水」后）。Kenton 潜水和部分支线会在第2/3章继续；潜水线有隐藏奖杯 This Was No Boat Accident。Cal 钓鱼和黄色帮派据点后续可继续，但第1章能做的先做掉。",
+          "missions": [
+            "csc_trh_chart",
+            "com_sfh_mvfn",
+            "int_air"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第1章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/1"
+            },
+            {
+              "title": "GTA 6 Chapter 1 walkthrough: all missions in order and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-1-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
             }
           ]
         }
@@ -49,7 +233,7 @@
           "id": "ch2-leaving-checklist",
           "kind": "must",
           "title": "离境前不可逆清单（退房前）",
-          "body": "第2章节奏很快：进汽车旅馆6号房拿神秘手提箱后，旅馆内部会永久锁住，很多收集品、专属装备和属性上限会错过。关键节点是完成维吉任务后账户达到 $15,000、剧情约34%，解锁终章任务「退房」。建议开局和拿手提箱前各留一个独立手动存档，并把旅馆房间、租金、保险箱、隐藏支线、家庭储蓄都处理完再推进。",
+          "body": "第2章节奏很快：进汽车旅馆6号房拿神秘手提箱后，旅馆内部会永久锁住，很多收集品、专属装备和属性上限会错过。关键节点是完成维吉任务后账户达到 $15,000、剧情约34%，解锁终章任务「退房」。终章任务需要完成所有其他第2章主线并凑够 $15,000；退房后旅馆、床、衣柜、存档点和内部收集全部永久消失。建议开局和拿手提箱前各留一个独立手动存档，并把旅馆房间、租金、保险箱、隐藏支线、家庭储蓄都处理完再推进。",
           "missions": [
             "bil_motel"
           ],
@@ -58,6 +242,11 @@
               "title": "第二章离境前清单！千万别错过！",
               "author": "夏季芭乐游戏测评",
               "noteId": "6b22d195000000000d0314e4"
+            },
+            {
+              "title": "GTA 6 第二章攻略：全主线与退房前清单",
+              "author": "GTATown",
+              "url": "https://gtatown.com/zh-hans/guides/chapter-2"
             }
           ]
         },
@@ -65,7 +254,7 @@
           "id": "ch2-motel-collectibles",
           "kind": "missable",
           "title": "旅馆收集、租金与家庭储蓄",
-          "body": "退房前检查汽车旅馆5号房的5个收集品：维吉卡片、维克多棒球卡、布莱斯卡片和两本杂志。到门口ATM支付琳达的 $900 租金可赎回项链。手机 BuckMe 向家庭储蓄存入 $5,000 可额外获得 $2,000 奖励。",
+          "body": "退房前检查汽车旅馆的 5 个收集品（玩家笔记写作5号房，攻略站给出的具体位置更分散）：\n· 维吉卡片——办公室卫生间马桶旁地面\n· 维克多棒球卡——公共区/厨房冰箱门\n· 布莱斯卡片——洗衣房洗衣机上\n· 杂志《Help Me Help You Help Me》——前台\n· 杂志《Wizard Wang》——食堂/咖啡厅\n租金：尽早到前台找琳达付 $900；先买食材/杂货再付会变成 $1,080。现金不够时可以把露西亚的项链抵押给琳达，付清后再赎回；门口 ATM 可取钱。手机 BuckMe 向家庭储蓄存入 $5,000 可额外获得 $2,000 奖励。",
           "missions": [
             "mtl_wake",
             "ft_motel_shop",
@@ -76,37 +265,107 @@
               "title": "第二章离境前清单！千万别错过！",
               "author": "夏季芭乐游戏测评",
               "noteId": "6b22d195000000000d0314e4"
-            }
-          ]
-        },
-        {
-          "id": "ch2-safes",
-          "kind": "tip",
-          "title": "第2章保险箱密码",
-          "body": "La Cescara 汽车旅馆：`6969`，可得消音武器 Scrapper VF-5C 和带氮气的 Firebug Dominator，适合拿来用摩西的免费登记名额；Kingpin 保龄球馆：`0300`；Brooks 船厂码头2楼：`6823`。",
-          "sources": [
-            {
-              "title": "第二章离境前清单！千万别错过！",
-              "author": "夏季芭乐游戏测评",
-              "noteId": "6b22d195000000000d0314e4"
-            }
-          ]
-        },
-        {
-          "id": "ch2-side-quests",
-          "kind": "tip",
-          "title": "5个隐藏支线与属性上限",
-          "body": "第2章还有5个容易漏掉的隐藏支线：红灯屋、东侧湖边的蘑菇、黎明前的废弃车辆、Corsair Key 公共厕所传单、McKittrick 农场；完成后可提升生命/体力/专注上限。另有 UFO 绑架、健身房邀请、深夜车库派对等永久属性升级，详见第4章条目。",
-          "sources": [
-            {
-              "title": "第二章离境前清单！千万别错过！",
-              "author": "夏季芭乐游戏测评",
-              "noteId": "6b22d195000000000d0314e4"
             },
             {
-              "title": "开放世界容易错过的8个永久属性升级！",
-              "author": "夏季芭乐游戏测评",
-              "noteId": "6b1e6ef300000000150274fa"
+              "title": "GTA 6 第二章攻略：全主线与退房前清单",
+              "author": "GTATown",
+              "url": "https://gtatown.com/zh-hans/guides/chapter-2"
+            },
+            {
+              "title": "GTA 6 第二章流程攻略",
+              "author": "Loot.hk",
+              "url": "https://loot.hk/p/gta6-chapter-two-walkthrough"
+            }
+          ]
+        },
+        {
+          "id": "ch2-checkout-special",
+          "kind": "missable",
+          "title": "退房前：床上霰弹枪与 Wyman 邻居",
+          "body": "开始「退房」时，先拿汽车旅馆床上的 Gutterball Moreland 850 霰弹枪；退房后不能回旅馆。退房前还要在停车场帮 Wyman 处理他的 Dominator——这是短遭遇，退房后消失。\n「退房」一开始会遭遇多波敌人；之后露西亚骑摩托追逐时若 Jason 死亡，有玩家反馈可能卡住，建议先手动存档。",
+          "missions": [
+            "bil_motel"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第二章攻略：全主线与退房前清单",
+              "author": "GTATown",
+              "url": "https://gtatown.com/zh-hans/guides/chapter-2"
+            },
+            {
+              "title": "GTA 6 第二章流程攻略",
+              "author": "Loot.hk",
+              "url": "https://loot.hk/p/gta6-chapter-two-walkthrough"
+            },
+            {
+              "title": "GTA 6 第2章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/2"
+            }
+          ]
+        },
+        {
+          "id": "ch2-ambulance-chaser",
+          "kind": "missable",
+          "title": "「追击救护车」别拖到后期",
+          "body": "有攻略提醒「追击救护车」（oplay 译作「乘人之危」）最好在「稳操“邓”券」前完成，否则警方找到救护车后任务会从列表消失；是否影响与露西亚关系/租金尚无定论，以当前版本为准。\n流程要点：目标是毁掉救护车而不是清光敌人；捡起掉落的油桶泼在车旁再射击引爆。不要跟太紧，栅栏和障碍会让露西亚跟丢。",
+          "missions": [
+            "mtl_ambul",
+            "mtl_pain"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第2章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/2"
+            },
+            {
+              "title": "GTA 6 第二章流程攻略",
+              "author": "Loot.hk",
+              "url": "https://loot.hk/p/gta6-chapter-two-walkthrough"
+            }
+          ]
+        },
+        {
+          "id": "ch2-missing-persons",
+          "kind": "warning",
+          "title": "Kelly County 失踪案：退房前做完",
+          "body": "从摩西店旁的仓库爬进去，查看照片并找到 3 具尸体，完成 Kelly County 失踪案。有玩家反馈若拖到第3章开始，可能卡在露西亚视角无法切回 Jason；建议在「退房」前完成。另有玩家提到该线与矿洞追逐有关，具体触发顺序以当前版本为准。",
+          "missions": [
+            "ft_motel_shop",
+            "bil_motel"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第二章攻略：全主线与退房前清单",
+              "author": "GTATown",
+              "url": "https://gtatown.com/zh-hans/guides/chapter-2"
+            },
+            {
+              "title": "GTA 6 第2章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/2"
+            }
+          ]
+        },
+        {
+          "id": "ch2-vicky-performance",
+          "kind": "missable",
+          "title": "Vicky 的 Delights 表演",
+          "body": "「姐妹出游」后，游戏时间 15:00–18:00 去 Delights Cabaret 主舞台可看 Vicky 跳舞。有玩家称只有当天能看，也有说法在 Vicky 辞职前每天都有；不计入奖杯/100%，想看剧情建议尽早去。以当前版本为准。",
+          "missions": [
+            "mtl_drive"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第二章流程攻略",
+              "author": "Loot.hk",
+              "url": "https://loot.hk/p/gta6-chapter-two-walkthrough"
+            },
+            {
+              "title": "GTA 6 第2章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/2"
             }
           ]
         },
@@ -114,7 +373,7 @@
           "id": "ch2-moses-urus",
           "kind": "must",
           "title": "摩西免费登记与 Urus",
-          "body": "解锁摩西后，免费登记名额很宝贵：可先去珍珠区窝点开走兰博基尼 Urus（6格后备箱、无警报、无追踪器），再找摩西登记；维修费较贵，有玩家反馈车被刮花后重新加载存档会消失，建议先存独立档。关于免费名额给谁，笔记评论有分歧（Urus 或爱国者等），按自己需求选。网上流传的摩西卖车换启动资金的旧攻略已被版本改动（评论反馈价格大幅下调，甚至摩西不再收购），不要依赖旧数据。",
+          "body": "解锁摩西后，免费登记名额很宝贵：可先去珍珠区窝点开走兰博基尼 Urus（6格后备箱、无警报、无追踪器），再找摩西登记；维修费较贵，有玩家反馈车被刮花后重新加载存档会消失，建议先存独立档。关于免费名额给谁，笔记评论有分歧（Urus 或爱国者等），按自己需求选。\n摩西细节：长按上方向键并用 R1 扫描车辆，可看权限/安保/追踪器状态；摩西只收无追踪器的车，并会给开锁工具。首次登记免费只有一次，之后登记要花几千，别浪费。指定偷车任务里的白色 Kanes Creeper 可从车尾偷走并撞开出口闸门。网上流传的摩西卖车换启动资金的旧攻略已被版本改动（评论反馈价格大幅下调，甚至摩西不再收购），不要依赖旧数据。",
           "missions": [
             "com_mech_intr",
             "cti_mech_stfc"
@@ -129,6 +388,150 @@
               "title": "第二章可以登记最强的suv",
               "author": "青少年",
               "noteId": "6b0192b700000000250117da"
+            },
+            {
+              "title": "GTA 6 第2章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/2"
+            },
+            {
+              "title": "GTA 6 第二章流程攻略",
+              "author": "Loot.hk",
+              "url": "https://loot.hk/p/gta6-chapter-two-walkthrough"
+            }
+          ]
+        },
+        {
+          "id": "ch2-safes",
+          "kind": "tip",
+          "title": "第2章保险箱密码",
+          "body": "La Cescara 汽车旅馆：`6969`，可得消音武器 Scrapper VF-5C 和带氮气的 Firebug Dominator，适合拿来用摩西的免费登记名额；Kingpin 保龄球馆：`0300`（要输入前导 0）；Brooks 船厂码头2楼：`6823`。\nKingpin 保龄球馆奖杯「去打保龄球啊」需要拿齐三件物品：东南房间手表、东北台球桌霰弹枪、保险箱，然后甩掉警察。错过的话有攻略称第3章过几个游戏周后可以回去重做，帮派行动会刷新。",
+          "sources": [
+            {
+              "title": "第二章离境前清单！千万别错过！",
+              "author": "夏季芭乐游戏测评",
+              "noteId": "6b22d195000000000d0314e4"
+            },
+            {
+              "title": "GTA 6 第二章流程攻略",
+              "author": "Loot.hk",
+              "url": "https://loot.hk/p/gta6-chapter-two-walkthrough"
+            },
+            {
+              "title": "GTA 6 第2章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/2"
+            }
+          ]
+        },
+        {
+          "id": "ch2-breakfast-run",
+          "kind": "tip",
+          "title": "「早餐行动」七家店教学要点",
+          "body": "抢店时先持枪控制店员/顾客，用 Square 威胁，先拿收银机再拿顾客，警察来前离开。倒数第二家店的店员躲在防盗门后，需要露西亚吸引注意、同伴踹门；正面强攻只会拿到霰弹枪。合作指令在右侧方向键。\n完成「茶歇」后可自由切换角色，并解锁四个可选目标（Billy 任务、Hit Avery Pawn、Kingpin 保龄球、扣押车），不必全做。",
+          "missions": [
+            "mtl_mont",
+            "ho_par_frint"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第二章流程攻略",
+              "author": "Loot.hk",
+              "url": "https://loot.hk/p/gta6-chapter-two-walkthrough"
+            },
+            {
+              "title": "GTA 6 第2章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/2"
+            }
+          ]
+        },
+        {
+          "id": "ch2-robbery-targets",
+          "kind": "tip",
+          "title": "可选目标：Avery Pawn、Kingpin、扣押车",
+          "body": "Hit Avery Pawn：保险箱密码每局不同（玩家遇到 3192、5683、6499 等），问店员并看屏幕；戴面罩、准备快车。打碎展柜/破门会触发 2 星通缉；首饰袋要拿到 Adeng 拖车卖成现金，才计入 $15,000。\nKingpin 保龄球：密码 `0300`，前导 0 别漏；奖杯三件套见保险箱条目。\n扣押车：从白色卡车旁的旧集装箱爬进去可避开通缉，或撞围栏触发 2 星；优先开走露西亚的车。停在搜索区内的个人车会被扣走，Scooter Bros 每天有 3 次免费召回，后备箱物品可能丢失。\nAdeng 相关：「姐妹出游」在洗车店可冷静两次（犯罪档案变 Professional）；如果摩西/稳操邓券后没接到 Adeng 电话，可主动打给他。",
+          "missions": [
+            "ho_par_frint",
+            "mtl_drive",
+            "mtl_pain"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第2章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/2"
+            },
+            {
+              "title": "GTA 6 第二章流程攻略",
+              "author": "Loot.hk",
+              "url": "https://loot.hk/p/gta6-chapter-two-walkthrough"
+            },
+            {
+              "title": "GTA 6 第二章攻略：全主线与退房前清单",
+              "author": "GTATown",
+              "url": "https://gtatown.com/zh-hans/guides/chapter-2"
+            }
+          ]
+        },
+        {
+          "id": "ch2-ultimate-wyman",
+          "kind": "missable",
+          "title": "终极版 Wyman 找车委托",
+          "body": "终极版玩家在「茶歇」后、退房前完成 Wyman 的找车委托，可领取怪物卡车；有攻略称退房后委托消失、无法补领。具体奖励与触发条件以当前版本为准。",
+          "missions": [
+            "ho_par_frint",
+            "bil_motel"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第2章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/2"
+            }
+          ]
+        },
+        {
+          "id": "ch2-kyle-farm",
+          "kind": "warning",
+          "title": "McKittrick 农场：先存档再开飞机",
+          "body": "Kyle McKittrick 的农场任务在「包中何物？」后开放。攻略建议开始前手动存档：如果飞行员死亡或飞机坠毁，飞行员后续任务可能卡住无法继续。农场化学品任务也容易出意外，稳妥起见先存独立档。",
+          "missions": [
+            "mtl_wake"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第2章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/2"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            }
+          ]
+        },
+        {
+          "id": "ch2-side-quests",
+          "kind": "tip",
+          "title": "隐藏支线与属性上限",
+          "body": "第2章还有5个容易漏掉的隐藏支线：红灯屋、东侧湖边的蘑菇、黎明前的废弃车辆、Corsair Key 公共厕所传单、McKittrick 农场；完成后可提升生命/体力/专注上限。另有 UFO 绑架、健身房邀请、深夜车库派对等永久属性升级，详见第4章条目。\n攻略站列出的第2章支线还包括：柯克臭猿、Kyle 农场、摩西 6 辆指定车、Kelly County 失踪案、Adeng 抢劫情报、Brett 老兵狩猎（约 15 组目标）、Billy 任务、矿洞失踪案、Retest Freddie's Defenses、终极版 Wyman 找车等；不必全清，但退房前能做的先做。",
+          "sources": [
+            {
+              "title": "第二章离境前清单！千万别错过！",
+              "author": "夏季芭乐游戏测评",
+              "noteId": "6b22d195000000000d0314e4"
+            },
+            {
+              "title": "开放世界容易错过的8个永久属性升级！",
+              "author": "夏季芭乐游戏测评",
+              "noteId": "6b1e6ef300000000150274fa"
+            },
+            {
+              "title": "GTA 6 第2章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/2"
             }
           ]
         },
@@ -231,10 +634,107 @@
           ]
         },
         {
+          "id": "ch3-bayside-apartment",
+          "kind": "missable",
+          "title": "Bayside 公寓：电脑奖励与两本杂志",
+          "body": "第4章「大洋海滩」搬进 Y Hotel 后，Bayside 公寓会永久失去。离开前处理：\n· 卧室电脑谜题（狗牌、狗画翻面、`muffins`/`queen`/`15`、私信截图、车库密码 `92665`）。玩家笔记称奖励保时捷718 + 车库；GTADojo 则写作 Vanessa 的 Growler 与 Del Rio Boulevard 免费车库，可能指同一谜题的不同阶段/版本，以当前版本为准。\n· 浴室旁拿杂志《Passion B.C.》。\n· 客厅/TV 桌上拿杂志《Two Pricks in the Bush》。\n公寓消失后这两本杂志不可补，建议进第4章前拿完并单独存档。",
+          "missions": [
+            "clb_meet",
+            "ban_final"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 chapter 3 walkthrough: all missions and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-3-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 第3章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/3"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            }
+          ]
+        },
+        {
+          "id": "ch3-1010-snapmatic",
+          "kind": "missable",
+          "title": "1010 Snapmatic 限时：5 幅壁画换猎豹",
+          "body": "第3章早期可接 1010 的 Snapmatic 任务：拍下 5 幅壁画后奖励 1010 Cheetah + 车库。有攻略称「毒贩之选」后尽快读消息，约 8 个游戏日后/银行劫案附近任务会消失，过期不可补。接到后优先做完；具体截止时间以当前版本为准。",
+          "missions": [
+            "clb_deal"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第3章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/3"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            }
+          ]
+        },
+        {
+          "id": "ch3-race-against-yago",
+          "kind": "missable",
+          "title": "Yago 限时街头赛（Race Against Yago）",
+          "body": "完成 Yago 前两个任务后，过几个游戏日 Yago 会发短信；地图出现沙漏标记，必须立刻去，超时任务消失。第一场奖励约 $3,800，后续还有比赛。完成「毒贩之选」后留意 Yago 来电/短信，接到就马上去。",
+          "missions": [
+            "clb_deal"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 chapter 3 walkthrough: all missions and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-3-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 第3章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/3"
+            }
+          ]
+        },
+        {
+          "id": "ch3-monty-gil-boobie",
+          "kind": "missable",
+          "title": "三个任务内易错过物品：蒙蒂枪、Gil 枪、Boobie 包",
+          "body": "·「缺失的一环」：把 Monty 打晕后目标提示离开，但可以返回房间捡起地上的 Monty's 1922（Duke 1922）手枪；任务结束后消失。\n·「芝麻开门」：接受开保险箱练习并打开保险箱，拿 $1,500 和 Gil's Kalinga .50；任务结束后消失。\n·「砖家楼」：第一间毒品窝点拿红色赃物袋 $3,500（同时提升专业犯罪档案）；任务结束后消失。\n以上三件都只在任务进行中可拿，建议进任务前存档。",
+          "missions": [
+            "ban_carte",
+            "ban_safe",
+            "clb_tower"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 chapter 3 walkthrough: all missions and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-3-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            },
+            {
+              "title": "GTA 6 第3章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/3"
+            }
+          ]
+        },
+        {
           "id": "ch3-family-savings",
           "kind": "must",
           "title": "家庭储蓄 $100,000",
-          "body": "第3章结束前向家庭储蓄存入 $100,000，可获约 $20,000 利息，并解锁全城车库8折；别把现金全存光，留够买装备和修车。部分笔记指出第4章再做收益/体验更差。",
+          "body": "第3章结束前向家庭储蓄存入 $100,000，可获约 $20,000 利息，并解锁全城车库8折；别把现金全存光，留够买装备和修车。部分笔记指出第4章再做收益/体验更差。注意家庭储蓄不能取出，后面第5章要付的 $150,000 费用要从支票账户走，别把所有钱锁进储蓄。",
           "missions": [
             "ban_final"
           ],
@@ -255,7 +755,7 @@
           "id": "ch3-halifax",
           "kind": "missable",
           "title": "Halifax 选择与 1932 福特 Coupe",
-          "body": "Halifax 相关任务中两次都选择信任他，否则会少后续任务；交出雕像后持续打 Halifax 电话直到接通，可触发约 $2,500 珠宝与1932福特Coupe支线，建议终章前完成。追 Halifax 到仓库时不要中途杀他，到达仓库即可拿到1932福特Coupe（登记 $21,900，可卖 $5,825）；即使最后杀不杀他都能拿到。",
+          "body": "Halifax 相关任务中两次都选择信任他，否则会少后续任务；交出雕像后持续打 Halifax 电话直到接通，可触发约 $2,500 珠宝与1932福特Coupe支线，建议终章前完成。追 Halifax 到仓库时不要中途杀他，到达仓库即可拿到1932福特Coupe（登记 $21,900，可卖 $5,825）；即使最后杀不杀他都能拿到。\n攻略站补充：在「来历不明」中第一次就交出雕像，可拿 Halifax 的 Crowex Octane 手表；若拒绝交雕像，则要在第3章结束前持续给 Halifax 打电话，才能补后续 Parts 2/3（额外金钱，不影响 100%），但拒绝交易会失去手表。玩家笔记的「两次信任」与攻略站说法有出入，关键选择前先存档，以当前版本为准。",
           "sources": [
             {
               "title": "第三环前必做8件事！第4条最赚",
@@ -271,6 +771,16 @@
               "title": "第三章必做的那些事",
               "author": "爱玩游戏的Nono",
               "noteId": "6b225def000000000b03a3a0"
+            },
+            {
+              "title": "GTA 6 chapter 3 walkthrough: all missions and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-3-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 第3章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/3"
             }
           ]
         },
@@ -319,6 +829,69 @@
           ]
         },
         {
+          "id": "ch3-unlock-priority",
+          "kind": "tip",
+          "title": "第3章优先解锁：Randy、Yasmani 与工具",
+          "body": "优先做能给钱和工具的任务：\n· Car Service——$3,000，解锁 Randy 收购高端赃车。\n· Boobie Time——解锁 Yasmani 商店。\n· Credit Check——$6,000 + 染粉包干扰器，可处理标记钞票并解锁小银行。\n· Steal the Zorrusso for Randy——$21,250 + 钥匙复制器 + Randy 心愿单。\n· Yasmani 第一个珠宝任务给 snap gun。\n这些不会随章节关闭，但越早拿后续任务收益越高。其他确认报酬：Dubious Provenance 约 $2,500 赃物、South Leonida Real Estate $2,000、First Impressions $3,000、Crosstown Traffic $3,000。",
+          "missions": [
+            "com_rob_driveprep",
+            "com_cbo_cbint",
+            "rob_bank",
+            "cti_show_hath"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 chapter 3 walkthrough: all missions and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-3-walkthrough-and-missables"
+            }
+          ]
+        },
+        {
+          "id": "ch3-prep-linkage",
+          "kind": "warning",
+          "title": "「公司财产」与「暗中悄炸」的准备联动",
+          "body": "「公司财产」中少丢货/多回收货箱，会让「暗中悄炸」可用炸药更充足；「暗中悄炸」尽量把炸药装到全部信号塔（3 座）——有攻略实测 3 座全炸约 10 分 50 秒，只炸 1 座会变成枪战 + 巴士逃跑；至少炸 1 座，最多 3 座，可两名角色分工更快并提升关系。进「抢劫贩毒集团」前存档。",
+          "missions": [
+            "ban_explo",
+            "ban_pkbmb",
+            "ban_final"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第3章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/3"
+            },
+            {
+              "title": "GTA 6 chapter 3 walkthrough: all missions and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-3-walkthrough-and-missables"
+            }
+          ]
+        },
+        {
+          "id": "ch3-cartel-heist-vault",
+          "kind": "tip",
+          "title": "集团劫案：金库拿满 10 摞大钞",
+          "body": "金库内共 10 摞大额现金，警报前尽量全部拿走；最终报酬按带出金库的金额计算。准备阶段尽量炸 3 座信号塔增加金库内时间。任务结束第3章结束，下个主线「大洋海滩」搬进 Y Hotel；已登记车辆和独特武器保留。",
+          "missions": [
+            "ban_final"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第3章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/3"
+            },
+            {
+              "title": "GTA 6 chapter 3 walkthrough: all missions and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-3-walkthrough-and-missables"
+            }
+          ]
+        },
+        {
           "id": "ch3-daring-dad",
           "kind": "warning",
           "title": "大胆爸爸支线与大胆币",
@@ -361,12 +934,35 @@
           "id": "ch3-random-events",
           "kind": "tip",
           "title": "随机车祸与蒙蒂金手枪",
-          "body": "公路上会遇到随机车祸（卡车撞NPC车）：把司机拉出来后可选择帮助或勒索，随机事件的金额与后续以当前版本为准。蒙蒂任务把他打晕后目标提示离开，但可以返回房间拿走蒙蒂的金色传奇手枪。",
+          "body": "公路上会遇到随机车祸（卡车撞NPC车）：把司机拉出来后可选择帮助或勒索，随机事件的金额与后续以当前版本为准。蒙蒂任务把他打晕后目标提示离开，但可以返回房间拿走蒙蒂的金色传奇手枪（Monty's 1922 / Duke 1922）；任务结束后消失。",
           "sources": [
             {
               "title": "第三章必做的那些事",
               "author": "爱玩游戏的Nono",
               "noteId": "6b225def000000000b03a3a0"
+            },
+            {
+              "title": "GTA 6 chapter 3 walkthrough: all missions and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-3-walkthrough-and-missables"
+            }
+          ]
+        },
+        {
+          "id": "ch3-side-quests",
+          "kind": "tip",
+          "title": "第3章支线清单",
+          "body": "攻略站列出的第3章支线：Yago 街头赛车（「毒贩之选」后，注意限时）、Tyrone 猫砂、Yasmani ATM、Andi、Kenton 最后 2 个潜水点（「第一印象」后）、Yasmani 发薪日贷款、Billy 商场/穿孔/返校、Kyle 后续、Randy 心愿单 → Mamba → Serres 豪宅 → 送货日。第3章结束前把想做的做完，尤其限时任务；部分支线可延续到后面章节。",
+          "missions": [
+            "clb_meet",
+            "clb_deal",
+            "rob_drive"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 第3章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/3"
             }
           ]
         },
@@ -374,12 +970,20 @@
           "id": "ch3-pre-final-save",
           "kind": "warning",
           "title": "终章前存档与存钱",
-          "body": "第3章最终任务前：把现金存入家庭账户、在独立手动存档槽存档，并检查车库/心愿单/选择任务是否都已完成。评论提醒先做完所有车库、心愿单和选择类任务再进第4章。",
+          "body": "第3章最终任务前：把现金存入家庭账户、在独立手动存档槽存档，并检查车库/心愿单/选择任务是否都已完成。评论提醒先做完所有车库、心愿单和选择类任务再进第4章。\n「抢劫贩毒集团」只会在其他第3章主线全部完成后出现，从 Stockyard 的 Raul 策划室开始；它也是第3章不可逆点。完成后接「大洋海滩」，Bayside 公寓永久消失，但已登记车辆和独特武器保留。",
+          "missions": [
+            "ban_final"
+          ],
           "sources": [
             {
               "title": "第三环前必做8件事！第4条最赚",
               "author": "夏季芭乐",
               "noteId": "6b1e22f1000000000902d082"
+            },
+            {
+              "title": "GTA 6 chapter 3 walkthrough: all missions and missables",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-3-walkthrough-and-missables"
             }
           ]
         }
@@ -392,12 +996,155 @@
           "id": "ch4-before-ch5",
           "kind": "must",
           "title": "进第5章前先做完这7项",
-          "body": "推完第4章、去前台拿酒店纸条前：1）保留约 $150,000 主线资金；2）解锁海岸区域高价值保险库；3）去 La Perle 喷漆店后巷领取剧情赠送的超跑/摩托 SFB 1000；4）终极版去 Y Hotel 码头领快艇和潜水装备；5）趁还能使用时逛701套房和泳池；6）备足护甲和战斗补给，后面有6–7个连续主线任务；7）离开前手动存档到独立槽位。",
+          "body": "推完第4章、去前台拿酒店纸条前：1）保留约 $150,000 主线资金（这是第5章 Abe 的费用；第4章另有一笔 $75,000 费用）；2）解锁海岸区域高价值保险库；3）去 La Perle 喷漆店后巷领取剧情赠送的超跑/摩托 SFB 1000；4）终极版去 Y Hotel 码头领快艇和潜水装备；5）趁还能使用时逛701套房和泳池；6）备足护甲和战斗补给，后面有6–7个连续主线任务；7）离开前手动存档到独立槽位。",
           "sources": [
             {
               "title": "史诗3A进第5章别急！先做完这7项！",
               "author": "夏季芭乐游戏测评",
               "noteId": "6b21fca0000000000f031ac0"
+            },
+            {
+              "title": "GTA 6 chapter 4 walkthrough: all missions in order and what to do before Chapter 5",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-4-walkthrough-and-missables"
+            }
+          ]
+        },
+        {
+          "id": "ch4-sunset-ponr",
+          "kind": "warning",
+          "title": "「撞南墙 / Sunset」不可逆点：钱与存档",
+          "body": "打完「罪恶城国际机场行动」（VCIA Takedown）后还有自由活动时间；回 Y Hotel 接电话/去前台拿纸条会触发「撞南墙」（Sunset），之后直接接「从零开始」和下一章「有“机”可乘」，直到「野性荣耀行动」完成前没有自由活动。\n拿纸条前：\n1）把多余钱转进家庭储蓄——账户会被冻结，之后一段时间只能用随身现金；家庭储蓄不能取但不会丢。\n2）同时留足随身现金，提前买好弹药/护甲，后面连续战斗很多。\n3）在「机场行动」后、拿纸条前手动存档到独立槽位。\n注意：第4章 $75,000 与第5章 Abe $150,000 是两笔费用；第5章费用要从支票账户付，别把所有钱都锁进家庭储蓄。",
+          "missions": [
+            "air_final",
+            "rob_death",
+            "bil_confr"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 chapter 4 walkthrough: all missions in order and what to do before Chapter 5",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-4-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 chapter 5 walkthrough: every mission in order",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-5-walkthrough"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            }
+          ]
+        },
+        {
+          "id": "ch4-vcia-takedown",
+          "kind": "must",
+          "title": "机场行动（VCIA Takedown）：解锁条件与独特 LMG",
+          "body": "需完成全部准备任务 + Dre'Quan 的「头版头条」（Headliners）后才会出现；到 Stockyard 策划室用任一角色开启。准备任务包括：健美增肌、全是行李、素人表演、注射资金、脏活累活、带小孩大冒险、秀下肌肉、贴脸监视、配送方式、团队建设、全包餐。\n流程很长，会切换两人，其中一段有 5 分钟计时；报酬 $250,000。最后战斗结束、上货车前，在地上捡起独特 LMG-6（Francisco's LMG 6），错过不可补。",
+          "missions": [
+            "air_train",
+            "air_scope",
+            "air_bus",
+            "air_beach",
+            "air_gang",
+            "mny_escrt",
+            "air_truck",
+            "air_drone",
+            "air_hack",
+            "air_recru",
+            "air_cater",
+            "clb_party",
+            "air_final"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 chapter 4 walkthrough: all missions in order and what to do before Chapter 5",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-4-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 第4章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/4"
+            }
+          ]
+        },
+        {
+          "id": "ch4-bad-driver",
+          "kind": "missable",
+          "title": "Bad Driver!：Felipe 杀或放",
+          "body": "「Bad Driver!」在「龙虎派对」后解锁，开始「秀下肌肉」（Power Play）后永久消失。杀 Felipe 可从 Andrea 处拿 $20,000；放走他之后会得到他的车。想留车或拿钱就尽早做并选择，别拖到「秀下肌肉」。",
+          "missions": [
+            "mny_party",
+            "air_truck"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 chapter 4 walkthrough: all missions in order and what to do before Chapter 5",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-4-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            }
+          ]
+        },
+        {
+          "id": "ch4-shayna-call",
+          "kind": "missable",
+          "title": "Shayna 限时来电：This Is a Free Call From…",
+          "body": "「This Is a Free Call From…」是 Lucia 的限时任务（接 Shayna），在「请个律师」后触发，报酬最高约 $6,500（帮她把物品卖给销赃人）；电话不接/拖太久会消失。第4章限时任务还有「Bad Driver!」，两者都建议尽早处理。",
+          "missions": [
+            "csc_dig_data"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            },
+            {
+              "title": "GTA 6 第4章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/4"
+            }
+          ]
+        },
+        {
+          "id": "ch4-first-vault",
+          "kind": "tip",
+          "title": "机场行动后：Yasmani 首个金库任务",
+          "body": "完成 VCIA Takedown 后，Yasmani 会提供可选任务「That's Where the Money Is…」：第一次银行金库任务，拿满约 $80,000 标记钞票，并从此解锁 Yasmani 的运钞车情报。标记钞票需要染粉包干扰器处理。\n第4章银行账户可达 Premium，存款上限会提高；进「撞南墙」前把闲钱安排到家庭储蓄/随身现金，具体见不可逆点条目。",
+          "missions": [
+            "air_final"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 chapter 4 walkthrough: all missions in order and what to do before Chapter 5",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-4-walkthrough-and-missables"
+            },
+            {
+              "title": "GTA 6 第4章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/4"
+            }
+          ]
+        },
+        {
+          "id": "ch4-eddie-acosta",
+          "kind": "tip",
+          "title": "Eddie Acosta 天台派对：别付钱",
+          "body": "第4章会遇到的 Eddie Acosta 天台派对不付报酬；给他钱只会亏钱。攻略建议不要付。具体触发时间/任务以当前版本为准。",
+          "sources": [
+            {
+              "title": "GTA 6 chapter 4 walkthrough: all missions in order and what to do before Chapter 5",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-4-walkthrough-and-missables"
             }
           ]
         },
@@ -517,6 +1264,60 @@
           ]
         },
         {
+          "id": "ch5-free-roam-abe",
+          "kind": "must",
+          "title": "第5章流程：自由活动恢复与 $150,000 Abe 费用",
+          "body": "第5章紧接第4章「从零开始」，主线 7 个：Bird in the Hand → Taking Liberties → VC Baby / Doggie Bag（顺序可互换）→ Operation Savage Glory → Honest Abe / Pay Abe's Fee → Protective Custody → The End of the Road。\n从第4章 Sunset 纸条到「野性荣耀行动」完成前没有自由活动，支票账户冻结；完成「野性荣耀行动」奖励 $50,000 和 Pegassi Residences 带车库顶层公寓，并恢复自由活动。\n之后「Honest Abe」让你通过 BuckMe 向 Lucretia Law Group 支付 $150,000（这是第5章第二笔费用，和第4章 $75,000 分开）；钱要从支票账户付，家庭储蓄不能取，所以提前在支票账户留 $150,000。付款后开启「保护性拘留」。",
+          "missions": [
+            "coa_helis",
+            "bil_boss",
+            "bil_preg",
+            "coa_dog",
+            "bil_law",
+            "bil_preci",
+            "bil_pent"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 chapter 5 walkthrough: every mission in order",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-5-walkthrough"
+            },
+            {
+              "title": "GTA 6 第5章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/5"
+            }
+          ]
+        },
+        {
+          "id": "ch5-protective-custody",
+          "kind": "warning",
+          "title": "「保护性拘留」最终不可逆点与通关后",
+          "body": "见 Abe 开始「保护性拘留」后锁定最后两个任务和结局；开始前在独立槽位手动存档。通关后游戏会把你放回「保护性拘留」之前的同一存档，保留钱、枪和车，可自由探索；支线内容通关后仍开放，不必先清空地图。想体验不同结局，保留手动存档更稳；GTA 6 没有任务重玩。",
+          "missions": [
+            "bil_preci",
+            "bil_pent"
+          ],
+          "sources": [
+            {
+              "title": "GTA 6 chapter 5 walkthrough: every mission in order",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-5-walkthrough"
+            },
+            {
+              "title": "GTA 6 Missables Guide",
+              "author": "Leonipedia",
+              "url": "https://leonipedia.com/guides/missables/"
+            },
+            {
+              "title": "GTA 6 第5章完整流程与易错过内容",
+              "author": "oplay 揪团开黑",
+              "url": "https://oplay.cc/gta6/chapters/5"
+            }
+          ]
+        },
+        {
           "id": "ch5-ultimate-car",
           "kind": "tip",
           "title": "终极版 B1 车位与最终任务前准备",
@@ -536,12 +1337,17 @@
           "id": "ch5-yasmani-intel",
           "kind": "tip",
           "title": "Yasmani 情报与运钞车注意",
-          "body": "第5章 Yasmani 会出售运钞车情报，每条 $10k；跟车时不要在红绿灯处直接炸车。钱箱需要二次爆炸才能拿到标记钞票；没有粉色粉末袋干扰器时，逃跑阶段可能爆炸。该内容来自玩家笔记，具体金额与机制以当前版本为准。",
+          "body": "完成第4章「That's Where the Money Is…」后，Yasmani 开始出售运钞车情报，每条 $10k；跟车时不要在红绿灯处直接炸车。钱箱需要二次爆炸才能拿到标记钞票；没有粉色粉末袋干扰器时，逃跑阶段可能爆炸。该内容来自玩家笔记，具体金额与机制以当前版本为准。",
           "sources": [
             {
               "title": "（无标题）运钞车与银行金库",
               "author": "whjejdnfnf",
               "noteId": "6b22a79f000000000901b848"
+            },
+            {
+              "title": "GTA 6 chapter 4 walkthrough: all missions in order and what to do before Chapter 5",
+              "author": "GTADojo",
+              "url": "https://gtadojo.com/guides/chapter-4-walkthrough-and-missables"
             }
           ]
         },
@@ -549,7 +1355,7 @@
           "id": "ch5-missable-side",
           "kind": "warning",
           "title": "结局前确认可错过的支线",
-          "body": "结局前再检查一遍容易错过的内容：雪娜完美结局、大胆爸爸币卖出、Randy 最终奖励与车库、Y Hotel 入住当天的 Battista、第3章公寓电脑车库等；部分内容错过就无法回头。想走圆满结局，前面章节的关键选择和支线尽量别漏。",
+          "body": "结局前再检查一遍容易错过的内容：雪娜完美结局、大胆爸爸币卖出、Randy 最终奖励与车库、Y Hotel 入住当天的 Battista、第3章公寓电脑车库等；部分内容错过就无法回头。想走圆满结局，前面章节的关键选择和支线尽量别漏。通关后仍可继续自由探索和补支线，不必在「保护性拘留」前清空地图。",
           "sources": [
             {
               "title": "雪娜出狱任务 完美结局",
