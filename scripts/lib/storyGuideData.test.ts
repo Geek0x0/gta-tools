@@ -51,4 +51,24 @@ describe("story-guide.json", () => {
       }
     }
   });
+
+  it("excludes money exploits and save-reload farming instructions", () => {
+    const text = guide.chapters.flatMap((c) => c.items.map((i) => `${i.title}\n${i.body}`)).join("\n");
+    for (const banned of [
+      "刷钱",
+      "刷背包",
+      "存档复制",
+      "免费修车",
+      "读档免费修车",
+      "出售换启动资金",
+      "读档/开回",
+      "14,600",
+      "14600",
+      "$2M",
+      "反复刷",
+      "下一笔",
+    ]) {
+      expect(text, `banned phrase: ${banned}`).not.toContain(banned);
+    }
+  });
 });
