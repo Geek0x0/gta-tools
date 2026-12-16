@@ -8,6 +8,7 @@ import type {
   RegionsData,
   StoresData,
   StoryData,
+  StoryGuideData,
   VehiclesData,
   WeaponsData,
 } from "../data/types";
@@ -35,6 +36,7 @@ export const loadAnimals = () => load<AnimalsData>("animals");
 export const loadVehicles = () => load<VehiclesData>("vehicles");
 export const loadWeapons = () => load<WeaponsData>("weapons");
 export const loadStory = () => load<StoryData>("story");
+export const loadStoryGuide = () => load<StoryGuideData>("story-guide");
 export const loadRegions = () => load<RegionsData>("regions");
 export const loadStores = () => load<StoresData>("stores");
 

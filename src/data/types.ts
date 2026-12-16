@@ -251,6 +251,34 @@ export interface Mission {
   fail?: string[];
 }
 
+export type GuideKind = "must" | "missable" | "warning" | "tip";
+
+export interface GuideSource {
+  title: string;
+  author: string;
+  noteId: string;
+}
+
+export interface GuideItem {
+  id: string;
+  kind: GuideKind;
+  title: string;
+  body: string;
+  /** Optional mission ids from the same chapter. */
+  missions?: string[];
+  sources: GuideSource[];
+}
+
+export interface ChapterGuide {
+  n: number;
+  items: GuideItem[];
+}
+
+export interface StoryGuideData {
+  updated: string;
+  chapters: ChapterGuide[];
+}
+
 export interface RegionsData {
   regions: Region[];
 }
