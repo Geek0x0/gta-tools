@@ -1561,13 +1561,37 @@ a.row-pin:focus-visible {
   z-index: 1000;
   left: 12px;
   bottom: 12px;
+  display: flex;
+  flex-direction: column;
   width: 360px;
   max-height: calc(100% - 96px);
-  overflow-y: auto;
+  overflow: hidden;
   padding: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+}
+
+.pc-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.pc-actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pc-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 0;
 }
 
 .point-card .sheet-handle {

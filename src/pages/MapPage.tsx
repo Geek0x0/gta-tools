@@ -555,7 +555,14 @@ function MapView({ places }: { places: PlacesData }) {
             </button>
           </div>
         )}
-        {selected && <PointCard point={selected} meta={catMeta.get(selected.c)} onClose={() => setSelectedKey(null)} />}
+        {selected && (
+          <PointCard
+            point={selected}
+            meta={catMeta.get(selected.c)}
+            onClose={() => setSelectedKey(null)}
+            onToggleFound={() => toggleFound(selected.k)}
+          />
+        )}
       </div>
       {!wide && panelOpen && (
         <Sheet onClose={() => setPanelOpen(false)} label="筛选">
@@ -571,10 +578,12 @@ function PointCard({
   point,
   meta,
   onClose,
+  onToggleFound,
 }: {
   point: PlacePoint;
   meta: { zh: string; track: boolean; color: string } | undefined;
   onClose: () => void;
+  onToggleFound: () => void;
 }) {
   const { found } = useProgress();
   const [copied, setCopied] = useState(false);
@@ -598,71 +607,77 @@ function PointCard({
     <div className="point-card enter" role="dialog" aria-label={point.n}>
       <div className="sheet-handle" aria-hidden="true" />
       <CloseButton onClick={onClose} />
-      <div className="pc-top">
-        <span className="pc-tag">
-          <i className="swatch" style={{ background: meta?.color }} />
-          {meta?.zh}
-        </span>
-        {point.a && <span className="muted pc-district">{point.a}</span>}
-      </div>
-      <h3 className="pc-title">{generic ? (point.a ?? point.n) : point.n}</h3>
-      {showEn(point.n, point.e, meta?.zh) && <div className="en">{point.e}</div>}
-      <div className="pc-body">
-        {safe ? (
-          <>
-            {safe.status === "candidates" && <p className="muted fine">{safe.label}</p>}
-            {codes.length > 0 ? (
-              <div className="code-list">
-                {codes.map((c) => (
-                  <Code key={c}>{c}</Code>
-                ))}
-              </div>
-            ) : (
-              <span className="status-tag">{safe.label}</span>
-            )}
-            <p className="muted fine">{point.d}</p>
-          </>
-        ) : (
-          point.d && <p className="desc">{point.d}</p>
-        )}
-        {point.h && (
-          <p className="desc">
-            <span className="muted">提示：</span>
-            {point.h}
-          </p>
-        )}
-        {point.cl?.map((c) => (
-          <p key={c} className="desc">
-            <span className="muted">挑战：</span>
-            {c}
-          </p>
-        ))}
-        {!safe && point.code && <Code>{point.code}</Code>}
-        {point.p && (
-          <a href={point.p} target="_blank" rel="noreferrer">
-            查看截图
-          </a>
-        )}
-      </div>
-      {codes.length > 0 && (
-        <button className="btn wide" onClick={copy}>
-          {copied ? "已复制" : "复制密码"}
-        </button>
-      )}
-      {trackable && (
-        <button
-          className={`btn wide ${isFound ? "found-btn" : "primary"}`}
-          aria-pressed={isFound}
-          onClick={() => toggleFound(point.k)}
-        >
-          {isFound ? (
+      <div className="pc-scroll">
+        <div className="pc-top">
+          <span className="pc-tag">
+            <i className="swatch" style={{ background: meta?.color }} />
+            {meta?.zh}
+          </span>
+          {point.a && <span className="muted pc-district">{point.a}</span>}
+        </div>
+        <h3 className="pc-title">{generic ? (point.a ?? point.n) : point.n}</h3>
+        {showEn(point.n, point.e, meta?.zh) && <div className="en">{point.e}</div>}
+        <div className="pc-body">
+          {safe ? (
             <>
-              <Icon name="check" size={18} /> 已找到
+              {safe.status === "candidates" && <p className="muted fine">{safe.label}</p>}
+              {codes.length > 0 ? (
+                <div className="code-list">
+                  {codes.map((c) => (
+                    <Code key={c}>{c}</Code>
+                  ))}
+                </div>
+              ) : (
+                <span className="status-tag">{safe.label}</span>
+              )}
+              <p className="muted fine">{point.d}</p>
             </>
           ) : (
-            "标记为已找到"
+            point.d && <p className="desc">{point.d}</p>
           )}
-        </button>
+          {point.h && (
+            <p className="desc">
+              <span className="muted">提示：</span>
+              {point.h}
+            </p>
+          )}
+          {point.cl?.map((c) => (
+            <p key={c} className="desc">
+              <span className="muted">挑战：</span>
+              {c}
+            </p>
+          ))}
+          {!safe && point.code && <Code>{point.code}</Code>}
+          {point.p && (
+            <a href={point.p} target="_blank" rel="noreferrer">
+              查看截图
+            </a>
+          )}
+        </div>
+      </div>
+      {(codes.length > 0 || trackable) && (
+        <div className="pc-actions">
+          {codes.length > 0 && (
+            <button className="btn" onClick={copy}>
+              {copied ? "已复制" : "复制密码"}
+            </button>
+          )}
+          {trackable && (
+            <button
+              className={`btn ${isFound ? "found-btn" : "primary"}`}
+              aria-pressed={isFound}
+              onClick={onToggleFound}
+            >
+              {isFound ? (
+                <>
+                  <Icon name="check" size={18} /> 已找到
+                </>
+              ) : (
+                "标记为已找到"
+              )}
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
