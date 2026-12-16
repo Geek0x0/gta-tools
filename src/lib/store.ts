@@ -58,6 +58,13 @@ export function toggleOwned(id: string): void {
   commit({ ...state, owned: toggle(state.owned, id) });
 }
 
+export function setOwnedMany(ids: string[], on: boolean): void {
+  const next = new Set(state.owned);
+  if (on) for (const id of ids) next.add(id);
+  else for (const id of ids) next.delete(id);
+  commit({ ...state, owned: [...next] });
+}
+
 export function setCats(cats: string[] | null): void {
   commit({ ...state, cats });
 }

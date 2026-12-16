@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exportJson, importJson, reset, toggleFound, toggleOwned } from "./store";
+import { exportJson, importJson, reset, setOwnedMany, toggleFound, toggleOwned } from "./store";
 
 describe("progress store", () => {
   it("rejects invalid imports without changing state", () => {
@@ -22,5 +22,17 @@ describe("progress store", () => {
     toggleOwned("o1");
     expect(importJson({ app: "gta-tools", version: 1, found: ["f1"], owned: ["o2"] })).toBe(true);
     expect(exportJson()).toEqual({ app: "gta-tools", version: 1, found: ["f1"], owned: ["o2"] });
+  });
+});
+
+describe("progress store bulk owned", () => {
+  it("sets and clears many owned ids without duplicates and leaves found untouched", () => {
+    reset();
+    toggleFound("f1");
+    toggleOwned("a");
+    setOwnedMany(["a", "b", "b"], true);
+    expect(exportJson()).toEqual({ app: "gta-tools", version: 1, found: ["f1"], owned: ["a", "b"] });
+    setOwnedMany(["a", "c"], false);
+    expect(exportJson().owned).toEqual(["b"]);
   });
 });
