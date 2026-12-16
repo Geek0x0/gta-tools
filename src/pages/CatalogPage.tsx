@@ -70,9 +70,9 @@ export function CatalogPage() {
         图鉴
       </Link>
       <Tabs value={tab} onChange={(id) => navigate(`/catalog/${id}`)} options={TABS.map(([id, label]) => ({ id, label }))} />
-      {tab === "vehicles" && <VehiclesTab />}
+      {tab === "vehicles" && <VehiclesTab places={places} />}
       {tab === "weapons" && <WeaponsTab />}
-      {tab === "animals" && <AnimalsTab />}
+      {tab === "animals" && <AnimalsTab places={places} />}
       {tab === "stores" && <StoresTab />}
       {!own && error && <p className="empty">数据加载失败</p>}
       {!own && !data && !error && <p className="empty">加载中</p>}

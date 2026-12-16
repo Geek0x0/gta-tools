@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import taxonomy from "../../scripts/spec/catalog-taxonomy.json";
 import { Icon } from "../components/icons";
+import { MapTargetLink } from "../components/MapTargetLink";
 import { VcCredit } from "../components/VcCredit";
+import type { PlacesData } from "../data/types";
+import { WEAPON_TARGET, animalTarget, vehicleTarget } from "../lib/catalogMap";
 import { Chips, SignHeading, Paged, TabLayout, useLimit } from "../components/ui";
 import type { FilterGroup } from "../components/ui";
 import { useNavState } from "../lib/navState";
@@ -150,13 +153,14 @@ function VehicleHero({ slug, fallback }: { slug: string; fallback: ReactNode }) 
   );
 }
 
-export function VehiclesTab() {
+export function VehiclesTab({ places }: { places: PlacesData | null }) {
   const { data, error } = useAsync(loadVehicles);
   const [query, setQuery] = useNavState("query", "");
   const [group, setGroup] = useNavState("group", "all");
   const [cls, setCls] = useNavState("cls", "all");
   const [openId, setOpenId] = useNavState<string | null>("open", null);
   const open = (data?.vehicles ?? []).find((v) => v.id === openId) ?? null;
+  const openTarget = open && places ? vehicleTarget(open, places) : null;
 
   const inGroup = useMemo(() => (data?.vehicles ?? []).filter((v) => group === "all" || v.g === group), [data, group]);
   const classes = useMemo(() => [...new Set(inGroup.map((v) => v.c))], [inGroup]);
@@ -221,6 +225,7 @@ export function VehiclesTab() {
             })()}
           >
             <Ratings r={open.r} labels={taxonomy.vehicles.ratings} />
+            <MapTargetLink target={openTarget} />
           </MediaDetail>
         ),
       }}
@@ -276,6 +281,7 @@ export function WeaponsTab() {
         content: open && (
           <MediaDetail imgDir="weapons" item={open} desc={open.desc} zoomed>
             <Ratings r={open.r} labels={taxonomy.weapons.ratings} />
+            <MapTargetLink target={WEAPON_TARGET} label="查看武器商店" />
           </MediaDetail>
         ),
       }}
@@ -311,12 +317,14 @@ export function WeaponsTab() {
   );
 }
 
-export function AnimalsTab() {
+export function AnimalsTab({ places }: { places: PlacesData | null }) {
   const { data, error } = useAsync(loadAnimals);
   const [query, setQuery] = useNavState("query", "");
   const [group, setGroup] = useNavState("group", "all");
   const [openId, setOpenId] = useNavState<string | null>("open", null);
   const open = (data?.animals ?? []).find((a) => a.id === openId) ?? null;
+  const openTarget = open && places ? animalTarget(open, places) : null;
+  const mapLabel = openTarget?.kind === "category" ? "查看钓鱼点" : undefined;
   const list = useMemo(
     () => (data?.animals ?? []).filter((a) => (group === "all" || a.g === group) && matches(query, a.zh, a.en)),
     [data, group, query],
@@ -343,6 +351,7 @@ export function AnimalsTab() {
             {open.weapon && <p className="muted">推荐武器：{open.weapon}</p>}
             {open.hab && <p className="muted">栖息地：{open.hab.join("、")}</p>}
             {open.size && <p className="muted">体型：{open.size}</p>}
+            <MapTargetLink target={openTarget} label={mapLabel} />
           </MediaDetail>
         ),
       }}
