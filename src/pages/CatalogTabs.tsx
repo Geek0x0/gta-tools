@@ -225,9 +225,9 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
             })()}
           >
             <Ratings r={open.r} labels={taxonomy.vehicles.ratings} />
-            <MapTargetLink target={openTarget} />
           </MediaDetail>
         ),
+        actions: openTarget ? <MapTargetLink target={openTarget} /> : null,
       }}
     >
       <Paged items={list} limit={limit} onMore={more} className="grid media">
@@ -281,9 +281,9 @@ export function WeaponsTab() {
         content: open && (
           <MediaDetail imgDir="weapons" item={open} desc={open.desc} zoomed>
             <Ratings r={open.r} labels={taxonomy.weapons.ratings} />
-            <MapTargetLink target={WEAPON_TARGET} label="查看武器商店" />
           </MediaDetail>
         ),
+        actions: <MapTargetLink target={WEAPON_TARGET} label="查看武器商店" />,
       }}
     >
       {group === "equipment" ? (
@@ -351,9 +351,9 @@ export function AnimalsTab({ places }: { places: PlacesData | null }) {
             {open.weapon && <p className="muted">推荐武器：{open.weapon}</p>}
             {open.hab && <p className="muted">栖息地：{open.hab.join("、")}</p>}
             {open.size && <p className="muted">体型：{open.size}</p>}
-            <MapTargetLink target={openTarget} label={mapLabel} />
           </MediaDetail>
         ),
+        actions: openTarget ? <MapTargetLink target={openTarget} label={mapLabel} /> : null,
       }}
     >
       <Paged items={list} limit={limit} onMore={more} className="grid media">

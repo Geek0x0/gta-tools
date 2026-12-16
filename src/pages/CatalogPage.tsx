@@ -15,7 +15,7 @@ import { chipBackground, iconInk } from "../lib/color";
 import { useNavState } from "../lib/navState";
 import { showEn } from "../lib/places";
 import { variantLabels } from "../lib/tattoo";
-import { toggleOwned, useProgress } from "../lib/store";
+import { setOwnedMany, toggleOwned, useProgress } from "../lib/store";
 import { buildVcIndex, itemThumb, loadVcClothing, variantImage } from "../lib/vicecity";
 import type { VcIndex } from "../lib/vicecity";
 import { AnimalsTab, StoresTab, VehiclesTab, WeaponsTab } from "./CatalogTabs";
@@ -264,7 +264,8 @@ function ClothingTab({
         resultCount: list.length,
       }}
       detail={{
-        content: open && <ClothingDetail item={open} color={color} vc={vc} ownedSet={ownedSet} target={openTarget} />,
+        content: open && <ClothingDetail item={open} color={color} vc={vc} ownedSet={ownedSet} />,
+        actions: open && <ClothingActions item={open} ownedSet={ownedSet} target={openTarget} />,
         onClose: () => setOpenId(null),
         label: "服饰详情",
       }}
@@ -304,18 +305,51 @@ function ClothingTab({
   );
 }
 
+function ClothingActions({
+  item,
+  ownedSet,
+  target,
+}: {
+  item: ClothingItem;
+  ownedSet: Set<string>;
+  target: MapTarget | null;
+}) {
+  const ids = item.v.map((v) => v.id);
+  const single = ids.length === 1;
+  const allOwned = ids.length > 0 && ids.every((id) => ownedSet.has(id));
+  function onClick(): void {
+    if (single) toggleOwned(ids[0]);
+    else if (allOwned) setOwnedMany(ids, false);
+    else setOwnedMany(ids.filter((id) => !ownedSet.has(id)), true);
+  }
+  return (
+    <>
+      <MapTargetLink target={target} />
+      <button className={`btn ${allOwned ? "found-btn" : "primary"}`} aria-pressed={allOwned} onClick={onClick}>
+        {allOwned ? (
+          <>
+            <Icon name="check" size={18} /> {single ? "已拥有" : "全部已拥有"}
+          </>
+        ) : single ? (
+          "标记为已拥有"
+        ) : (
+          "标记全部已拥有"
+        )}
+      </button>
+    </>
+  );
+}
+
 function ClothingDetail({
   item,
   color,
   vc,
   ownedSet,
-  target,
 }: {
   item: ClothingItem;
   color: string;
   vc: VcIndex | null;
   ownedSet: Set<string>;
-  target: MapTarget | null;
 }) {
   const first = item.v[0];
   const hero = vc ? itemThumb(vc, item.en, first?.ch ?? null) : null;
@@ -351,7 +385,6 @@ function ClothingDetail({
             </div>
           ))}
       </div>
-      <MapTargetLink target={target} />
     </>
   );
 }
