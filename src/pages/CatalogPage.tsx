@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import taxonomy from "../../scripts/spec/catalog-taxonomy.json";
+import clothingImagesSpec from "../../scripts/spec/clothing-images.json";
 import { VcCredit } from "../components/VcCredit";
 import { Icon } from "../components/icons";
 import type { IconName } from "../components/icons";
@@ -122,8 +123,27 @@ function ColorDot({ hex }: { hex: string | null }) {
   return <span className={`color-dot${hex ? "" : " pattern"}`} style={hex ? { background: hex } : undefined} />;
 }
 
+type ClothingImageSource = string | Record<string, string>;
+const CLOTHING_IMAGES = clothingImagesSpec as Record<string, Record<string, ClothingImageSource>>;
+
 function localWatchSrc(id: string | undefined): string | null {
   return id ? `/img/watches/${id}.webp` : null;
+}
+
+function localClothingSrc(
+  itemEn: string,
+  variantEn: string | undefined,
+  id: string | undefined,
+  ch: Character | null | undefined,
+): string | null {
+  if (!id || !variantEn) return null;
+  const source = CLOTHING_IMAGES[itemEn]?.[variantEn];
+  if (!source) return null;
+  const url =
+    typeof source === "string"
+      ? source
+      : ((ch ? source[ch] : undefined) ?? source.J ?? source.L ?? Object.values(source)[0]);
+  return url ? `/img/clothing/${id}.webp` : null;
 }
 
 function Visual({
@@ -283,12 +303,16 @@ function ClothingTab({
           const vs = matching(it);
           const own = vs.filter((v) => ownedSet.has(v.id)).length;
           const chSel = ch === "all" ? null : ch;
-          const local = it.sub === "watches" ? localWatchSrc(vs[0]?.id) : null;
+          const local =
+            it.sub === "watches"
+              ? localWatchSrc(vs[0]?.id)
+              : localClothingSrc(it.en, vs[0]?.en, vs[0]?.id, vs[0]?.ch);
           const src =
             (vc
-              ? (color !== "all" && variantImage(vc, it.en, vs[0].en, vs[0].ch)) ||
-                (color !== "all" && local) ||
-                itemThumb(vc, it.en, chSel)
+              ? (color !== "all" &&
+                  (variantImage(vc, it.en, vs[0].en, vs[0].ch) ?? local)) ||
+                itemThumb(vc, it.en, chSel) ||
+                local
               : null) || local;
           return (
             <button
@@ -314,7 +338,11 @@ function ClothingTab({
           );
         }}
       </Paged>
-      {(vc || activeSub === "watches") && <VcCredit vc={!!vc} watch={activeSub === "watches"} />}
+      <VcCredit
+        vc={!!vc}
+        watch={activeSub === "watches" || activeSub === null}
+        clothing={activeSub !== "watches"}
+      />
     </TabLayout>
   );
 }
@@ -366,8 +394,18 @@ function ClothingDetail({
   ownedSet: Set<string>;
 }) {
   const first = item.v[0];
-  const localHero = item.sub === "watches" ? localWatchSrc(first?.id) : null;
-  const hero = (vc ? itemThumb(vc, item.en, first?.ch ?? null) : null) ?? localHero;
+  const localHeroVariant =
+    item.sub === "watches"
+      ? first
+      : item.v.find((v) => localClothingSrc(item.en, v.en, v.id, v.ch));
+  const localHero =
+    item.sub === "watches"
+      ? localWatchSrc(first?.id)
+      : localClothingSrc(item.en, localHeroVariant?.en, localHeroVariant?.id, localHeroVariant?.ch);
+  const hero =
+    (vc ? itemThumb(vc, item.en, first?.ch ?? null) : null) ??
+    localHero ??
+    (vc ? variantImage(vc, item.en, first?.en, first?.ch) : null);
   return (
     <>
       {hero && <Visual src={hero} sec={item.sec} sub={item.sub} size="lg" />}
@@ -381,7 +419,9 @@ function ClothingDetail({
               <Visual
                 src={
                   (vc ? variantImage(vc, item.en, v.en, v.ch) : null) ??
-                  (item.sub === "watches" ? localWatchSrc(v.id) : null)
+                  (item.sub === "watches"
+                    ? localWatchSrc(v.id)
+                    : localClothingSrc(item.en, v.en, v.id, v.ch))
                 }
                 sec={item.sec}
                 sub={item.sub}

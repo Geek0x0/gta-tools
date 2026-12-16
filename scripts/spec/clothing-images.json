@@ -1,0 +1,680 @@
+{
+  "Retro Zipped Windbreaker": {
+    "Earthy Green": "https://gta6help.com/images/clothing/items/retro-zipped-windbreaker/earthy-green.webp",
+    "Taupe U.S. Army": "https://gta6help.com/images/clothing/items/retro-zipped-windbreaker/taupe-u-s-army.webp",
+    "Faded Black": "https://gta6help.com/images/clothing/items/retro-zipped-windbreaker/faded-black.webp"
+  },
+  "Flying Bravo Baseball Jacket": {
+    "White & Black": "https://gta6help.com/images/clothing/items/flying-bravo-baseball-jacket/white-black.webp",
+    "Navy, White & Red Bands": "https://gta6help.com/images/clothing/items/flying-bravo-baseball-jacket/navy-white-red-bands.webp"
+  },
+  "Eris Elite Shorts": {
+    "Black": "https://gta6help.com/images/clothing/items/eris-elite-shorts/black.webp",
+    "Black Space Dye Melange": "https://gta6help.com/images/clothing/items/eris-elite-shorts/black-space-dye-melange.webp"
+  },
+  "Hawaiian Shirt": {
+    "Blue Sealife Blocks": "https://gta6help.com/images/clothing/items/hawaiian-shirt/blue-sealife-blocks.webp",
+    "Blue Tropical Huts": "https://gta6help.com/images/clothing/items/hawaiian-shirt/blue-tropical-huts.webp",
+    "Brown Retro Bullets": "https://gta6help.com/images/clothing/items/hawaiian-shirt/brown-retro-bullets.webp",
+    "Marsala Hula Girl": {
+      "J": "https://gta6help.com/images/clothing/items/hawaiian-shirt/marsala-hula-girl-jason.webp",
+      "L": "https://gta6help.com/images/clothing/items/hawaiian-shirt/marsala-hula-girl-lucia.webp"
+    },
+    "White & Blue Leaves": "https://gta6help.com/images/clothing/items/hawaiian-shirt/white-blue-leaves.webp",
+    "Blue Samurai Koi": "https://gta6help.com/images/clothing/items/hawaiian-shirt/blue-samurai-koi.webp",
+    "Teal Cow Print": {
+      "J": "https://gta6help.com/images/clothing/items/hawaiian-shirt/teal-cow-print-jason.webp",
+      "L": "https://gta6help.com/images/clothing/items/hawaiian-shirt/teal-cow-print-lucia.webp"
+    },
+    "White & Autumn Leaves": "https://gta6help.com/images/clothing/items/hawaiian-shirt/white-autumn-leaves.webp",
+    "Blue Beach Tile": "https://gta6help.com/images/clothing/items/hawaiian-shirt/blue-beach-tile.webp",
+    "Rainbow Vintage Map": "https://gta6help.com/images/clothing/items/hawaiian-shirt/rainbow-vintage-map.webp",
+    "Burgundy Leaf Print": "https://gta6help.com/images/clothing/items/hawaiian-shirt/burgundy-leaf-print.webp",
+    "Burgundy Trouard's": "https://gta6help.com/images/clothing/items/hawaiian-shirt/burgundy-trouard-s.webp",
+    "Yellow Greco Floral": "https://gta6help.com/images/clothing/items/hawaiian-shirt/yellow-greco-floral.webp",
+    "Black & Gray Floral": "https://gta6help.com/images/clothing/items/hawaiian-shirt/black-gray-floral.webp",
+    "Blue Americana Print": "https://gta6help.com/images/clothing/items/hawaiian-shirt/blue-americana-print.webp",
+    "Teal Tropical Leaf Print": "https://gta6help.com/images/clothing/items/hawaiian-shirt/teal-tropical-leaf-print.webp",
+    "Soft Green Desert Island": "https://gta6help.com/images/clothing/items/hawaiian-shirt/soft-green-desert-island.webp",
+    "Faded Black & Brown Leaves": "https://gta6help.com/images/clothing/items/hawaiian-shirt/faded-black-brown-leaves.webp",
+    "Vibrant Floral Print": "https://gta6help.com/images/clothing/items/hawaiian-shirt/vibrant-floral-print.webp",
+    "Blue Hula Girl": "https://gta6help.com/images/clothing/items/hawaiian-shirt/blue-hula-girl.webp",
+    "White Desert Island": "https://gta6help.com/images/clothing/items/hawaiian-shirt/white-desert-island.webp",
+    "Green Palms & Flowers": "https://gta6help.com/images/clothing/items/hawaiian-shirt/green-palms-flowers.webp",
+    "Yellow Americana Print": "https://gta6help.com/images/clothing/items/hawaiian-shirt/yellow-americana-print.webp",
+    "Black & Brown Palms": "https://gta6help.com/images/clothing/items/hawaiian-shirt/black-brown-palms.webp",
+    "Yellow Tropical Huts": "https://gta6help.com/images/clothing/items/hawaiian-shirt/yellow-tropical-huts.webp",
+    "Brown Floral Block Print": "https://gta6help.com/images/clothing/items/hawaiian-shirt/brown-floral-block-print.webp"
+  },
+  "Rounded Square Shades": {
+    "Gray Tortoiseshell & Yellow": "https://gta6help.com/images/clothing/items/rounded-square-shades/gray-tortoiseshell-and-yellow.webp"
+  },
+  "Cat Eye Shades": {
+    "Tortoiseshell & Black": "https://gta6help.com/images/clothing/items/cat-eye-shades/tortoiseshell-black.webp",
+    "Black": "https://gta6help.com/images/clothing/items/cat-eye-shades/black.webp",
+    "White Mirrored": "https://gta6help.com/images/clothing/items/cat-eye-shades/white-mirrored.webp"
+  },
+  "Square Shades": {
+    "Black": "https://gta6help.com/images/clothing/items/square-shades/black.webp"
+  },
+  "Fishing Shades": {
+    "Yellow-Blue & Black": "https://gta6help.com/images/clothing/items/fishing-shades/yellow-blue-black.webp",
+    "Black & Blue": "https://gta6help.com/images/clothing/items/fishing-shades/black-blue.webp",
+    "Black & Smoky": "https://gta6help.com/images/clothing/items/fishing-shades/black-smoky.webp",
+    "Black-Blue & Black": "https://gta6help.com/images/clothing/items/fishing-shades/black-blue-black.webp",
+    "Black & Yellow": "https://gta6help.com/images/clothing/items/fishing-shades/black-yellow.webp"
+  },
+  "Braided Leather Bracelet": {
+    "Chestnut": {
+      "J": "https://gta6help.com/images/clothing/items/braided-leather-bracelet/chestnut-jason.webp",
+      "L": "https://gta6help.com/images/clothing/items/braided-leather-bracelet/chestnut-lucia.webp"
+    },
+    "Walnut": {
+      "J": "https://gta6help.com/images/clothing/items/braided-leather-bracelet/walnut-jason.webp",
+      "L": "https://gta6help.com/images/clothing/items/braided-leather-bracelet/walnut-lucia.webp"
+    },
+    "Tan & Chestnut": "https://gta6help.com/images/clothing/items/braided-leather-bracelet/tan-chestnut.webp",
+    "Light Tan": {
+      "J": "https://gta6help.com/images/clothing/items/braided-leather-bracelet/light-tan-jason.webp",
+      "L": "https://gta6help.com/images/clothing/items/braided-leather-bracelet/light-tan-lucia.webp"
+    }
+  },
+  "Paneled Bustier": {
+    "Fuchsia Lace": "https://gta6help.com/images/clothing/items/paneled-bustier/fuchsia-lace.webp",
+    "Lilac": "https://gta6help.com/images/clothing/items/paneled-bustier/lilac.webp",
+    "Black Sequin": "https://gta6help.com/images/clothing/items/paneled-bustier/black-sequin.webp"
+  },
+  "Denim Cutoffs": {
+    "White": "https://gta6help.com/images/clothing/items/denim-cutoffs/white.webp",
+    "Blue & White Two-Tone": "https://gta6help.com/images/clothing/items/denim-cutoffs/blue-white-two-tone.webp",
+    "Medium Faded Black": "https://gta6help.com/images/clothing/items/denim-cutoffs/medium-faded-black.webp",
+    "Dark Teal": "https://gta6help.com/images/clothing/items/denim-cutoffs/dark-teal.webp",
+    "Light Indigo Acid Wash": "https://gta6help.com/images/clothing/items/denim-cutoffs/light-indigo-acid-wash.webp",
+    "Black Overdye": "https://gta6help.com/images/clothing/items/denim-cutoffs/black-overdye.webp",
+    "Stained Sand Wash": "https://gta6help.com/images/clothing/items/denim-cutoffs/stained-sand-wash.webp",
+    "White Bleach Wash": "https://gta6help.com/images/clothing/items/denim-cutoffs/white-bleach-wash.webp",
+    "Black Acid Wash": "https://gta6help.com/images/clothing/items/denim-cutoffs/black-acid-wash.webp",
+    "Steel Gray": "https://gta6help.com/images/clothing/items/denim-cutoffs/steel-gray.webp",
+    "Indigo-White Ombré": "https://gta6help.com/images/clothing/items/denim-cutoffs/indigo-white-ombr.webp"
+  },
+  "Flat Top Aviators": {
+    "Magenta": "https://gta6help.com/images/clothing/items/flat-top-aviators/magenta.webp",
+    "White, Pink & Teal Retro": "https://gta6help.com/images/clothing/items/flat-top-aviators/white-pink-teal-retro.webp",
+    "White & Orange": "https://gta6help.com/images/clothing/items/flat-top-aviators/white-orange.webp",
+    "Tortoiseshell & Brown": "https://gta6help.com/images/clothing/items/flat-top-aviators/tortoiseshell-brown.webp"
+  },
+  "Thick Wrap Shades": {
+    "Yellow & Black": "https://gta6help.com/images/clothing/items/thick-wrap-shades/yellow-black.webp",
+    "Red & Black": "https://gta6help.com/images/clothing/items/thick-wrap-shades/red-black.webp",
+    "Blue & Black": "https://gta6help.com/images/clothing/items/thick-wrap-shades/blue-black.webp",
+    "Aqua & Black": "https://gta6help.com/images/clothing/items/thick-wrap-shades/aqua-black.webp",
+    "Tortoiseshell & Brown": "https://gta6help.com/images/clothing/items/thick-wrap-shades/tortoiseshell-brown.webp",
+    "Black & Gray": "https://gta6help.com/images/clothing/items/thick-wrap-shades/black-gray.webp",
+    "Black & Blue": "https://gta6help.com/images/clothing/items/thick-wrap-shades/black-blue.webp",
+    "Black": "https://gta6help.com/images/clothing/items/thick-wrap-shades/black.webp",
+    "Leafy Camo & Black": "https://gta6help.com/images/clothing/items/thick-wrap-shades/leafy-camo-black.webp"
+  },
+  "Sports Wrap Shades": {
+    "Clear Black & Blue": "https://gta6help.com/images/clothing/items/sports-wrap-shades/clear-black-blue.webp",
+    "Blue": "https://gta6help.com/images/clothing/items/sports-wrap-shades/blue.webp",
+    "Classic Blue": "https://gta6help.com/images/clothing/items/sports-wrap-shades/classic-blue.webp",
+    "Black & Yellow": "https://gta6help.com/images/clothing/items/sports-wrap-shades/black-yellow.webp",
+    "Walnut": "https://gta6help.com/images/clothing/items/sports-wrap-shades/walnut.webp",
+    "Green Flecked & Orange": "https://gta6help.com/images/clothing/items/sports-wrap-shades/green-flecked-orange.webp",
+    "Orange": "https://gta6help.com/images/clothing/items/sports-wrap-shades/orange.webp",
+    "Classic Blue & Smoky": "https://gta6help.com/images/clothing/items/sports-wrap-shades/classic-blue-smoky.webp",
+    "Black": "https://gta6help.com/images/clothing/items/sports-wrap-shades/black.webp",
+    "Walnut & Orange": "https://gta6help.com/images/clothing/items/sports-wrap-shades/walnut-orange.webp",
+    "Bronze & Brown": "https://gta6help.com/images/clothing/items/sports-wrap-shades/bronze-brown.webp"
+  },
+  "Fur Bucket Hat": {
+    "Snow Leopard": "https://gta6help.com/images/clothing/items/fur-bucket-hat/snow-leopard.webp",
+    "Cheetah Print": "https://gta6help.com/images/clothing/items/fur-bucket-hat/cheetah-print.webp"
+  },
+  "Oval Detail Shades": {
+    "Black & Brown": "https://gta6help.com/images/clothing/items/oval-detail-shades/black-brown.webp",
+    "Cedar & Yellow": "https://gta6help.com/images/clothing/items/oval-detail-shades/cedar-yellow.webp",
+    "Black & Blue": "https://gta6help.com/images/clothing/items/oval-detail-shades/black-blue.webp",
+    "Black & Gold": "https://gta6help.com/images/clothing/items/oval-detail-shades/black-gold.webp",
+    "Green": "https://gta6help.com/images/clothing/items/oval-detail-shades/green.webp",
+    "Black & Red": "https://gta6help.com/images/clothing/items/oval-detail-shades/black-red.webp",
+    "Gray & Blue": "https://gta6help.com/images/clothing/items/oval-detail-shades/gray-blue.webp"
+  },
+  "Cutoff Mini Skirt": {
+    "Cow Print": "https://gta6help.com/images/clothing/items/cutoff-mini-skirt/cow-print.webp",
+    "Leopard Print": "https://gta6help.com/images/clothing/items/cutoff-mini-skirt/leopard-print.webp",
+    "Black Rhinestone": "https://gta6help.com/images/clothing/items/cutoff-mini-skirt/black-rhinestone.webp",
+    "Faded Gray": "https://gta6help.com/images/clothing/items/cutoff-mini-skirt/faded-gray.webp",
+    "Indigo Checkered": "https://gta6help.com/images/clothing/items/cutoff-mini-skirt/indigo-checkered.webp",
+    "Indigo Pinstripe": "https://gta6help.com/images/clothing/items/cutoff-mini-skirt/indigo-pinstripe.webp",
+    "Dark Faded Black": "https://gta6help.com/images/clothing/items/cutoff-mini-skirt/dark-faded-black.webp",
+    "Green Acid Wash": "https://gta6help.com/images/clothing/items/cutoff-mini-skirt/green-acid-wash.webp",
+    "Blossom Pink": "https://gta6help.com/images/clothing/items/cutoff-mini-skirt/blossom-pink.webp",
+    "Medium Sand Wash": "https://gta6help.com/images/clothing/items/cutoff-mini-skirt/medium-sand-wash.webp"
+  },
+  "Double Strap Sandals": {
+    "Ivory Leather": "https://gta6help.com/images/clothing/items/double-strap-sandals/ivory-leather.webp",
+    "Black Leather": "https://gta6help.com/images/clothing/items/double-strap-sandals/black-leather.webp",
+    "Warm Brown Leather": "https://gta6help.com/images/clothing/items/double-strap-sandals/warm-brown-leather.webp",
+    "Almond Leather": "https://gta6help.com/images/clothing/items/double-strap-sandals/almond-leather.webp"
+  },
+  "Navigators": {
+    "Gold & Brown": "https://gta6help.com/images/clothing/items/navigators/gold-brown.webp",
+    "Platinum & Smoky": "https://gta6help.com/images/clothing/items/navigators/platinum-smoky.webp",
+    "Brown": "https://gta6help.com/images/clothing/items/navigators/brown.webp",
+    "Silver & Gray": "https://gta6help.com/images/clothing/items/navigators/silver-gray.webp",
+    "Rose Gold & Brown": "https://gta6help.com/images/clothing/items/navigators/rose-gold-brown.webp",
+    "Black & Yellow": "https://gta6help.com/images/clothing/items/navigators/black-yellow.webp",
+    "Black & Orange": "https://gta6help.com/images/clothing/items/navigators/black-orange.webp"
+  },
+  "Ahol Zip Cropped Bustier": {
+    "Purple": "https://gta6help.com/images/clothing/items/ahol-zip-cropped-bustier/purple.webp"
+  },
+  "Chunky Wood Bead Bracelet": {
+    "Dark Brown": {
+      "J": "https://gta6help.com/images/clothing/items/chunky-wood-bead-bracelet/dark-brown-jason.webp",
+      "L": "https://gta6help.com/images/clothing/items/chunky-wood-bead-bracelet/dark-brown-lucia.webp"
+    },
+    "Light Brown": {
+      "J": "https://gta6help.com/images/clothing/items/chunky-wood-bead-bracelet/light-brown-jason.webp",
+      "L": "https://gta6help.com/images/clothing/items/chunky-wood-bead-bracelet/light-brown-lucia.webp"
+    },
+    "Red & Brown": "https://gta6help.com/images/clothing/items/chunky-wood-bead-bracelet/red-brown.webp",
+    "Red": "https://gta6help.com/images/clothing/items/chunky-wood-bead-bracelet/red.webp"
+  },
+  "Cropped Thick Fur Jacket": {
+    "Snow Leopard": "https://gta6help.com/images/clothing/items/cropped-thick-fur-jacket/snow-leopard.webp",
+    "Leopard Print": "https://gta6help.com/images/clothing/items/cropped-thick-fur-jacket/leopard-print.webp"
+  },
+  "Slim Metal Shades": {
+    "Gold & Brown": "https://gta6help.com/images/clothing/items/slim-metal-shades/gold-brown.webp",
+    "Gold & Olive": "https://gta6help.com/images/clothing/items/slim-metal-shades/gold-olive.webp",
+    "Gold & Blue": "https://gta6help.com/images/clothing/items/slim-metal-shades/gold-blue.webp",
+    "Walnut & Blue": "https://gta6help.com/images/clothing/items/slim-metal-shades/walnut-blue.webp",
+    "Gold & Amber": "https://gta6help.com/images/clothing/items/slim-metal-shades/gold-amber.webp",
+    "Silver & Chartreuse": "https://gta6help.com/images/clothing/items/slim-metal-shades/silver-chartreuse.webp",
+    "Silver & Purple": "https://gta6help.com/images/clothing/items/slim-metal-shades/silver-purple.webp",
+    "Silver & Clear": "https://gta6help.com/images/clothing/items/slim-metal-shades/silver-clear.webp",
+    "Gold & Clear": "https://gta6help.com/images/clothing/items/slim-metal-shades/gold-clear.webp"
+  },
+  "Hinterland Logger Pants": {
+    "Faded Indigo": "https://gta6help.com/images/clothing/items/hinterland-logger-pants/faded-indigo.webp",
+    "Black": "https://gta6help.com/images/clothing/items/hinterland-logger-pants/black.webp",
+    "Tan": "https://gta6help.com/images/clothing/items/hinterland-logger-pants/tan.webp"
+  },
+  "Double Bar Aviators": {
+    "Gold & Burgundy": "https://gta6help.com/images/clothing/items/double-bar-aviators/gold-burgundy.webp",
+    "Gold & Yellow": {
+      "J": "https://gta6help.com/images/clothing/items/double-bar-aviators/gold-yellow-jason.webp",
+      "L": "https://gta6help.com/images/clothing/items/double-bar-aviators/gold-yellow-lucia.webp"
+    },
+    "Gold & Gray": "https://gta6help.com/images/clothing/items/double-bar-aviators/gold-gray.webp",
+    "Silver & Brown": "https://gta6help.com/images/clothing/items/double-bar-aviators/silver-brown.webp",
+    "Gold & Black": "https://gta6help.com/images/clothing/items/double-bar-aviators/gold-black.webp",
+    "Gold & Brown": "https://gta6help.com/images/clothing/items/double-bar-aviators/gold-brown.webp",
+    "Silver & Mirrored": "https://gta6help.com/images/clothing/items/double-bar-aviators/silver-mirrored.webp"
+  },
+  "Earlobe Hoop Set & Studs": {
+    "Silver & Diamond": "https://gta6help.com/images/clothing/items/earlobe-hoop-set-and-studs/silver-and-diamond.webp"
+  },
+  "Earlobe Studs": {
+    "Silver & Diamond": "https://gta6help.com/images/clothing/items/earlobe-studs/silver-diamond.webp"
+  },
+  "Wraparound Shades": {
+    "Silver & Black": "https://gta6help.com/images/clothing/items/wraparound-shades/silver-black.webp",
+    "Silver & Purple": "https://gta6help.com/images/clothing/items/wraparound-shades/silver-purple.webp",
+    "Ecru & Pink": "https://gta6help.com/images/clothing/items/wraparound-shades/ecru-pink.webp",
+    "Black & Green": "https://gta6help.com/images/clothing/items/wraparound-shades/black-green.webp",
+    "Brown": "https://gta6help.com/images/clothing/items/wraparound-shades/brown.webp",
+    "Red & Yellow": "https://gta6help.com/images/clothing/items/wraparound-shades/red-yellow.webp",
+    "Black & Blue": "https://gta6help.com/images/clothing/items/wraparound-shades/black-blue.webp",
+    "Magenta & Orange": "https://gta6help.com/images/clothing/items/wraparound-shades/magenta-orange.webp"
+  },
+  "Rectangle Shades": {
+    "Bronze & Blue": {
+      "J": "https://gta6help.com/images/clothing/items/rectangle-shades/bronze-blue-jason.webp",
+      "L": "https://gta6help.com/images/clothing/items/rectangle-shades/bronze-blue-lucia.webp"
+    },
+    "Black & Blue": {
+      "J": "https://gta6help.com/images/clothing/items/rectangle-shades/black-blue-jason.webp",
+      "L": "https://gta6help.com/images/clothing/items/rectangle-shades/black-blue-lucia.webp"
+    },
+    "Silver & Black": "https://gta6help.com/images/clothing/items/rectangle-shades/silver-black.webp",
+    "Silver & Gray": "https://gta6help.com/images/clothing/items/rectangle-shades/silver-gray.webp",
+    "White & Blue": {
+      "J": "https://gta6help.com/images/clothing/items/rectangle-shades/white-blue-jason.webp",
+      "L": "https://gta6help.com/images/clothing/items/rectangle-shades/white-blue-lucia.webp"
+    }
+  },
+  "Mesh Long Sleeve Top": {
+    "Black": "https://gta6help.com/images/clothing/items/mesh-long-sleeve-top/black.webp",
+    "Bright Teal": "https://gta6help.com/images/clothing/items/mesh-long-sleeve-top/bright-teal.webp",
+    "Sandstone": "https://gta6help.com/images/clothing/items/mesh-long-sleeve-top/sandstone.webp"
+  },
+  "Eris Origins Shorts": {
+    "Light Gray Heather Melange": "https://gta6help.com/images/clothing/items/eris-origins-shorts/light-gray-heather-melange.webp",
+    "Dark Red": "https://gta6help.com/images/clothing/items/eris-origins-shorts/dark-red.webp"
+  },
+  "Earlobe Huggie Hoops": {
+    "Gold": "https://gta6help.com/images/clothing/items/earlobe-huggie-hoops/gold.webp"
+  },
+  "Cleon Peterson T-Shirt": {
+    "Black": "https://gta6help.com/images/clothing/items/cleon-peterson-t-shirt/black.webp"
+  },
+  "Woven Cord Bracelet": {
+    "Tan": "https://gta6help.com/images/clothing/items/woven-cord-bracelet/tan.webp",
+    "Blue": "https://gta6help.com/images/clothing/items/woven-cord-bracelet/blue.webp"
+  },
+  "Cowboy Hat": {
+    "Gator Skin": "https://gta6help.com/images/clothing/items/cowboy-hat/gator-skin.webp"
+  },
+  "Wrap Shades": {
+    "Neon Camo": "https://gta6help.com/images/clothing/items/wrap-shades/neon-camo.webp",
+    "Gray Camo": "https://gta6help.com/images/clothing/items/wrap-shades/gray-camo.webp"
+  },
+  "MID Baseball Shirt": {
+    "Ivory & Burgundy": "https://gta6help.com/images/clothing/items/mid-baseball-shirt/ivory-burgundy.webp",
+    "Ivory & Black": "https://gta6help.com/images/clothing/items/mid-baseball-shirt/ivory-black.webp",
+    "Ivory & Olive": "https://gta6help.com/images/clothing/items/mid-baseball-shirt/ivory-olive.webp"
+  },
+  "Cowrie Shell Necklace": {
+    "White": "https://gta6help.com/images/clothing/items/cowrie-shell-necklace/white.webp",
+    "White & Brown": "https://gta6help.com/images/clothing/items/cowrie-shell-necklace/white-brown.webp",
+    "Faint Pink & Blue": "https://gta6help.com/images/clothing/items/cowrie-shell-necklace/faint-pink-blue.webp",
+    "Pink & Blue": "https://gta6help.com/images/clothing/items/cowrie-shell-necklace/pink-blue.webp",
+    "Beige & Brown": "https://gta6help.com/images/clothing/items/cowrie-shell-necklace/beige-brown.webp"
+  },
+  "Side Zip Ankle Boots": {
+    "Black Suede": "https://gta6help.com/images/clothing/items/side-zip-ankle-boots/black-suede.webp",
+    "Taupe Suede": "https://gta6help.com/images/clothing/items/side-zip-ankle-boots/taupe-suede.webp",
+    "Brown Suede": "https://gta6help.com/images/clothing/items/side-zip-ankle-boots/brown-suede.webp",
+    "Cheetah Print": "https://gta6help.com/images/clothing/items/side-zip-ankle-boots/cheetah-print.webp"
+  },
+  "Visor Wrap Shades": {
+    "Brown Gator & Smoky": "https://gta6help.com/images/clothing/items/visor-wrap-shades/brown-gator-smoky.webp",
+    "Tortoiseshell & Brown": "https://gta6help.com/images/clothing/items/visor-wrap-shades/tortoiseshell-brown.webp",
+    "Brown & Amber": "https://gta6help.com/images/clothing/items/visor-wrap-shades/brown-amber.webp"
+  },
+  "Flat Pocket Cotton Cargos": {
+    "Warm Brown": "https://gta6help.com/images/clothing/items/flat-pocket-cotton-cargos/warm-brown.webp",
+    "Green Duck Camo": "https://gta6help.com/images/clothing/items/flat-pocket-cotton-cargos/green-duck-camo.webp",
+    "Deep Red": "https://gta6help.com/images/clothing/items/flat-pocket-cotton-cargos/deep-red.webp",
+    "Pale Gray & Red Stitching": "https://gta6help.com/images/clothing/items/flat-pocket-cotton-cargos/pale-gray-red-stitching.webp",
+    "Black Overdye": "https://gta6help.com/images/clothing/items/flat-pocket-cotton-cargos/black-overdye.webp"
+  },
+  "Oval Cat Eye Shades": {
+    "White & Black": "https://gta6help.com/images/clothing/items/oval-cat-eye-shades/white-black.webp",
+    "Black": "https://gta6help.com/images/clothing/items/oval-cat-eye-shades/black.webp",
+    "Tortoiseshell & Brown": "https://gta6help.com/images/clothing/items/oval-cat-eye-shades/tortoiseshell-brown.webp",
+    "White & Purple": "https://gta6help.com/images/clothing/items/oval-cat-eye-shades/white-purple.webp"
+  },
+  "XL Curved Square Shades": {
+    "Brown & Black": "https://gta6help.com/images/clothing/items/xl-curved-square-shades/brown-black.webp",
+    "Maroon & Black": "https://gta6help.com/images/clothing/items/xl-curved-square-shades/maroon-black.webp",
+    "Black": "https://gta6help.com/images/clothing/items/xl-curved-square-shades/black.webp"
+  },
+  "Eris Elite Half Zip Top": {
+    "Black Space Dye Melange": "https://gta6help.com/images/clothing/items/eris-elite-half-zip-top/black-space-dye-melange.webp"
+  },
+  "Bead Choker": {
+    "White, Green & Pink": "https://gta6help.com/images/clothing/items/bead-choker/white-green-pink.webp"
+  },
+  "Eris Basics Bomber Jacket": {
+    "Fuchsia": "https://gta6help.com/images/clothing/items/eris-basics-bomber-jacket/fuchsia.webp",
+    "Black & Fuchsia": "https://gta6help.com/images/clothing/items/eris-basics-bomber-jacket/black-fuchsia.webp"
+  },
+  "Open Denim Cutoffs": {
+    "Ecru": "https://gta6help.com/images/clothing/items/open-denim-cutoffs/ecru.webp",
+    "Black Overdye": "https://gta6help.com/images/clothing/items/open-denim-cutoffs/black-overdye.webp",
+    "Medium Faded Indigo": "https://gta6help.com/images/clothing/items/open-denim-cutoffs/medium-faded-indigo.webp"
+  },
+  "Clef Earbuds": {
+    "Red": "https://gta6help.com/images/clothing/items/clef-earbuds/red.webp",
+    "Purple": "https://gta6help.com/images/clothing/items/clef-earbuds/purple.webp",
+    "Yellow": "https://gta6help.com/images/clothing/items/clef-earbuds/yellow.webp",
+    "White": "https://gta6help.com/images/clothing/items/clef-earbuds/white.webp",
+    "Green": "https://gta6help.com/images/clothing/items/clef-earbuds/green.webp"
+  },
+  "Eris Basics Shorts": {
+    "White & Black": "https://gta6help.com/images/clothing/items/eris-basics-shorts/white-black.webp",
+    "Aquamarine & Fuchsia": "https://gta6help.com/images/clothing/items/eris-basics-shorts/aquamarine-fuchsia.webp",
+    "Black & Aquamarine": "https://gta6help.com/images/clothing/items/eris-basics-shorts/black-aquamarine.webp",
+    "Fuchsia & Aquamarine": "https://gta6help.com/images/clothing/items/eris-basics-shorts/fuchsia-aquamarine.webp"
+  },
+  "D*Face T-Shirt": {
+    "Black": "https://gta6help.com/images/clothing/items/d-face-t-shirt/black.webp"
+  },
+  "Fishbone Choker": {
+    "Rose Gold": "https://gta6help.com/images/clothing/items/fishbone-choker/rose-gold.webp",
+    "Silver": "https://gta6help.com/images/clothing/items/fishbone-choker/silver.webp",
+    "Gold": "https://gta6help.com/images/clothing/items/fishbone-choker/gold.webp"
+  },
+  "Ron English T-Shirt": {
+    "Purple": "https://gta6help.com/images/clothing/items/ron-english-t-shirt/purple.webp"
+  },
+  "Zip Cropped Bustier": {
+    "Black Rhinestone": "https://gta6help.com/images/clothing/items/zip-cropped-bustier/black-rhinestone.webp",
+    "Black Leather": "https://gta6help.com/images/clothing/items/zip-cropped-bustier/black-leather.webp",
+    "Muted Green": "https://gta6help.com/images/clothing/items/zip-cropped-bustier/muted-green.webp"
+  },
+  "Long Sleeve Satin Blouse": {
+    "Black": "https://gta6help.com/images/clothing/items/long-sleeve-satin-blouse/black.webp",
+    "Champagne": "https://gta6help.com/images/clothing/items/long-sleeve-satin-blouse/champagne.webp",
+    "White": "https://gta6help.com/images/clothing/items/long-sleeve-satin-blouse/white.webp"
+  },
+  "Multi Bracelet Set": {
+    "Black Leather & Silver": "https://gta6help.com/images/clothing/items/multi-bracelet-set/black-leather-silver.webp",
+    "Brown Leather & Silver": "https://gta6help.com/images/clothing/items/multi-bracelet-set/brown-leather-silver.webp",
+    "Brown Leather & Gold": "https://gta6help.com/images/clothing/items/multi-bracelet-set/brown-leather-gold.webp"
+  },
+  "Round Shades": {
+    "Gold & Violet": "https://gta6help.com/images/clothing/items/round-shades/gold-violet.webp",
+    "Gold & Black": "https://gta6help.com/images/clothing/items/round-shades/gold-black.webp",
+    "Platinum & Blue-Green": "https://gta6help.com/images/clothing/items/round-shades/platinum-blue-green.webp",
+    "Gold & Pink-Orange": "https://gta6help.com/images/clothing/items/round-shades/gold-pink-orange.webp",
+    "Silver & Black": "https://gta6help.com/images/clothing/items/round-shades/silver-black.webp",
+    "Black": "https://gta6help.com/images/clothing/items/round-shades/black.webp",
+    "Gold & Red": "https://gta6help.com/images/clothing/items/round-shades/gold-red.webp",
+    "Silver & Blue": "https://gta6help.com/images/clothing/items/round-shades/silver-blue.webp",
+    "Tortoiseshell & Brown": "https://gta6help.com/images/clothing/items/round-shades/tortoiseshell-brown.webp",
+    "Red & Black": "https://gta6help.com/images/clothing/items/round-shades/red-black.webp",
+    "White & Pink": "https://gta6help.com/images/clothing/items/round-shades/white-pink.webp"
+  },
+  "Center Seam Sneakers": {
+    "Light Tan Weave": "https://gta6help.com/images/clothing/items/center-seam-sneakers/light-tan-weave.webp",
+    "Black Weave": "https://gta6help.com/images/clothing/items/center-seam-sneakers/black-weave.webp",
+    "White & Gray Sole Detail": "https://gta6help.com/images/clothing/items/center-seam-sneakers/white-gray-sole-detail.webp",
+    "Light Gray Weave": "https://gta6help.com/images/clothing/items/center-seam-sneakers/light-gray-weave.webp",
+    "Black Mono": "https://gta6help.com/images/clothing/items/center-seam-sneakers/black-mono.webp",
+    "Pale Peach & Beige": "https://gta6help.com/images/clothing/items/center-seam-sneakers/pale-peach-beige.webp",
+    "Slate Gray Weave": "https://gta6help.com/images/clothing/items/center-seam-sneakers/slate-gray-weave.webp"
+  },
+  "Shooting Glasses": {
+    "Black & Yellow": "https://gta6help.com/images/clothing/items/shooting-glasses/black-yellow.webp",
+    "Leafy Camo & Brown": "https://gta6help.com/images/clothing/items/shooting-glasses/leafy-camo-brown.webp",
+    "Black & Smoky": "https://gta6help.com/images/clothing/items/shooting-glasses/black-smoky.webp",
+    "Silver & Green": "https://gta6help.com/images/clothing/items/shooting-glasses/silver-green.webp"
+  },
+  "Eris Basics Leggings": {
+    "Aquamarine": "https://gta6help.com/images/clothing/items/eris-basics-leggings/aquamarine.webp",
+    "Fuchsia": "https://gta6help.com/images/clothing/items/eris-basics-leggings/fuchsia.webp"
+  },
+  "Creepy Woman Mask": {
+    "Putty": "https://gta6help.com/images/clothing/items/creepy-woman-mask/putty.webp"
+  },
+  "Twisted Strap Stilettos": {
+    "Almond Snakeskin": "https://gta6help.com/images/clothing/items/twisted-strap-stilettos/almond-snakeskin.webp",
+    "Black Patent Crocodile": "https://gta6help.com/images/clothing/items/twisted-strap-stilettos/black-patent-crocodile.webp"
+  },
+  "Block Heel Ankle Boots": {
+    "Black Suede": "https://gta6help.com/images/clothing/items/block-heel-ankle-boots/black-suede.webp",
+    "Warm Brown Suede": "https://gta6help.com/images/clothing/items/block-heel-ankle-boots/warm-brown-suede.webp",
+    "Beige Snakeskin": "https://gta6help.com/images/clothing/items/block-heel-ankle-boots/beige-snakeskin.webp"
+  },
+  "Hunting Shades": {
+    "Leafy Camo & Orange": "https://gta6help.com/images/clothing/items/hunting-shades/leafy-camo-and-orange.webp"
+  },
+  "Raver Shades": {
+    "Neon Green Refractive": "https://gta6help.com/images/clothing/items/raver-shades/neon-green-refractive.webp"
+  },
+  "Genuine Cowboy Hat": {
+    "Brown Leather": "https://gta6help.com/images/clothing/items/genuine-cowboy-hat/brown-leather.webp"
+  },
+  "Wide Wrap Shades": {
+    "Olive & Blue": "https://gta6help.com/images/clothing/items/wide-wrap-shades/olive-blue.webp",
+    "Black & Yellow": "https://gta6help.com/images/clothing/items/wide-wrap-shades/black-yellow.webp",
+    "Black & Orange": "https://gta6help.com/images/clothing/items/wide-wrap-shades/black-orange.webp"
+  },
+  "Face Wrap": {
+    "Red & White Paisley": "https://gta6help.com/images/clothing/items/face-wrap/red-white-paisley.webp"
+  },
+  "Edgy Cat Eye Shades": {
+    "Black": "https://gta6help.com/images/clothing/items/edgy-cat-eye-shades/black.webp",
+    "White & Blue": "https://gta6help.com/images/clothing/items/edgy-cat-eye-shades/white-blue.webp",
+    "Rhinestone & Black": "https://gta6help.com/images/clothing/items/edgy-cat-eye-shades/rhinestone-black.webp"
+  },
+  "Square Navigators": {
+    "Silver & Clear": "https://gta6help.com/images/clothing/items/square-navigators/silver-clear.webp",
+    "Gold & Orange": "https://gta6help.com/images/clothing/items/square-navigators/gold-orange.webp",
+    "Silver & Gray": "https://gta6help.com/images/clothing/items/square-navigators/silver-gray.webp",
+    "Gold & Yellow": "https://gta6help.com/images/clothing/items/square-navigators/gold-yellow.webp"
+  },
+  "Shield Aviators": {
+    "Silver & Purple": "https://gta6help.com/images/clothing/items/shield-aviators/silver-purple.webp",
+    "Black & Black": "https://gta6help.com/images/clothing/items/shield-aviators/black-black.webp",
+    "Tortoiseshell & Brown": "https://gta6help.com/images/clothing/items/shield-aviators/tortoiseshell-brown.webp"
+  },
+  "Clef Headphones": {
+    "Green": "https://gta6help.com/images/clothing/items/clef-headphones/green.webp",
+    "Red": "https://gta6help.com/images/clothing/items/clef-headphones/red.webp",
+    "Yellow": "https://gta6help.com/images/clothing/items/clef-headphones/yellow.webp",
+    "Purple": "https://gta6help.com/images/clothing/items/clef-headphones/purple.webp",
+    "White": "https://gta6help.com/images/clothing/items/clef-headphones/white.webp"
+  },
+  "SC Octagonal Shades": {
+    "White & Black": "https://gta6help.com/images/clothing/items/sc-octagonal-shades/white-and-black.webp"
+  },
+  "Hinterland Flat Pocket Cargos": {
+    "Black": "https://gta6help.com/images/clothing/items/hinterland-flat-pocket-cargos/black.webp",
+    "Faded Indigo": "https://gta6help.com/images/clothing/items/hinterland-flat-pocket-cargos/faded-indigo.webp",
+    "Olive": "https://gta6help.com/images/clothing/items/hinterland-flat-pocket-cargos/olive.webp"
+  },
+  "Beaded Bracelet Set": {
+    "Onyx & Walnut": "https://gta6help.com/images/clothing/items/beaded-bracelet-set/onyx-walnut.webp",
+    "Walnut & Ivory": "https://gta6help.com/images/clothing/items/beaded-bracelet-set/walnut-ivory.webp"
+  },
+  "Los Santos Pounders Jacket": {
+    "Black Nylon": "https://gta6help.com/images/clothing/items/los-santos-pounders-jacket/black-nylon.webp"
+  },
+  "Rectangle Aviators": {
+    "Black & Blue": "https://gta6help.com/images/clothing/items/rectangle-aviators/black-blue.webp",
+    "Black & Brown": "https://gta6help.com/images/clothing/items/rectangle-aviators/black-brown.webp",
+    "Gold & Green": "https://gta6help.com/images/clothing/items/rectangle-aviators/gold-green.webp"
+  },
+  "Beaded Choker": {
+    "Pink & Teal": "https://gta6help.com/images/clothing/items/beaded-choker/pink-teal.webp",
+    "Walnut & Ivory": "https://gta6help.com/images/clothing/items/beaded-choker/walnut-ivory.webp"
+  },
+  "Earlobe Twist Hoops & Studs": {
+    "Gold & Diamond": "https://gta6help.com/images/clothing/items/earlobe-twist-hoops-and-studs/gold-and-diamond.webp"
+  },
+  "Octagonal Shades": {
+    "Sandstone & Pink": "https://gta6help.com/images/clothing/items/octagonal-shades/sandstone-pink.webp",
+    "Dark Tortoiseshell & Black": "https://gta6help.com/images/clothing/items/octagonal-shades/dark-tortoiseshell-black.webp",
+    "Tortoiseshell & Black": "https://gta6help.com/images/clothing/items/octagonal-shades/tortoiseshell-black.webp",
+    "Sandstone & Brown": "https://gta6help.com/images/clothing/items/octagonal-shades/sandstone-brown.webp",
+    "Black": "https://gta6help.com/images/clothing/items/octagonal-shades/black.webp",
+    "Clear Orange & Blue": "https://gta6help.com/images/clothing/items/octagonal-shades/clear-orange-blue.webp",
+    "Clear Yellow & Blue": "https://gta6help.com/images/clothing/items/octagonal-shades/clear-yellow-blue.webp",
+    "Earthy Green & Smoky": "https://gta6help.com/images/clothing/items/octagonal-shades/earthy-green-smoky.webp",
+    "Clear Teal & Blue": "https://gta6help.com/images/clothing/items/octagonal-shades/clear-teal-blue.webp",
+    "Clear Red & Blue": "https://gta6help.com/images/clothing/items/octagonal-shades/clear-red-blue.webp",
+    "Tortoiseshell & Purple": "https://gta6help.com/images/clothing/items/octagonal-shades/tortoiseshell-purple.webp"
+  },
+  "Thick Wide Shades": {
+    "Lilac & Brown": "https://gta6help.com/images/clothing/items/thick-wide-shades/lilac-brown.webp",
+    "Black & Yellow": "https://gta6help.com/images/clothing/items/thick-wide-shades/black-yellow.webp",
+    "Tortoiseshell & Brown": "https://gta6help.com/images/clothing/items/thick-wide-shades/tortoiseshell-brown.webp",
+    "Stone & Brown": "https://gta6help.com/images/clothing/items/thick-wide-shades/stone-brown.webp"
+  },
+  "Curved Wrap Shades": {
+    "Black & Orange": "https://gta6help.com/images/clothing/items/curved-wrap-shades/black-orange.webp",
+    "Black": "https://gta6help.com/images/clothing/items/curved-wrap-shades/black.webp",
+    "Silver & Green": "https://gta6help.com/images/clothing/items/curved-wrap-shades/silver-green.webp",
+    "Silver & Black": "https://gta6help.com/images/clothing/items/curved-wrap-shades/silver-black.webp"
+  },
+  "Crome T-Shirt": {
+    "Lime Green": "https://gta6help.com/images/clothing/items/crome-t-shirt/lime-green.webp"
+  },
+  "Heat Racerback Top": {
+    "Light Gray Heather Melange": "https://gta6help.com/images/clothing/items/heat-racerback-top/light-gray-heather-melange.webp"
+  },
+  "Ferruccio Tucci Blouse": {
+    "Black, White & Gold": "https://gta6help.com/images/clothing/items/ferruccio-tucci-blouse/black-white-and-gold.webp"
+  },
+  "Wide Visor Shades": {
+    "Pink-Black & Purple": "https://gta6help.com/images/clothing/items/wide-visor-shades/pink-black-purple.webp"
+  },
+  "Jeweled T-Strap Sandals": {
+    "Ecru": "https://gta6help.com/images/clothing/items/jeweled-t-strap-sandals/ecru.webp",
+    "Sandstone": "https://gta6help.com/images/clothing/items/jeweled-t-strap-sandals/sandstone.webp"
+  },
+  "Vice City Manatees Jacket": {
+    "Bright Teal Zipped": "https://gta6help.com/images/clothing/items/vice-city-manatees-jacket/bright-teal-zipped.webp"
+  },
+  "Earlobe Thick Hoops": {
+    "Pale Gold": "https://gta6help.com/images/clothing/items/earlobe-thick-hoops/pale-gold.webp"
+  },
+  "Weathered Utility Pants": {
+    "Dark Blue": "https://gta6help.com/images/clothing/items/weathered-utility-pants/dark-blue.webp",
+    "Stone": "https://gta6help.com/images/clothing/items/weathered-utility-pants/stone.webp",
+    "Tan": "https://gta6help.com/images/clothing/items/weathered-utility-pants/tan.webp"
+  },
+  "Rimless Metal Shades": {
+    "Rose Gold & Amber": "https://gta6help.com/images/clothing/items/rimless-metal-shades/rose-gold-amber.webp",
+    "Silver & Green": "https://gta6help.com/images/clothing/items/rimless-metal-shades/silver-green.webp",
+    "Red Tortoiseshell & Olive": "https://gta6help.com/images/clothing/items/rimless-metal-shades/red-tortoiseshell-olive.webp",
+    "Silver & Brown": "https://gta6help.com/images/clothing/items/rimless-metal-shades/silver-brown.webp",
+    "Pale Gold & Pink": "https://gta6help.com/images/clothing/items/rimless-metal-shades/pale-gold-pink.webp",
+    "Platinum & Teal": "https://gta6help.com/images/clothing/items/rimless-metal-shades/platinum-teal.webp",
+    "Gold & Clear": "https://gta6help.com/images/clothing/items/rimless-metal-shades/gold-clear.webp"
+  },
+  "Earlobe Huggie Hoop Set": {
+    "Pale Gold": "https://gta6help.com/images/clothing/items/earlobe-huggie-hoop-set/pale-gold.webp"
+  },
+  "Eris Basics Unitard": {
+    "Aquamarine": "https://gta6help.com/images/clothing/items/eris-basics-unitard/aquamarine.webp"
+  },
+  "Slinger Skinny Jeans": {
+    "Ecru": "https://gta6help.com/images/clothing/items/slinger-skinny-jeans/ecru.webp",
+    "Medium Faded Indigo": "https://gta6help.com/images/clothing/items/slinger-skinny-jeans/medium-faded-indigo.webp",
+    "Raw Indigo": "https://gta6help.com/images/clothing/items/slinger-skinny-jeans/raw-indigo.webp",
+    "Dark Faded Black": "https://gta6help.com/images/clothing/items/slinger-skinny-jeans/dark-faded-black.webp",
+    "Medium Sand Wash": "https://gta6help.com/images/clothing/items/slinger-skinny-jeans/medium-sand-wash.webp",
+    "Black Overdye": "https://gta6help.com/images/clothing/items/slinger-skinny-jeans/black-overdye.webp",
+    "Dark Faded Indigo": "https://gta6help.com/images/clothing/items/slinger-skinny-jeans/dark-faded-indigo.webp",
+    "Medium Bleach Wash": "https://gta6help.com/images/clothing/items/slinger-skinny-jeans/medium-bleach-wash.webp"
+  },
+  "Browline Shades": {
+    "Black": "https://gta6help.com/images/clothing/items/browline-shades/black.webp",
+    "Tortoiseshell & Brown": "https://gta6help.com/images/clothing/items/browline-shades/tortoiseshell-brown.webp",
+    "Black & Green": "https://gta6help.com/images/clothing/items/browline-shades/black-green.webp",
+    "Tortoiseshell & Black": "https://gta6help.com/images/clothing/items/browline-shades/tortoiseshell-black.webp"
+  },
+  "XL Square Shades": {
+    "Silver & Black": "https://gta6help.com/images/clothing/items/xl-square-shades/silver-black.webp",
+    "Black": "https://gta6help.com/images/clothing/items/xl-square-shades/black.webp",
+    "Navy": "https://gta6help.com/images/clothing/items/xl-square-shades/navy.webp"
+  },
+  "Larios 1 Jersey": {
+    "Red & White": "https://gta6help.com/images/clothing/items/larios-1-jersey/red-and-white.webp"
+  },
+  "Chelsea Boots": {
+    "Black Leather": "https://gta6help.com/images/clothing/items/chelsea-boots/black-leather.webp",
+    "Brown Leather": "https://gta6help.com/images/clothing/items/chelsea-boots/brown-leather.webp",
+    "Brown Suede": "https://gta6help.com/images/clothing/items/chelsea-boots/brown-suede.webp"
+  },
+  "VR Headset": {
+    "White": "https://gta6help.com/images/clothing/items/vr-headset/white.webp"
+  },
+  "Slinger Tank": {
+    "White": "https://gta6help.com/images/clothing/items/slinger-tank/white.webp",
+    "Black": "https://gta6help.com/images/clothing/items/slinger-tank/black.webp",
+    "Light Gray Heather Melange": "https://gta6help.com/images/clothing/items/slinger-tank/light-gray-heather-melange.webp"
+  },
+  "Bigness Mask": {
+    "White & Red Wires": "https://gta6help.com/images/clothing/items/bigness-mask/white-red-wires.webp",
+    "Black & White Wires": "https://gta6help.com/images/clothing/items/bigness-mask/black-white-wires.webp"
+  },
+  "Utility Pants": {
+    "Tan": "https://gta6help.com/images/clothing/items/utility-pants/tan.webp"
+  },
+  "Verdant Shades": {
+    "Gold, Silver & Black": "https://gta6help.com/images/clothing/items/verdant-shades/gold-silver-and-black.webp"
+  },
+  "O-Ring Zip Cropped Bustier": {
+    "Medium Faded Indigo": "https://gta6help.com/images/clothing/items/o-ring-zip-cropped-bustier/medium-faded-indigo.webp"
+  },
+  "Half Respirator": {
+    "Black Paint Stained": "https://gta6help.com/images/clothing/items/half-respirator/black-paint-stained.webp"
+  },
+  "Chunky Beaded Bracelet": {
+    "Blue & White Glass": "https://gta6help.com/images/clothing/items/chunky-beaded-bracelet/blue-white-glass.webp",
+    "Mint Green Glass": "https://gta6help.com/images/clothing/items/chunky-beaded-bracelet/mint-green-glass.webp",
+    "Green Glass": "https://gta6help.com/images/clothing/items/chunky-beaded-bracelet/green-glass.webp"
+  },
+  "Double Bridge Aviators": {
+    "Gold & Black Lens": "https://gta6help.com/images/clothing/items/double-bridge-aviators/gold-and-black-lens.webp"
+  },
+  "US Flag Aviators": {
+    "Gold Polarized": "https://gta6help.com/images/clothing/items/us-flag-aviators/gold-polarized.webp"
+  },
+  "Ripped Denim Cutoffs": {
+    "Medium Bleach Wash": "https://gta6help.com/images/clothing/items/ripped-denim-cutoffs/medium-bleach-wash.webp"
+  },
+  "Queen Andrea T-Shirt": {
+    "Off-White": "https://gta6help.com/images/clothing/items/queen-andrea-t-shirt/off-white.webp"
+  },
+  "Eris Origins Half Zip Top": {
+    "Light Gray Heather Melange": "https://gta6help.com/images/clothing/items/eris-origins-half-zip-top/light-gray-heather-melange.webp",
+    "Gray Heather Melange": "https://gta6help.com/images/clothing/items/eris-origins-half-zip-top/gray-heather-melange.webp"
+  },
+  "Ripped Leaf Denim Cutoffs": {
+    "Stained Light Gray Wash": "https://gta6help.com/images/clothing/items/ripped-leaf-denim-cutoffs/stained-light-gray-wash.webp"
+  },
+  "Earlobe Giant Hoop Set": {
+    "Gold & Silver": "https://gta6help.com/images/clothing/items/earlobe-giant-hoop-set/gold-and-silver.webp"
+  },
+  "Caricature Mask": {
+    "Putty": "https://gta6help.com/images/clothing/items/caricature-mask/putty.webp"
+  },
+  "Ripped Stretch Skinny Jeans": {
+    "Indigo": "https://gta6help.com/images/clothing/items/ripped-stretch-skinny-jeans/indigo.webp"
+  },
+  "Short Sarong": {
+    "Leopard Print": "https://gta6help.com/images/clothing/items/short-sarong/leopard-print.webp",
+    "Black": "https://gta6help.com/images/clothing/items/short-sarong/black.webp",
+    "Sheer White": "https://gta6help.com/images/clothing/items/short-sarong/sheer-white.webp"
+  },
+  "Cross Stitch Denim Cutoffs": {
+    "Medium Faded Indigo": "https://gta6help.com/images/clothing/items/cross-stitch-denim-cutoffs/medium-faded-indigo.webp"
+  },
+  "Butterfly Shades": {
+    "Black": "https://gta6help.com/images/clothing/items/butterfly-shades/black.webp"
+  },
+  "Tristan Eaton Bomber Jacket": {
+    "Black & White": "https://gta6help.com/images/clothing/items/tristan-eaton-bomber-jacket/black-and-white.webp"
+  },
+  "Thick Retro Shades": {
+    "Clear Tan & Brown": "https://gta6help.com/images/clothing/items/thick-retro-shades/clear-tan-and-brown.webp"
+  },
+  "Ajax Gym Twist Crop Top": {
+    "Light Gray Heather Melange": "https://gta6help.com/images/clothing/items/ajax-gym-twist-crop-top/light-gray-heather-melange.webp",
+    "Teal": "https://gta6help.com/images/clothing/items/ajax-gym-twist-crop-top/teal.webp"
+  },
+  "Stained Denim Cutoffs": {
+    "Raw Indigo": "https://gta6help.com/images/clothing/items/stained-denim-cutoffs/raw-indigo.webp",
+    "Medium Faded Indigo": "https://gta6help.com/images/clothing/items/stained-denim-cutoffs/medium-faded-indigo.webp"
+  },
+  "Penny Loafers": {
+    "Black Leather": "https://gta6help.com/images/clothing/items/penny-loafers/black-leather.webp",
+    "Brown Leather": "https://gta6help.com/images/clothing/items/penny-loafers/brown-leather.webp",
+    "Dark Taupe Suede": "https://gta6help.com/images/clothing/items/penny-loafers/dark-taupe-suede.webp",
+    "Warm Brown Leather": "https://gta6help.com/images/clothing/items/penny-loafers/warm-brown-leather.webp"
+  },
+  "Earlobe Thick Hoop Set": {
+    "Gold & Diamond": "https://gta6help.com/images/clothing/items/earlobe-thick-hoop-set/gold-and-diamond.webp"
+  },
+  "Vice City Flamingos Jacket": {
+    "Black & Hot Pink": "https://gta6help.com/images/clothing/items/vice-city-flamingos-jacket/black-and-hot-pink.webp"
+  },
+  "Paint Stained Cutoffs": {
+    "Light Faded Indigo": "https://gta6help.com/images/clothing/items/paint-stained-cutoffs/light-faded-indigo.webp"
+  },
+  "Earlobe Twist Hoop Set": {
+    "Pale Gold": "https://gta6help.com/images/clothing/items/earlobe-twist-hoop-set/pale-gold.webp"
+  },
+  "Principe Alvino V1 T-Shirt": {
+    "Black": "https://gta6help.com/images/clothing/items/principe-alvino-v1-t-shirt/black.webp"
+  }
+}

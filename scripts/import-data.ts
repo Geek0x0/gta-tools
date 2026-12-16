@@ -260,6 +260,76 @@ async function writeWatchImages(
   return entries.length;
 }
 
+type ClothingImageSource = string | Record<string, string>;
+type ClothingImageSpec = Record<string, Record<string, ClothingImageSource>>;
+
+function clothingImageUrl(source: ClothingImageSource, ch: string | null | undefined): string | null {
+  if (typeof source === "string") return source;
+  if (ch && source[ch]) return source[ch];
+  return source.J ?? source.L ?? Object.values(source)[0] ?? null;
+}
+
+function clothingImageUrls(source: ClothingImageSource): string[] {
+  return typeof source === "string" ? [source] : Object.values(source);
+}
+
+async function writeClothingImages(items: ClothingItem[], spec: ClothingImageSpec): Promise<number> {
+  const entries: { id: string; url: string }[] = [];
+  const used = new Set<string>();
+  const usedUrls = new Set<string>();
+  for (const item of items) {
+    if (item.sub === "watches") {
+      if (spec[item.en]) throw new Error(`Watch item in clothing image spec: ${item.en}`);
+      continue;
+    }
+    for (const v of item.v) {
+      const source = spec[item.en]?.[v.en];
+      if (!source) continue;
+      const url = clothingImageUrl(source, v.ch);
+      if (!url) throw new Error(`Missing clothing image URL for ${item.en} / ${v.en}`);
+      entries.push({ id: v.id, url });
+      used.add(`${item.en}\0${v.en}`);
+      usedUrls.add(url);
+    }
+  }
+  for (const [itemEn, variants] of Object.entries(spec)) {
+    for (const [variantEn, source] of Object.entries(variants)) {
+      if (!used.has(`${itemEn}\0${variantEn}`)) {
+        throw new Error(`Unused clothing image URL for ${itemEn} / ${variantEn}`);
+      }
+      for (const url of clothingImageUrls(source)) {
+        if (!usedUrls.has(url)) throw new Error(`Unused clothing image URL for ${itemEn} / ${variantEn}`);
+      }
+    }
+  }
+  if (new Set(entries.map((e) => e.id)).size !== entries.length) throw new Error("Duplicate clothing variant id");
+  const sha = createHash("sha256").update(JSON.stringify(spec)).digest("hex");
+  const out = join(root, "public/img", "clothing");
+  const current = await upToDate(out, sha, entries.length);
+  if (current !== null) return current;
+
+  const urls = [...new Set(entries.map((e) => e.url))];
+  const buffers = new Map<string, Buffer>();
+  for (let i = 0; i < urls.length; i += 8) {
+    await Promise.all(
+      urls.slice(i, i + 8).map(async (url) => {
+        const u = new URL(url);
+        const buf = await cached(url, join("clothing-images", u.host, u.pathname.replace(/^\/+/, "")));
+        if (!isWebp(buf)) throw new Error(`Invalid WebP for ${url}`);
+        buffers.set(url, buf);
+      }),
+    );
+  }
+
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  for (const { id, url } of entries) {
+    await writeFile(join(out, `${id}.webp`), buffers.get(url)!);
+  }
+  await markSource(out, sha, entries.length);
+  return entries.length;
+}
+
 async function writeAerialTiles(spec: { sha256: string }, load: () => Promise<Buffer>): Promise<number> {
   const out = join(root, "public/tiles-aerial");
   const expected = Array.from({ length: AERIAL_MAX_ZOOM + 1 }, (_, z) => tileGrid(z)).reduce(
@@ -421,6 +491,8 @@ const watchImageCount = await writeWatchImages(
   catalog.clothing.filter((c) => c.sub === "watches"),
   watchImagesSpec,
 );
+const clothingImagesSpec = await readSpec<ClothingImageSpec>("clothing-images.json");
+const clothingImageCount = await writeClothingImages(catalog.clothing, clothingImagesSpec);
 const gangs = buildGangs(jsonl<RawGangOp>(menus, "gang_operations.jsonl"), places.groups, places.points, taxonomy.gangs, dict);
 const cheats = buildCheats(jsonl<RawCheat>(menus, "cheats.jsonl"), dict);
 const animals = buildAnimals(jsonl<RawAnimal>(animalFiles, "menu_animals.jsonl"), dict);
@@ -482,6 +554,7 @@ const report: [string, number][] = [
   ["clothing variants", catalog.clothing.reduce((n, c) => n + c.v.length, 0)],
   ["watch variants", watches.reduce((n, c) => n + c.v.length, 0)],
   ["watch images", watchImageCount],
+  ["clothing images", clothingImageCount],
   ["barber items", catalog.barber.length],
   ["clothing variants with swatch", catalog.clothing.reduce((n, c) => n + c.v.filter((v) => v.sw).length, 0)],
   ["barber items with swatch", catalog.barber.filter((b) => b.sw).length],
