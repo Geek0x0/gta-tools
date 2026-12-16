@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRoute, routeLength } from "./route";
+import { buildRoute, nextRouteStop, routeLength } from "./route";
 
 const pt = (k: string, x: number, y: number) => ({ k, x, y });
 
@@ -43,5 +43,15 @@ describe("buildRoute", () => {
   it("is deterministic", () => {
     const points = Array.from({ length: 20 }, (_, i) => pt(`p${i}`, (i * 31) % 59, (i * 17) % 43));
     expect(buildRoute(points)).toEqual(buildRoute(points));
+  });
+});
+
+describe("nextRouteStop", () => {
+  it("returns the first other stop, or null when no other stop remains", () => {
+    expect(nextRouteStop(["a", "b", "c"], "a")).toBe("b");
+    expect(nextRouteStop(["a", "b", "c"], "b")).toBe("a");
+    expect(nextRouteStop(["a"], "a")).toBeNull();
+    expect(nextRouteStop([], "a")).toBeNull();
+    expect(nextRouteStop(["a", "b"], "missing")).toBe("a");
   });
 });

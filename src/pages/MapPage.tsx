@@ -12,7 +12,7 @@ import { defaultCats, foundByCategory, showEn, usePlaceIndex } from "../lib/plac
 import { SAFES_CATEGORY } from "../lib/guide";
 import { parseSafe } from "../lib/safe";
 import type { PlaceIndex } from "../lib/places";
-import { buildRoute, routeLength } from "../lib/route";
+import { buildRoute, nextRouteStop, routeLength } from "../lib/route";
 import { resolveMapCollection } from "../lib/mapCollection";
 import { setBase, setCats, setLabels, toggleFound, useProgress } from "../lib/store";
 import type { BaseMap } from "../lib/store";
@@ -137,7 +137,6 @@ function MapView({ places }: { places: PlacesData }) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
-  const [stopIdx, setStopIdx] = useState(-1);
   const routeRef = useRef<string[]>([]);
   const markersRef = useRef<L.CircleMarker[]>([]);
 
@@ -190,7 +189,7 @@ function MapView({ places }: { places: PlacesData }) {
     routeRef.current = buildRoute(remaining, next);
     return routeRef.current;
   }, [routeCat, index, foundSet]);
-  useEffect(() => setStopIdx(-1), [stops]);
+  const stopIdx = selectedKey ? stops.indexOf(selectedKey) : -1;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -432,8 +431,25 @@ function MapView({ places }: { places: PlacesData }) {
   function goStop(i: number): void {
     const p = pointByKey.get(stops[i]);
     if (!p) return;
-    setStopIdx(i);
     focusPoint(p);
+  }
+
+  function togglePointFound(p: PlacePoint): void {
+    const isFound = foundSet.has(p.k);
+    if (routeCat && !isFound && stops.includes(p.k)) {
+      const next = nextRouteStop(stops, p.k);
+      toggleFound(p.k);
+      if (next) {
+        const target = pointByKey.get(next);
+        if (target) {
+          focusPoint(target);
+          return;
+        }
+      }
+      setSelectedKey(null);
+      return;
+    }
+    toggleFound(p.k);
   }
 
   const routeKm = useMemo(() => routeLength(stops.map((k) => pointByKey.get(k)!)) / 1000, [stops, pointByKey]);
@@ -560,7 +576,7 @@ function MapView({ places }: { places: PlacesData }) {
             point={selected}
             meta={catMeta.get(selected.c)}
             onClose={() => setSelectedKey(null)}
-            onToggleFound={() => toggleFound(selected.k)}
+            onToggleFound={() => togglePointFound(selected)}
           />
         )}
       </div>

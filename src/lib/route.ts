@@ -59,3 +59,7 @@ export function buildRoute(points: RoutePoint[], startKey?: string): string[] {
   }
   return path.map((p) => p.k);
 }
+
+export function nextRouteStop(stops: string[], currentKey: string): string | null {
+  return stops.find((k) => k !== currentKey) ?? null;
+}
