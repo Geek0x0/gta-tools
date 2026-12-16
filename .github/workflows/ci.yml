@@ -25,7 +25,18 @@ jobs:
 
       - run: npm ci
       - run: npm test
+
+      - name: Generate static assets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npm run data
+
       - run: npm run build
+
+      - name: Verify static assets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          test -s dist/client/img/vehicles/akane.webp
+          test -s dist/client/tiles-aerial/0/0/0.jpg
 
       - name: Deploy to Cloudflare Workers
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
