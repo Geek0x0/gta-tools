@@ -17,6 +17,11 @@
       "defaultOn": false
     },
     {
+      "id": "challenges",
+      "color": "#f06595",
+      "defaultOn": false
+    },
+    {
       "id": "stunts",
       "color": "#e03131",
       "defaultOn": false
