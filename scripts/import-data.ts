@@ -18,6 +18,7 @@ import {
 } from "./lib/aerial.ts";
 import { buildAnimals } from "./lib/animals.ts";
 import type { RawAnimal } from "./lib/animals.ts";
+import { buildAssetManifest } from "./lib/assetManifest.ts";
 import { buildCatalog } from "./lib/catalog.ts";
 import type { CatalogTaxonomy } from "./lib/catalog.ts";
 import { buildCheats } from "./lib/cheats.ts";
@@ -634,6 +635,7 @@ await writeJson("public/data/weapons.json", weapons);
 await writeJson("public/data/story.json", story);
 await writeJson("public/data/regions.json", regions);
 await writeJson("public/data/stores.json", stores);
+await writeJson("scripts/spec/asset-manifest.json", await buildAssetManifest(join(root, "public")));
 
 const P = places.points;
 const withField = (f: keyof (typeof P)[number]) => P.filter((p) => f in p).length;

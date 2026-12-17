@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
     "data": "node scripts/import-data.ts",
+    "assets:verify": "node scripts/verify-assets.ts",
     "test": "vitest run",
     "types": "wrangler types"
   },

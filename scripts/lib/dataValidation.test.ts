@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type {
@@ -22,6 +23,46 @@ describe("committed public/data", () => {
     expect(new Set(index.ownable).size).toBe(index.ownable.length);
     const spec = JSON.parse(await readFile(join(root, "scripts/spec/places-groups.json"), "utf8")) as { gtavimapSnapshot: string };
     expect(places.snapshot).toBe(spec.gtavimapSnapshot);
+  });
+
+  it("matches the committed asset manifest", async () => {
+    const manifest = JSON.parse(
+      await readFile(join(root, "scripts/spec/asset-manifest.json"), "utf8"),
+    ) as {
+      version: number;
+      snapshot: string;
+      data: Record<string, string>;
+      images: Record<string, { count: number; sha256: string }>;
+      tiles: { count: number; sha256: string };
+    };
+    const places = await read<PlacesData>("places");
+    expect(manifest.version).toBe(1);
+    expect(manifest.snapshot).toBe(places.snapshot);
+
+    const dataFiles = (await readdir(join(root, "public/data")))
+      .filter((name) => name.endsWith(".json"))
+      .sort();
+    expect(dataFiles).toHaveLength(12);
+    expect(Object.keys(manifest.data).sort()).toEqual(dataFiles);
+    for (const name of dataFiles) {
+      const hash = createHash("sha256")
+        .update(await readFile(join(root, "public/data", name)))
+        .digest("hex");
+      expect(manifest.data[name]).toBe(hash);
+    }
+
+    expect(
+      Object.fromEntries(Object.entries(manifest.images).map(([dir, digest]) => [dir, digest.count])),
+    ).toEqual({
+      animals: 255,
+      barber: 312,
+      clothing: 442,
+      tattoos: 790,
+      vehicles: 543,
+      watches: 66,
+      weapons: 192,
+    });
+    expect(manifest.tiles.count).toBe(5125);
   });
 
   it("validates places schema, counts, and cross references", async () => {
