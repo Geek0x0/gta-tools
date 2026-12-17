@@ -19,6 +19,7 @@ describe("committed public/data", () => {
     expect(index).toEqual(buildProgressIndex(places, catalog));
     expect(Object.values(index.trackable).flat()).toHaveLength(2506);
     expect(index.ownable).toHaveLength(6242);
+    expect(new Set(index.ownable).size).toBe(index.ownable.length);
     const spec = JSON.parse(await readFile(join(root, "scripts/spec/places-groups.json"), "utf8")) as { gtavimapSnapshot: string };
     expect(places.snapshot).toBe(spec.gtavimapSnapshot);
   });
@@ -91,13 +92,48 @@ describe("committed public/data", () => {
   it("does not add visible duplicate coordinate groups", async () => {
     const places = await read<PlacesData>("places");
     const hidden = new Set(places.groups.flatMap((g) => g.categories.filter((c) => c.hidden).map((c) => c.id)));
+    const duplicateKey = (c: string, x: number, y: number) => JSON.stringify([c, x, y]);
+    const baseline = new Map<string, number>(
+      (
+        [
+          ["atm_towables", -1063.6, -1473, 2],
+          ["atm_towables", -1065.5, -1480.8, 2],
+          ["atm_towables", -434.7, -522.7, 7],
+          ["atm_towables", -435.8, -599.4, 7],
+          ["landmark-unnamed", -1009, 2817, 2],
+          ["landmark-unnamed", -25, 3602, 2],
+          ["native_classified_casual_street", -647.2, 1179.8, 2],
+          ["native_gun_stores", -2323.9, -3397.3, 2],
+          ["native_keypad_safes", -1423.2, 7147.2, 2],
+          ["native_keypad_safes", -1449.5, 796.4, 2],
+          ["native_keypad_safes", -1450.3, 799.1, 2],
+          ["native_keypad_safes", -2202.3, 7970.3, 2],
+          ["native_keypad_safes", -588, 1091.4, 2],
+          ["native_keypad_safes", -589.3, 1088.9, 2],
+          ["native_mod_shops", -1155.3, -127.2, 2],
+          ["native_mod_shops", -3087.8, -6609.7, 2],
+          ["native_reading_collectibles", -628.3, 1919.5, 2],
+          ["native_region_thrift", -6366.4, 2774.5, 2],
+          ["native_shops", -203.5, 397.5, 2],
+          ["native_shops", -2323.9, -3397.3, 2],
+          ["native_world_atms", -80.5, 3039.4, 2],
+          ["native_world_atms", 1373.4, 225.9, 3],
+          ["native_world_basketball_hoops", -2346.2, -5527.3, 2],
+        ] as const
+      ).map(([c, x, y, count]): [string, number] => [duplicateKey(c, x, y), count]),
+    );
+    expect(baseline.size).toBe(23);
     const groups = new Map<string, number>();
     for (const p of places.points) {
       if (hidden.has(p.c)) continue;
-      const key = `${p.c}\0${p.x}\0${p.y}`;
+      const key = duplicateKey(p.c, p.x, p.y);
       groups.set(key, (groups.get(key) ?? 0) + 1);
     }
-    const duplicates = [...groups.values()].filter((n) => n > 1);
-    expect(duplicates).toHaveLength(23);
+    for (const [key, count] of groups) {
+      if (count <= 1) continue;
+      const allowed = baseline.get(key);
+      expect(allowed, `unexpected duplicate group ${key}`).toBeDefined();
+      expect(count, `duplicate group grew: ${key}`).toBeLessThanOrEqual(allowed!);
+    }
   });
 });
