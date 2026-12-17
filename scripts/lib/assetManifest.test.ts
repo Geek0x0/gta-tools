@@ -116,6 +116,70 @@ describe("assetManifest", () => {
     expect(errors.some((e) => e.includes("img/vehicles/veh1.webp"))).toBe(true);
   });
 
+  it("requires every duplicate-en variant and handles nested {J, L} clothing records", async () => {
+    const root = await makeRoot();
+    await put(root, "data/vehicles.json", JSON.stringify({ classes: {}, vehicles: [] }));
+    await put(root, "data/weapons.json", JSON.stringify({ weapons: [], equipment: [] }));
+    await put(root, "data/animals.json", JSON.stringify({ animals: [] }));
+    await put(
+      root,
+      "data/catalog.json",
+      JSON.stringify({
+        build: "test",
+        clothing: [
+          {
+            id: "dup1",
+            en: "Dup Shirt",
+            zh: "",
+            sec: "s",
+            sub: "tops",
+            v: [
+              { id: "varL", en: "Shared", zh: "", p: null, ch: "L" },
+              { id: "varJ", en: "Shared", zh: "", p: null, ch: "J" },
+            ],
+          },
+          {
+            id: "dup2",
+            en: "Dup Shirt",
+            zh: "",
+            sec: "s",
+            sub: "tops",
+            v: [{ id: "varOther", en: "Other", zh: "", p: null, ch: "J" }],
+          },
+        ],
+        barber: [],
+        tattoos: [],
+      }),
+    );
+    await put(root, "img/clothing/varL.webp", Buffer.from("l"));
+    await put(root, "img/clothing/varJ.webp", Buffer.from("j"));
+    await put(root, "img/clothing/varOther.webp", Buffer.from("other"));
+
+    const clothingSpec = {
+      "Dup Shirt": {
+        Shared: { J: "https://example.com/j.webp", L: "https://example.com/l.webp" },
+        Other: "https://example.com/other.webp",
+      },
+    };
+    expect(await validateAssetReferences(root, clothingSpec)).toEqual([]);
+
+    await rm(join(root, "img/clothing/varL.webp"));
+    let errors = await validateAssetReferences(root, clothingSpec);
+    expect(errors.some((e) => e.includes("img/clothing/varL.webp"))).toBe(true);
+    expect(errors.some((e) => e.includes("not found"))).toBe(false);
+
+    await put(root, "img/clothing/varL.webp", Buffer.from("l"));
+    await rm(join(root, "img/clothing/varJ.webp"));
+    errors = await validateAssetReferences(root, clothingSpec);
+    expect(errors.some((e) => e.includes("img/clothing/varJ.webp"))).toBe(true);
+    expect(errors.some((e) => e.includes("not found"))).toBe(false);
+
+    errors = await validateAssetReferences(root, {
+      "Dup Shirt": { Missing: "https://example.com/missing.webp" },
+    });
+    expect(errors.some((e) => e.includes('clothing spec variant "Dup Shirt" / "Missing" not found'))).toBe(true);
+  });
+
   it("finds .source markers recursively", async () => {
     const root = await makeBaseFixture();
     expect(await findSourceMarkers(root)).toContain("img/vehicles/.source");

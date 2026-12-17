@@ -316,37 +316,42 @@ export async function validateAssetReferences(
       }
     }
 
-    const clothingByName = new Map<string, unknown>();
+    const clothingByName = new Map<string, unknown[]>();
     for (const item of clothing) {
       const en = stringProp(item, "en");
-      if (en !== null) clothingByName.set(en, item);
+      if (en === null) continue;
+      const matches = clothingByName.get(en);
+      if (matches) matches.push(item);
+      else clothingByName.set(en, [item]);
     }
     for (const [itemEn, variants] of Object.entries(clothingImages)) {
-      const item = clothingByName.get(itemEn);
-      if (item === undefined) {
+      const items = clothingByName.get(itemEn);
+      if (!items || items.length === 0) {
         errors.push(`data/catalog.json: clothing spec item "${itemEn}" not found`);
         continue;
       }
-      const variantsByName = new Map<string, unknown>();
-      for (const variant of asArray(prop(item, "v"))) {
-        const en = stringProp(variant, "en");
-        if (en !== null) variantsByName.set(en, variant);
-      }
       if (typeof variants !== "object" || variants === null) continue;
       for (const variantEn of Object.keys(variants)) {
-        const variant = variantsByName.get(variantEn);
-        if (variant === undefined) {
+        const matches: unknown[] = [];
+        for (const item of items) {
+          for (const variant of asArray(prop(item, "v"))) {
+            if (stringProp(variant, "en") === variantEn) matches.push(variant);
+          }
+        }
+        if (matches.length === 0) {
           errors.push(
             `data/catalog.json: clothing spec variant "${itemEn}" / "${variantEn}" not found`,
           );
           continue;
         }
-        const id = stringProp(variant, "id");
-        if (id) {
-          requireImage(
-            `img/clothing/${id}.webp`,
-            `data/catalog.json (clothing ${itemEn} / ${variantEn})`,
-          );
+        for (const variant of matches) {
+          const id = stringProp(variant, "id");
+          if (id) {
+            requireImage(
+              `img/clothing/${id}.webp`,
+              `data/catalog.json (clothing ${itemEn} / ${variantEn})`,
+            );
+          }
         }
       }
     }
