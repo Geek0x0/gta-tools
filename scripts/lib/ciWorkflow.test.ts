@@ -7,6 +7,24 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ci = readFileSync(resolve(root, ".github/workflows/ci.yml"), "utf8");
 const refresh = readFileSync(resolve(root, ".github/workflows/data-refresh.yml"), "utf8");
 
+const MAIN_ONLY = "if: github.event_name == 'push' && github.ref == 'refs/heads/main'";
+
+function step(workflow: string, needle: string): string {
+  const found = workflow.split(/\n      - /).find((candidate) => candidate.includes(needle));
+  if (!found) throw new Error(`missing workflow step containing: ${needle}`);
+  return found;
+}
+
+function expectOrder(workflow: string, needles: string[]): void {
+  let previous = -1;
+  for (const needle of needles) {
+    const index = workflow.indexOf(needle);
+    expect(index, `missing: ${needle}`).toBeGreaterThan(-1);
+    expect(index, `expected ${needle} after previous step`).toBeGreaterThan(previous);
+    previous = index;
+  }
+}
+
 describe("CI workflows", () => {
   it("main deploy uses committed data and manifest-keyed asset cache", () => {
     expect(ci).not.toMatch(/npm run data/);
@@ -18,6 +36,24 @@ describe("CI workflows", () => {
     expect(ci).toContain("npm run assets:verify -- --require-dist");
   });
 
+  it("main deploy guards and orders restore, cleanup, build, verify, deploy", () => {
+    for (const needle of [
+      "Restore generated assets",
+      "Remove source markers from public assets",
+      "Verify static assets",
+      "Deploy to Cloudflare Workers",
+    ]) {
+      expect(step(ci, needle)).toContain(MAIN_ONLY);
+    }
+    expectOrder(ci, [
+      "actions/cache/restore@v4",
+      "find public/img public/tiles-aerial -name .source -delete",
+      "npm run build",
+      "npm run assets:verify -- --require-dist",
+      "npx wrangler deploy",
+    ]);
+  });
+
   it("refresh workflow is manual/scheduled and seeds artifact/cache", () => {
     expect(refresh).toContain("workflow_dispatch:");
     expect(refresh).toContain("schedule:");
@@ -26,5 +62,20 @@ describe("CI workflows", () => {
     expect(refresh).toContain("actions/upload-artifact@v4");
     expect(refresh).toContain("actions/cache/save@v4");
     expect(refresh).toContain("git diff --quiet -- public/data scripts/spec/asset-manifest.json");
+  });
+
+  it("refresh workflow orders validation, generation, verify, artifact, cache, drift check", () => {
+    expectOrder(refresh, [
+      "npm test",
+      "npm run data",
+      "npm run assets:verify",
+      "actions/upload-artifact@v4",
+      "actions/cache/save@v4",
+      "git diff --quiet -- public/data scripts/spec/asset-manifest.json",
+    ]);
+    expect(step(refresh, "actions/cache/save@v4")).toContain(
+      "if: github.ref == 'refs/heads/main'",
+    );
+    expect(refresh).not.toMatch(/^\s+(push|pull_request):/m);
   });
 });

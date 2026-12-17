@@ -9,6 +9,8 @@ permissions:
   contents: read
 
 jobs:
+  # Run this workflow from main (schedule or workflow_dispatch) before merging
+  # manifest/data changes: main CI requires the cache keyed by that manifest.
   refresh:
     runs-on: ubuntu-latest
     steps:
@@ -20,8 +22,10 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run data
+      # Validate committed data before regenerating, so upstream drift still
+      # reaches verify, artifact upload, cache save, and the drift check.
       - run: npm test
+      - run: npm run data
       - run: npm run assets:verify
 
       - name: Upload generated assets
@@ -35,7 +39,9 @@ jobs:
             scripts/spec/asset-manifest.json
           retention-days: 7
 
+      # Only main runs may seed the cache keyed by the committed manifest.
       - name: Save generated assets cache
+        if: github.ref == 'refs/heads/main'
         uses: actions/cache/save@v4
         with:
           path: |

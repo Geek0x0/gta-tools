@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm test
 
+      # Seeded by the Data Refresh workflow dispatched from main for the
+      # committed manifest hash; a miss fails deploy until that cache exists.
       - name: Restore generated assets
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/cache/restore@v4
