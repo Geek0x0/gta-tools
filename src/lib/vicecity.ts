@@ -44,11 +44,19 @@ async function getJson<T>(url: string): Promise<T | null> {
   }
 }
 
+// Keep a promise cached only while it is in flight or succeeded; a null (failed) result is dropped so the next call retries.
+function memo<T>(p: Promise<T | null>, drop: () => void): Promise<T | null> {
+  void p.then((r) => {
+    if (r === null) drop();
+  });
+  return p;
+}
+
 let clothing: Promise<VcClothing[] | null> | null = null;
 let gangs: Promise<VcGang[] | null> | null = null;
 
 export function loadVcClothing(): Promise<VcClothing[] | null> {
-  clothing ??= (async () => {
+  clothing ??= memo((async () => {
     const all: VcClothing[] = [];
     for (let offset = 0; ; offset += PAGE) {
       const page = await getJson<VcList<VcClothing>>(`/api/vc/clothing/?limit=${PAGE}&offset=${offset}`);
@@ -56,12 +64,15 @@ export function loadVcClothing(): Promise<VcClothing[] | null> {
       all.push(...page.data);
       if (page.meta.next === null || page.data.length === 0) return all;
     }
-  })();
+  })(), () => (clothing = null));
   return clothing;
 }
 
 export function loadVcGangs(): Promise<VcGang[] | null> {
-  gangs ??= getJson<{ data: VcGang[] }>(`/api/vc/gangs/?limit=${PAGE}`).then((r) => r?.data ?? null);
+  gangs ??= memo(
+    getJson<{ data: VcGang[] }>(`/api/vc/gangs/?limit=${PAGE}`).then((r) => r?.data ?? null),
+    () => (gangs = null),
+  );
   return gangs;
 }
 
@@ -123,7 +134,7 @@ let vehicles: Promise<VcVehicleSummary[] | null> | null = null;
 const vehicleDetails = new Map<string, Promise<VcVehicleImages | null>>();
 
 export function loadVcVehicles(): Promise<VcVehicleSummary[] | null> {
-  vehicles ??= (async () => {
+  vehicles ??= memo((async () => {
     const all: VcVehicleSummary[] = [];
     for (let offset = 0; ; offset += PAGE) {
       const page = await getJson<VcList<VcVehicleSummary>>(`/api/vc/vehicles/?limit=${PAGE}&offset=${offset}`);
@@ -131,7 +142,7 @@ export function loadVcVehicles(): Promise<VcVehicleSummary[] | null> {
       all.push(...page.data);
       if (page.meta.next === null || page.data.length === 0) return all;
     }
-  })();
+  })(), () => (vehicles = null));
   return vehicles;
 }
 
@@ -148,7 +159,7 @@ export function loadVcVehicle(slug: string): Promise<VcVehicleImages | null> {
         configurations: (images.configurations ?? []).filter((c): c is { colour: string; image: string } => !!c.colour),
       };
     });
-    vehicleDetails.set(slug, p);
+    vehicleDetails.set(slug, memo(p, () => vehicleDetails.delete(slug)));
   }
   return p;
 }

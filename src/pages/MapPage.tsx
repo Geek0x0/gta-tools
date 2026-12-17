@@ -160,6 +160,10 @@ function MapView({ places }: { places: PlacesData }) {
 
   const enabledList = useMemo(() => progress.cats ?? defaultCats(places), [progress.cats, places]);
   const enabled = useMemo(() => new Set(enabledList), [enabledList]);
+  const hiddenCats = useMemo(
+    () => new Set(places.groups.flatMap((g) => g.categories.filter((c) => c.hidden).map((c) => c.id))),
+    [places],
+  );
   const foundSet = useMemo(() => new Set(progress.found), [progress.found]);
   const { base: stored, labels } = progress;
   const [hdFailed, setHdFailed] = useState(false);
@@ -390,7 +394,7 @@ function MapView({ places }: { places: PlacesData }) {
   }, [selected, base, zoom]);
 
   function focusPoint(p: PlacePoint): void {
-    if (!enabled.has(p.c)) setCats([...enabledList, p.c]);
+    if (!enabled.has(p.c) && !hiddenCats.has(p.c)) setCats([...enabledList, p.c]);
     setSelectedKey(p.k);
     setPanelOpen(false);
     mapRef.current?.flyTo(L.latLng(p.y, p.x), 6);
@@ -403,14 +407,14 @@ function MapView({ places }: { places: PlacesData }) {
 
   useEffect(() => {
     if (!routeCat) return;
-    if (!enabled.has(routeCat)) setCats([...enabledList, routeCat]);
+    if (!enabled.has(routeCat) && !hiddenCats.has(routeCat)) setCats([...enabledList, routeCat]);
     const first = index.trackableByCat.get(routeCat) ?? [];
     if (first.length) mapRef.current?.fitBounds(L.latLngBounds(first.map((p) => L.latLng(p.y, p.x))).pad(0.1));
   }, [routeCat]);
 
   useEffect(() => {
     if (!collection) return;
-    const missing = [...new Set(collection.points.map((p) => p.c))].filter((c) => !enabled.has(c));
+    const missing = [...new Set(collection.points.map((p) => p.c))].filter((c) => !enabled.has(c) && !hiddenCats.has(c));
     if (missing.length) setCats([...enabledList, ...missing]);
   }, [collection]);
 
@@ -521,7 +525,15 @@ function MapView({ places }: { places: PlacesData }) {
         </ScrollRow>
         <div className="fc seg base-switch" role="group" aria-label="底图">
           {BASE_LABELS.map(([b, label]) => (
-            <button key={b} className={stored === b ? "on" : ""} aria-pressed={stored === b} onClick={() => setBase(b)}>
+            <button
+              key={b}
+              className={stored === b ? "on" : ""}
+              aria-pressed={stored === b}
+              onClick={() => {
+                setHdFailed(false);
+                setBase(b);
+              }}
+            >
               {label}
             </button>
           ))}

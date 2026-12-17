@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { navStateKey, readNavState, writeNavState } from "./navState";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getSessionStorage, navStateKey, readNavState, writeNavState } from "./navState";
 
 function memory() {
   const data = new Map<string, string>();
@@ -23,5 +23,26 @@ describe("navState helpers", () => {
     s.setItem("k", "{oops");
     expect(readNavState(s, "k", "fallback")).toBe("fallback");
     expect(() => writeNavState({ setItem: () => { throw new Error("full"); } }, "k", 1)).not.toThrow();
+  });
+});
+
+describe("blocked site storage", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("returns null storage and falls back when reading the property throws", () => {
+    vi.stubGlobal("window", {});
+    Object.defineProperty(globalThis, "sessionStorage", {
+      configurable: true,
+      get() {
+        throw new Error("SecurityError");
+      },
+    });
+    try {
+      expect(getSessionStorage()).toBeNull();
+      expect(readNavState(getSessionStorage(), "k", 7)).toBe(7);
+      expect(() => writeNavState(getSessionStorage(), "k", 1)).not.toThrow();
+    } finally {
+      delete (globalThis as { sessionStorage?: unknown }).sessionStorage;
+    }
   });
 });

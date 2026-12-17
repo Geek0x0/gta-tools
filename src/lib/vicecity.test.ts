@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { buildVcIndex, buildVehicleIndex, findVcGang, findVcVehicle, itemThumb, variantImage, vehicleKey } from "./vicecity";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { loadVcGangs, loadVcVehicle, buildVcIndex, buildVehicleIndex, findVcGang, findVcVehicle, itemThumb, variantImage, vehicleKey } from "./vicecity";
 import type { VcClothing, VcGang } from "./vicecity";
 
 function clothing(over: Partial<VcClothing>): VcClothing {
@@ -103,5 +103,33 @@ describe("vehicle matching", () => {
 
   it("skips standout vehicles", () => {
     expect(findVcVehicle(index, "'93 Dundreary Arcturus", "Standout")).toBeNull();
+  });
+});
+
+describe("vice.city load caching", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const ok = (body: unknown) => ({ ok: true, json: async () => body });
+
+  it("retries after a failure, then caches success and shares in-flight requests", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce({ ok: false }).mockResolvedValue(ok({ data: [{ slug: "k" }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await loadVcGangs()).toBeNull();
+    const [a, b] = [loadVcGangs(), loadVcGangs()];
+    expect(a).toBe(b);
+    expect(await a).toEqual([{ slug: "k" }]);
+    await loadVcGangs();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries a failed vehicle detail", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("net"))
+      .mockResolvedValue(ok({ data: { images: { default: "d.webp" } } }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await loadVcVehicle("x")).toBeNull();
+    expect(await loadVcVehicle("x")).toEqual({ default: "d.webp", configurations: [] });
+    await loadVcVehicle("x");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

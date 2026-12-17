@@ -4,6 +4,7 @@ import { Icon } from "./components/icons";
 import type { IconName } from "./components/icons";
 import { Logo, Progress } from "./components/ui";
 import { loadPlaces, useAsync } from "./lib/data";
+import { getSessionStorage, readNavState, writeNavState } from "./lib/navState";
 import { foundByCategory, usePlaceIndex } from "./lib/places";
 import { useProgress } from "./lib/store";
 import type { PlacesData } from "./data/types";
@@ -59,9 +60,9 @@ function useScrollRestore(ref: React.RefObject<HTMLElement | null>): void {
     if (!el) return;
     let frame = 0;
     let timer = 0;
-    let last = type === "POP" ? Number(sessionStorage.getItem(key) ?? 0) : 0;
+    let last = type === "POP" ? readNavState(getSessionStorage(), key, 0) : 0;
     if (type === "POP") {
-      const target = Number(sessionStorage.getItem(key) ?? 0);
+      const target = readNavState(getSessionStorage(), key, 0);
       const started = performance.now();
       const attempt = () => {
         el.scrollTop = target;
@@ -76,14 +77,14 @@ function useScrollRestore(ref: React.RefObject<HTMLElement | null>): void {
       if (timer) return;
       timer = window.setTimeout(() => {
         timer = 0;
-        sessionStorage.setItem(key, String(last));
+        writeNavState(getSessionStorage(), key, last);
       }, 100);
     };
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
-      sessionStorage.setItem(key, String(last));
+      writeNavState(getSessionStorage(), key, last);
       el.removeEventListener("scroll", onScroll);
     };
   }, [key, type, ref]);

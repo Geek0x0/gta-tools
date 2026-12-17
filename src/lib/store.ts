@@ -46,6 +46,15 @@ function commit(next: Progress): void {
   listeners.forEach((l) => l());
 }
 
+if (typeof window !== "undefined") {
+  // another tab wrote the store: reload so our next write builds on the latest data
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY && e.key !== null) return;
+    state = load();
+    listeners.forEach((l) => l());
+  });
+}
+
 function toggle(list: string[], id: string): string[] {
   return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 }
