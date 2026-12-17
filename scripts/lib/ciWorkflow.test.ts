@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ci = readFileSync(resolve(root, ".github/workflows/ci.yml"), "utf8");
 const refresh = readFileSync(resolve(root, ".github/workflows/data-refresh.yml"), "utf8");
+const dataPipelineDoc = readFileSync(resolve(root, "docs/data-pipeline.md"), "utf8");
 
 const MAIN_ONLY = "if: github.event_name == 'push' && github.ref == 'refs/heads/main'";
 
@@ -76,6 +77,15 @@ describe("CI workflows", () => {
     expect(step(refresh, "actions/cache/save@v4")).toContain(
       "if: github.ref == 'refs/heads/main'",
     );
+    expect(step(refresh, "actions/cache/save@v4")).toContain("continue-on-error: true");
     expect(refresh).not.toMatch(/^\s+(push|pull_request):/m);
+  });
+
+  it("documents cache seeding and links it from ci.yml", () => {
+    expect(ci).toContain("docs/data-pipeline.md");
+    expect(dataPipelineDoc).toContain("Data Refresh");
+    expect(dataPipelineDoc).toContain("gh workflow run data-refresh.yml --ref main");
+    expect(dataPipelineDoc).toMatch(/seed/i);
+    expect(dataPipelineDoc).toContain("cache");
   });
 });

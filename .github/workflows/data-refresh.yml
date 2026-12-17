@@ -40,8 +40,11 @@ jobs:
           retention-days: 7
 
       # Only main runs may seed the cache keyed by the committed manifest.
+      # Best-effort: GitHub skips/errors when the key already exists; artifact
+      # upload and drift check still govern the run.
       - name: Save generated assets cache
         if: github.ref == 'refs/heads/main'
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: |
