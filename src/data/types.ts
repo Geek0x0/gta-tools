@@ -320,3 +320,11 @@ export interface Store {
   cats: string[];
   a?: string;
 }
+
+export interface ProgressIndexData {
+  snapshot: string;
+  /** Category id -> trackable point keys, in places.json order. */
+  trackable: Record<string, string[]>;
+  /** All ownable IDs: clothing variants, barber items, tattoo variants. */
+  ownable: string[];
+}
