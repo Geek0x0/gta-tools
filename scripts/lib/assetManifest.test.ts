@@ -1,0 +1,123 @@
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { buildAssetManifest, findSourceMarkers, validateAssetManifest, validateAssetReferences } from "./assetManifest.ts";
+
+const roots: string[] = [];
+
+afterEach(async () => {
+  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+});
+
+async function makeRoot(): Promise<string> {
+  const root = await mkdtemp(join(tmpdir(), "gta-assets-"));
+  roots.push(root);
+  return root;
+}
+
+async function put(root: string, rel: string, content: string | Buffer): Promise<void> {
+  const file = join(root, rel);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, content);
+}
+
+const sha = (value: string | Buffer): string => createHash("sha256").update(value).digest("hex");
+
+function expectedAggregate(entries: [string, string][]): string {
+  const lines = [...entries]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([path, hash]) => `${path}\0${hash}\n`)
+    .join("");
+  return sha(lines);
+}
+
+async function makeBaseFixture(): Promise<string> {
+  const root = await makeRoot();
+  await put(root, "data/places.json", JSON.stringify({ snapshot: "2026-12-16" }));
+  await put(root, "data/a.json", '{"a":1}');
+  await put(root, "img/vehicles/car.webp", Buffer.from("car"));
+  await put(root, "img/vehicles/.source", "marker\n1\n");
+  await put(root, "tiles-aerial/0/0/0.jpg", Buffer.from("tile"));
+  return root;
+}
+
+describe("assetManifest", () => {
+  it("builds data hashes, image/tile digests, and ignores .source markers", async () => {
+    const root = await makeBaseFixture();
+    const manifest = await buildAssetManifest(root);
+
+    expect(manifest.version).toBe(1);
+    expect(manifest.snapshot).toBe("2026-12-16");
+    expect(manifest.data["a.json"]).toBe(sha('{"a":1}'));
+    expect(manifest.images.vehicles.count).toBe(1);
+    expect(manifest.tiles.count).toBe(1);
+    expect(manifest.images.vehicles.sha256).toBe(
+      expectedAggregate([["car.webp", sha(Buffer.from("car"))]]),
+    );
+    expect(manifest.tiles.sha256).toBe(
+      expectedAggregate([["0/0/0.jpg", sha(Buffer.from("tile"))]]),
+    );
+  });
+
+  it("validates matching trees and reports changed/missing/extra files", async () => {
+    const root = await makeBaseFixture();
+    const manifest = await buildAssetManifest(root);
+    expect(await validateAssetManifest(root, manifest)).toEqual([]);
+
+    await put(root, "img/vehicles/car.webp", Buffer.from("changed car"));
+    await rm(join(root, "tiles-aerial/0/0/0.jpg"));
+    await put(root, "data/extra.json", "{}");
+
+    const errors = await validateAssetManifest(root, manifest);
+    expect(errors.some((e) => e.includes("img/vehicles"))).toBe(true);
+    expect(errors.some((e) => e.includes("tiles-aerial"))).toBe(true);
+    expect(errors.some((e) => e.includes("data/extra.json"))).toBe(true);
+  });
+
+  it("checks data-referenced local images including clothing spec mappings", async () => {
+    const root = await makeRoot();
+    await put(root, "data/vehicles.json", JSON.stringify({ classes: {}, vehicles: [{ id: "veh1" }] }));
+    await put(root, "data/weapons.json", JSON.stringify({ weapons: [{ id: "wep1" }], equipment: [] }));
+    await put(root, "data/animals.json", JSON.stringify({ animals: [{ id: "ani1" }] }));
+    await put(
+      root,
+      "data/catalog.json",
+      JSON.stringify({
+        build: "test",
+        clothing: [
+          { id: "c1", en: "Shirt", zh: "衬衫", sec: "s", sub: "tops", v: [{ id: "var1", en: "Red", zh: "", p: null, ch: null }] },
+          { id: "c2", en: "Watch", zh: "手表", sec: "s", sub: "watches", v: [{ id: "watch1", en: "Gold", zh: "", p: null, ch: null }] },
+        ],
+        barber: [
+          { id: "bar1", en: "Hair", zh: "", cat: "hairstyle", sub: "s", p: null, ch: null },
+          { id: "bar2", en: "Makeup", zh: "", cat: "makeup", sub: "s", p: null, ch: null },
+        ],
+        tattoos: [
+          { id: "tat1", en: "Tattoo", zh: "", part: "p", v: [{ id: "tatvar1", type: null, p: 0 }] },
+          { id: "tat2", en: "Missing", zh: "", part: "p", v: [{ id: "0x1E7733B6", type: null, p: 0 }] },
+        ],
+      }),
+    );
+    await put(root, "img/vehicles/veh1.webp", Buffer.from("v"));
+    await put(root, "img/weapons/wep1.webp", Buffer.from("w"));
+    await put(root, "img/animals/ani1.webp", Buffer.from("a"));
+    await put(root, "img/clothing/var1.webp", Buffer.from("c"));
+    await put(root, "img/watches/watch1.webp", Buffer.from("watch"));
+    await put(root, "img/barber/bar1.webp", Buffer.from("b"));
+    await put(root, "img/tattoos/tatvar1.webp", Buffer.from("t"));
+
+    const clothingSpec = { Shirt: { Red: "https://example.com/red.webp" } };
+    expect(await validateAssetReferences(root, clothingSpec)).toEqual([]);
+
+    await rm(join(root, "img/vehicles/veh1.webp"));
+    const errors = await validateAssetReferences(root, clothingSpec);
+    expect(errors.some((e) => e.includes("img/vehicles/veh1.webp"))).toBe(true);
+  });
+
+  it("finds .source markers recursively", async () => {
+    const root = await makeBaseFixture();
+    expect(await findSourceMarkers(root)).toContain("img/vehicles/.source");
+  });
+});
