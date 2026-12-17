@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unzipSync } from "fflate";
 import sharp from "sharp";
@@ -113,7 +113,8 @@ const LEONIDA_COMMIT = "ed1b8df860bed5a3e3e9824f7b48ff8253969fba";
 const LEONIDA_BASE = `https://raw.githubusercontent.com/clientswebynite-blip/gta6-leonida-data/${LEONIDA_COMMIT}/data`;
 
 async function cached(url: string, relPath = basename(url)): Promise<Buffer> {
-  const file = join(cacheDir, relPath);
+  const file = resolve(cacheDir, relPath);
+  if (!file.startsWith(cacheDir + sep)) throw new Error(`cache path escapes cacheDir: ${relPath}`);
   if (!existsSync(file)) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`GET ${url}: ${res.status}`);

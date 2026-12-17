@@ -30,6 +30,15 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: npm run data
 
+      - name: Pin public/data to committed content
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if ! git diff --quiet -- public/data; then
+            echo "::warning::public/data drifted from committed content; deploying the committed data"
+            git diff --stat -- public/data
+          fi
+          git checkout -- public/data
+
       - run: npm run build
 
       - name: Verify static assets
