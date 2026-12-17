@@ -27,6 +27,7 @@ import { buildGangs } from "./lib/gangs.ts";
 import type { GangsSpec, RawGangOp } from "./lib/gangs.ts";
 import { buildPlaces, nearestAreaFinder } from "./lib/places.ts";
 import type { LandmarkCategory, Locale, PlacesSpec, RawDatasetCategory } from "./lib/places.ts";
+import { buildProgressIndex } from "./lib/progressIndex.ts";
 import { buildRegions, buildStory } from "./lib/story.ts";
 import type { RawObjective, RawRecap, RawRegion, RawStoryMission } from "./lib/story.ts";
 import { buildStores } from "./lib/stores.ts";
@@ -614,6 +615,7 @@ const stores = buildStores(
 
 await writeJson("public/data/places.json", places);
 await writeJson("public/data/catalog.json", catalog);
+await writeJson("public/data/progress-index.json", buildProgressIndex(places, catalog));
 await writeJson("public/data/gangs.json", gangs);
 await writeJson("public/data/cheats.json", cheats);
 await writeJson("public/data/animals.json", animals);
