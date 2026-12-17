@@ -28,6 +28,8 @@ import type { GangsSpec, RawGangOp } from "./lib/gangs.ts";
 import { buildPlaces, nearestAreaFinder } from "./lib/places.ts";
 import type { LandmarkCategory, Locale, PlacesSpec, RawDatasetCategory } from "./lib/places.ts";
 import { buildProgressIndex } from "./lib/progressIndex.ts";
+import { readSnapshotArchive } from "./lib/snapshot.ts";
+import type { SnapshotArchive } from "./lib/snapshot.ts";
 import { buildRegions, buildStory } from "./lib/story.ts";
 import type { RawObjective, RawRecap, RawRegion, RawStoryMission } from "./lib/story.ts";
 import { buildStores } from "./lib/stores.ts";
@@ -106,7 +108,6 @@ const ZIPS = {
     sha256: "acf7c2dfb1903067115694a54e003e9fb960d029bb84b2c413f58cff463964f9",
   },
 };
-const GTAVIMAP_BASE = "https://jeanropke.github.io/GTAVIMap/";
 const VIDATA_COMMIT = "83e3ab27f58fd6afef54bd1ba0d0a09052468b33";
 const VIDATA_SHA256 = "8f392a31889958d3460130c609a52ef3c5c9e737f71d5eeb73b9829efd6198a9";
 const VIDATA_SWATCHES_SHA256 = "e91e67acce96a8566480396cb4d3e528a54d995455a9da04d02ea9bcabdd4bf3";
@@ -127,10 +128,6 @@ async function cached(url: string, relPath = basename(url)): Promise<Buffer> {
 
 function cachedLeonida(rel: string): Promise<Buffer> {
   return cached(`${LEONIDA_BASE}/${rel}`, join(`leonida-${LEONIDA_COMMIT}`, rel));
-}
-
-function cachedGtavimap(snapshot: string, rel: string): Promise<Buffer> {
-  return cached(`${GTAVIMAP_BASE}${rel}`, join(`gtavimap-${snapshot}`, rel));
 }
 
 async function cachedZip(z: { url: string; sha256: string }): Promise<Buffer> {
@@ -507,8 +504,21 @@ const taxonomy = await readSpec<
   }
 >("catalog-taxonomy.json");
 
-const snapshot = placesSpec.gtavimapSnapshot;
-const readGtavimap = async <T>(rel: string) => JSON.parse((await cachedGtavimap(snapshot, rel)).toString("utf8")) as T;
+const snapshotSpec = JSON.parse(
+  await readFile(join(root, "scripts/spec/gtavimap-snapshot.json"), "utf8"),
+) as SnapshotArchive;
+if (snapshotSpec.snapshot !== placesSpec.gtavimapSnapshot) {
+  throw new Error(`GTAVIMap snapshot mismatch: ${snapshotSpec.snapshot} != ${placesSpec.gtavimapSnapshot}`);
+}
+const snapshotFiles = readSnapshotArchive(
+  new Uint8Array(await readFile(join(root, snapshotSpec.archive))),
+  snapshotSpec.sha256,
+);
+const readGtavimap = async <T>(rel: string): Promise<T> => {
+  const data = snapshotFiles[rel];
+  if (!data) throw new Error(`Missing GTAVIMap snapshot file: ${rel}`);
+  return JSON.parse(new TextDecoder().decode(data)) as T;
+};
 const datasetList = await readGtavimap<{ datasets: { path: string }[] }>("data/datasets.json");
 const datasets: RawDatasetCategory[][] = [];
 for (const d of datasetList.datasets) datasets.push(await readGtavimap<RawDatasetCategory[]>(d.path));
