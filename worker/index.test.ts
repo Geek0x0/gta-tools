@@ -53,6 +53,45 @@ describe("vice.city proxy", () => {
     expect((await call("/api/other")).status).toBe(404);
   });
 
+  it("returns 404 for prototype-chain paths, with or without params", async () => {
+    for (const name of ["constructor", "__proto__", "toString", "hasOwnProperty"]) {
+      expect((await call(`/api/vc/${name}`)).status).toBe(404);
+      expect((await call(`/api/vc/${name}?limit=1`)).status).toBe(404);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("accepts only canonical limit=200 and offsets that are multiples of 200 up to 20000", async () => {
+    for (const q of ["limit=200", "offset=0", "offset=200", "offset=20000", "limit=200&offset=400"]) {
+      expect((await call(`/api/vc/gangs/?${q}`)).status).toBe(200);
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+  });
+
+  it("rejects invalid limit/offset with 400 and no upstream fetch", async () => {
+    const bad = [
+      "limit=1", "limit=", "limit=0200", "limit=2e2", "limit=200.0", "limit=-200", "limit=200&limit=200",
+      "offset=", "offset=0200", "offset=2e2", "offset=-200", "offset=200.0", "offset=100", "offset=20200",
+      "offset=0&offset=200",
+    ];
+    for (const q of bad) {
+      const res = await call(`/api/vc/clothing/?${q}`);
+      expect(res.status, q).toBe(400);
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+      expect((await res.json()) as unknown).toMatchObject({ error: { code: "bad_request" } });
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("drops former clothing filters and caps the vehicle slug at 64 chars", async () => {
+    await call("/api/vc/clothing/?q=x&category=y&character=z&sort=w&limit=200");
+    expect(fetchMock.mock.calls[0][0]).toBe("https://vice.city/api/v1/clothing/?limit=200");
+    fetchMock.mockClear();
+    expect((await call(`/api/vc/vehicles/${"a".repeat(64)}/`)).status).toBe(200);
+    expect((await call(`/api/vc/vehicles/${"a".repeat(65)}/`)).status).toBe(404);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("allows the vehicle list and detail routes", async () => {
     await call("/api/vc/vehicles/?limit=200&offset=0&foo=1");
     expect(fetchMock.mock.calls[0][0]).toBe("https://vice.city/api/v1/vehicles/?limit=200&offset=0");

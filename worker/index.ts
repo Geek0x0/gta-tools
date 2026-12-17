@@ -2,17 +2,26 @@ const UPSTREAM = "https://vice.city/api/v1/";
 const PREFIX = "/api/vc/";
 
 const ALLOWED_PARAMS: Record<string, string[]> = {
-  "clothing/": ["q", "category", "character", "sort", "limit", "offset"],
+  "clothing/": ["limit", "offset"],
   "gangs/": ["limit", "offset"],
   "vehicles/": ["limit", "offset"],
 };
-const VEHICLE_DETAIL = /^vehicles\/[a-z0-9-]+\/$/;
+const VEHICLE_DETAIL = /^vehicles\/[a-z0-9-]{1,64}\/$/;
 
 function json(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", ...headers },
   });
+}
+
+// The frontend only sends limit=200 and offset in steps of 200; anything else is an invalid cache key.
+function validPaging(params: URLSearchParams): boolean {
+  const limit = params.getAll("limit");
+  const offset = params.getAll("offset");
+  if (limit.length > 1 || offset.length > 1) return false;
+  if (limit.length && limit[0] !== "200") return false;
+  return !offset.length || (/^(0|[1-9]\d{0,4})$/.test(offset[0]) && Number(offset[0]) % 200 === 0 && Number(offset[0]) <= 20000);
 }
 
 function errorResponse(status: number, code: string, message: string): Response {
@@ -23,9 +32,10 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname.startsWith(PREFIX) ? url.pathname.slice(PREFIX.length) : null;
-    const allowed = path === null ? undefined : (ALLOWED_PARAMS[path] ?? (VEHICLE_DETAIL.test(path) ? [] : undefined));
+    const allowed = path === null ? undefined : ((Object.hasOwn(ALLOWED_PARAMS, path) ? ALLOWED_PARAMS[path] : undefined) ?? (VEHICLE_DETAIL.test(path) ? [] : undefined));
     if (!allowed) return errorResponse(404, "not_found", "Not found");
     if (request.method !== "GET") return errorResponse(405, "method_not_allowed", "Only GET is supported");
+    if (!validPaging(url.searchParams) && allowed.length) return errorResponse(400, "bad_request", "Invalid limit or offset");
     if (!env.VICE_CITY_API_KEY) return errorResponse(503, "no_key", "vice.city API key is not configured");
 
     const upstream = new URL(path!, UPSTREAM);
