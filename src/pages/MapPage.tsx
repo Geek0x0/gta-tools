@@ -1,5 +1,6 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { PMTiles, leafletRasterLayer } from "pmtiles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import type { PlacePoint, PlacesData } from "../data/types";
@@ -36,28 +37,44 @@ const BASE_LABELS: [BaseMap, string][] = [
 ];
 
 const HD_TILE_BASE = "https://map-tiles.b-cdn.net/assets/gtavi";
+const HD_ARCHIVES = {
+  day: `${HD_TILE_BASE}/day_v4.pmtiles`,
+  night: `${HD_TILE_BASE}/night_v4.pmtiles`,
+} as const;
 
-class HdTileLayer extends L.TileLayer {
-  private base: string;
+class HdArchive {
+  private archive: PMTiles;
 
-  constructor(kind: "day" | "night", options: L.TileLayerOptions) {
-    super("", options);
-    this.base = `${HD_TILE_BASE}/${kind}`;
+  constructor(url: string) {
+    this.archive = new PMTiles(url);
   }
 
-  getTileUrl(coords: L.Coords): string {
-    const a = pmTileAddress(coords.z, coords.x, coords.y);
-    return `${this.base}/${a.z}/${a.x}_${a.y}.jpg`;
+  getHeader(): ReturnType<PMTiles["getHeader"]> {
+    return this.archive.getHeader();
+  }
+
+  getZxy(z: number, x: number, y: number, signal?: AbortSignal): ReturnType<PMTiles["getZxy"]> {
+    const a = pmTileAddress(z, x, y);
+    return this.archive.getZxy(a.z, a.x, a.y, signal);
   }
 }
 
-function probeHdTiles(): Promise<boolean> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(true);
-    img.onerror = () => resolve(false);
-    img.src = `${HD_TILE_BASE}/day/8/127_127.jpg`;
-  });
+const hdArchives: Partial<Record<"day" | "night", HdArchive>> = {};
+
+function getHdArchive(kind: "day" | "night"): HdArchive {
+  return (hdArchives[kind] ??= new HdArchive(HD_ARCHIVES[kind]));
+}
+
+function hdLayer(kind: "day" | "night", options: L.TileLayerOptions): L.GridLayer {
+  return leafletRasterLayer(getHdArchive(kind) as unknown as PMTiles, options) as L.GridLayer;
+}
+
+async function probeHdTiles(): Promise<boolean> {
+  try {
+    return !!(await getHdArchive("day").getZxy(0, 0, 0));
+  } catch {
+    return false;
+  }
 }
 const QUICK_LAYERS: { label: string; group?: string; cats?: string[] }[] = [
   { label: "收藏", group: "exploration" },
@@ -248,7 +265,7 @@ function MapView({ places }: { places: PlacesData }) {
           setHdFailed(true);
           return;
         }
-        layer = new HdTileLayer(base === "map" ? "day" : "night", {
+        layer = hdLayer(base === "map" ? "day" : "night", {
           tileSize: 256,
           minZoom: 1,
           maxNativeZoom: 8,

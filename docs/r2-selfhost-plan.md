@@ -1,17 +1,19 @@
 # 高清底图全量自托管预案（R2 免费额度）
 
 > 记录时间：2026-12。触发条件：GTAVIMap CDN（map-tiles.b-cdn.net）不可用或停止服务时执行。
-> 当前底图方案完全依赖该 CDN，本预案可在零月费前提下把日间/夜间两套高清底图转为自托管。
+> 2026-12 更新：CDN 已下线展开的 JPG 瓦片路径，前端改为直接读取 `day_v4.pmtiles` /
+> `night_v4.pmtiles`（`src/pages/MapPage.tsx` 的 `HD_ARCHIVES`）。若需自托管，只需把这两个
+> PMTiles 文件放到 R2 并改 `HD_ARCHIVES` 的 URL 即可，无需再镜像 4.6 万个小文件。
 
 ## 现状（执行前请重新核实）
 
-- 前端直接用普通图片 URL 加载 GTAVIMap CDN 的展开瓦片：
-  `https://map-tiles.b-cdn.net/assets/gtavi/{day|night}/{z}/{x}_{y}.jpg`
-  见 `src/pages/MapPage.tsx` 的 `HD_TILE_BASE` 与 `HdTileLayer`。
+- 前端通过 `pmtiles` 库的 `leafletRasterLayer` 读取 CDN 上的 PMTiles v3 归档：
+  `https://map-tiles.b-cdn.net/assets/gtavi/{day_v4|night_v4}.pmtiles`。
+  见 `src/pages/MapPage.tsx` 的 `HD_ARCHIVES`、`HdArchive` 与 `hdLayer`。
 - 地址换算在 `src/lib/geo.ts` 的 `pmTileAddress`：应用内缩放 z 对应归档缩放 z+8，
   归档坐标 x = 127·2^z + x，y = 127·2^z + y（z 为应用内缩放）。缩放范围 z8–z16（应用内 0–8）。
-- CDN 上瓦片路径不含版本号，始终是最新版（2026-12 时为 v4）。
-- 健康检查：`probeHdTiles()` 请求 `day/8/127_127.jpg`，失败则回退本地卫星图并提示。
+- CDN 上 PMTiles 路径带版本号（当前 v4）。
+- 健康检查：`probeHdTiles()` 读取归档中 z0 对应的瓦片，失败则回退本地卫星图并提示。
 - 瓦片本身是 Rockstar 游戏素材，GTAVIMap 仅是使用方；署名要求（地图角落的 GTAVIMap 链接）
   在自托管后仍需保留，点位数据来源也是它（CC BY 4.0）。
 
@@ -43,30 +45,20 @@
    - 简单做法：启用 r2.dev 子域名（有速率限制，个人用够）。
    - 更好：绑自定义域名（需自有域名且 DNS 托管在 Cloudflare，免费）。
    两种方式的公开 URL 都不消耗 Worker 请求次数。
-3. **抓取瓦片**：无需解析 PMTiles，直接从 CDN 按展开路径镜像：
-
-   ```bash
-   # 逐缩放级别循环，x/y 范围按 pmTileAddress 的换算关系遍历陆地区域
-   # 例（z16 单张）：https://map-tiles.b-cdn.net/assets/gtavi/day/16/32667_32649.jpg
-   ```
-
-   需要遍历的 x/y 范围：对应用内 z（0–8），归档 z'=z+8，x'∈[127·2^z, 127·2^z+2^z)，y' 同理；
-   其中大量是纯海 tile（HTTP 404 或极小体积），只保存 200 且体积可观的即可。
-   对照校验：总文件数应接近上表（每套约 22,934）。
-   备选来源：day_v4.pmtiles / night_v4.pmtiles 归档（PMTiles v3，JPEG，dedup 后唯一瓦片数同上）。
-4. **上传 R2**：用 `wrangler r2 object put` 或 S3 兼容 API（rclone/aws cli）按相同相对路径上传，
-   保持路径结构 `{day|night}/{z}/{x}_{y}.jpg`。上传量 4.6 万次写 < 100 万免费额度。
-   注意设置 `Content-Type: image/jpeg` 和较长的 `Cache-Control`。
-5. **改前端一处**：`src/pages/MapPage.tsx` 的 `HD_TILE_BASE` 改为 R2 公开 URL
-   （如 `https://pub-xxxx.r2.dev` 或自定义域名），路径规则不变，前端其他代码无需改动。
-   `probeHdTiles()` 的健康检查逻辑自动沿用。
+3. **下载归档**：直接保存 `day_v4.pmtiles` 与 `night_v4.pmtiles` 两个文件（合计约 360 MB）。
+   若 CDN 已不可用，可从其他镜像或旧归档获取 PMTiles v3（JPEG）。
+4. **上传 R2**：用 `wrangler r2 object put` 或 S3 兼容 API 上传这两个文件到桶根目录，
+   保持文件名不变。注意设置较长的 `Cache-Control`。
+5. **改前端一处**：`src/pages/MapPage.tsx` 的 `HD_ARCHIVES` 改为 R2 公开 URL，
+   前端其他代码无需改动。`probeHdTiles()` 的健康检查逻辑自动沿用。
 6. **验证**：浏览器开 /map 放大到最大级别，确认瓦片加载、点位对齐；
    用 curl 抽查若干坐标对照旧 CDN 内容。
 
 ## 注意事项
 
-- **版本更新**：CDN 路径无版本号，GTAVIMap 发新版（v5+）时旧镜像不会自动更新。
-  更新方法：重新执行第 3–4 步全量覆盖。
+- **版本更新**：PMTiles 路径带版本号（v4），GTAVIMap 发新版（v5+）时需更新 `HD_ARCHIVES`。
+  自托管时更新方法：重新下载并覆盖上传两个 PMTiles 文件。
+- **R2 支持 Range**：pmtiles 依赖 HTTP Range 请求，R2 公开访问原生支持。
 - **r2.dev 速率限制**：若多人同时用出现加载慢，迁移到自定义域名即可，无需改数据结构。
 - **CI 非必需**：镜像操作一次性执行即可；瓦片不进 git（仓库体积不受影响），
   R2 里的副本本身就是“部署产物”，不依赖每次构建。
