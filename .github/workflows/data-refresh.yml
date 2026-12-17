@@ -1,0 +1,52 @@
+name: Data Refresh
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run data
+      - run: npm test
+      - run: npm run assets:verify
+
+      - name: Upload generated assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-assets
+          path: |
+            public/data
+            public/img
+            public/tiles-aerial
+            scripts/spec/asset-manifest.json
+          retention-days: 7
+
+      - name: Save generated assets cache
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            public/img
+            public/tiles-aerial
+          key: gta-assets-${{ hashFiles('scripts/spec/asset-manifest.json') }}
+
+      - name: Check for committed data drift
+        run: |
+          if ! git diff --quiet -- public/data scripts/spec/asset-manifest.json; then
+            echo "::error::Committed data drifted from upstream; review generated assets and open a PR"
+            git diff --stat -- public/data scripts/spec/asset-manifest.json
+            exit 1
+          fi

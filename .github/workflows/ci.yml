@@ -26,30 +26,25 @@ jobs:
       - run: npm ci
       - run: npm test
 
-      - name: Generate static assets
+      - name: Restore generated assets
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: npm run data
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            public/img
+            public/tiles-aerial
+          key: gta-assets-${{ hashFiles('scripts/spec/asset-manifest.json') }}
+          fail-on-cache-miss: true
 
-      - name: Pin public/data to committed content
+      - name: Remove source markers from public assets
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          if ! git diff --quiet -- public/data; then
-            echo "::warning::public/data drifted from committed content; deploying the committed data"
-            git diff --stat -- public/data
-          fi
-          git checkout -- public/data
+        run: find public/img public/tiles-aerial -name .source -delete
 
       - run: npm run build
 
       - name: Verify static assets
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          test -s dist/client/img/vehicles/akane.webp
-          test -s dist/client/img/watches/0x06CDA1E6.webp
-          test -s dist/client/img/clothing/0x0008A1AE.webp
-          test -s dist/client/img/barber/0x35C8DFD6.webp
-          test -s dist/client/img/tattoos/0x00694392.webp
-          test -s dist/client/tiles-aerial/0/0/0.jpg
+        run: npm run assets:verify -- --require-dist
 
       - name: Deploy to Cloudflare Workers
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
