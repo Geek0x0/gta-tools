@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HD_ARCHIVES, HD_PROBE_TIMEOUT_MS, hdKindForBase, probeHdArchive } from "./hdTiles";
+import { HD_ARCHIVES, HD_PROBE_TIMEOUT_MS, effectiveBase, hdKindForBase, probeHdArchive } from "./hdTiles";
 import type { HdKind } from "./hdTiles";
+import type { BaseMap } from "./store";
 
 type ProbeArchive = {
   getZxy(z: number, x: number, y: number, signal?: AbortSignal): Promise<unknown>;
@@ -21,6 +22,25 @@ describe("hdKindForBase", () => {
     expect(hdKindForBase("aerial")).toBeNull();
     expect(HD_ARCHIVES.day).toContain("day_v4.pmtiles");
     expect(HD_ARCHIVES.night).toContain("night_v4.pmtiles");
+  });
+});
+
+describe("effectiveBase", () => {
+  it("falls back to aerial when the stored basemap's archive failed", () => {
+    expect(effectiveBase("map", { day: true })).toBe("aerial");
+    expect(effectiveBase("night", { night: true })).toBe("aerial");
+  });
+
+  it("scopes failures to their own archive kind", () => {
+    expect(effectiveBase("night", { day: true })).toBe("night");
+    expect(effectiveBase("map", { night: true })).toBe("map");
+  });
+
+  it("leaves an aerial selection alone and returns stored when nothing failed", () => {
+    const failures: Partial<Record<HdKind, boolean>> = { day: true, night: true };
+    expect(effectiveBase("aerial", failures)).toBe("aerial");
+    const storeds: BaseMap[] = ["map", "night", "aerial"];
+    for (const stored of storeds) expect(effectiveBase(stored, {})).toBe(stored);
   });
 });
 

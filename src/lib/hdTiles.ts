@@ -1,3 +1,5 @@
+import type { BaseMap } from "./store";
+
 const HD_TILE_BASE = "https://map-tiles.b-cdn.net/assets/gtavi";
 
 export const HD_ARCHIVES = {
@@ -11,6 +13,11 @@ export const HD_PROBE_TIMEOUT_MS = 5_000;
 
 export function hdKindForBase(base: "map" | "night" | "aerial"): HdKind | null {
   return base === "aerial" ? null : base === "night" ? "night" : "day";
+}
+
+export function effectiveBase(stored: BaseMap, failed: Partial<Record<HdKind, boolean>>): BaseMap {
+  const kind = hdKindForBase(stored);
+  return kind && failed[kind] ? "aerial" : stored;
 }
 
 export async function probeHdArchive(
