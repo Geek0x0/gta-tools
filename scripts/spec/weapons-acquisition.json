@@ -1307,7 +1307,7 @@
       "kind": "buy",
       "price": 1730,
       "unlock": "无",
-      "whereZh": "在特科斯塔的枪支弹药（Tequesta Guns & Ammo）有售。",
+      "whereZh": "在特科斯塔的枪支弹药（Tequesta Guns）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1897,7 +1897,7 @@
       "kind": "buy",
       "price": 3890,
       "unlock": "无",
-      "whereZh": "在鲁莫科斯郡卡拉加水库附近的小拉斯蒂·威利斯狩猎用品（Rusty Willis Jr）有售。",
+      "whereZh": "在鲁莫科斯郡卡拉加水库附近的小拉斯蒂·威利斯狩猎用品（Rusty Willis Jr. Hunting Supplies）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -2033,7 +2033,7 @@
       "kind": "buy",
       "price": 2940,
       "unlock": "无",
-      "whereZh": "在马里亚纳郡大松树的理查森狩猎用品（Richardson Hunting Supplies）有售。",
+      "whereZh": "在马里亚纳郡大松树的理查森狩猎用品（Richardson Hunting）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",

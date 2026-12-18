@@ -110,7 +110,7 @@ it("keeps catalog-only, world-pickup, and mislocated rows out of game shop buys"
   expect(overlay.weapons.weaponkit_pistol_polymer_reward_s4s_01.whereZh).not.toContain("珍珠区");
 });
 
-it("uses store and canonical district names in every buy location", () => {
+it("uses expected store and canonical district names in every buy location", () => {
   const overlay = parseWeaponAcquisition(JSON.parse(readFileSync(new URL("../spec/weapons-acquisition.json", import.meta.url), "utf8")));
   const places = JSON.parse(readFileSync(new URL("../../public/data/places.json", import.meta.url), "utf8")) as {
     points: { a?: string }[];
@@ -118,26 +118,69 @@ it("uses store and canonical district names in every buy location", () => {
   const areas = new Set(
     places.points.flatMap((point) => (point.a || "").split(" · ").map((part) => part.trim())).filter(Boolean),
   );
+  const featuredStores: Record<string, { area: string; store: string }> = {
+    weaponkit_pistol_civilian_shop_featured_01: { area: "兰托礁岛", store: "Chuck's Tackle & Shot" },
+    weaponkit_pistol_military_shop_featured_01: { area: "哈姆雷特", store: "Big Shots" },
+    weaponkit_pistol_polymer_shop_featured_01: { area: "巴尔塞罗", store: "Black Eagle" },
+    weaponkit_pistol_service_shop_featured_01: { area: "哈姆雷特", store: "Big Shots" },
+    weaponkit_pistol_tactical_shop_featured_01: { area: "市中心", store: "Quickscope" },
+    weaponkit_revolver_civilian_shop_featured_01: { area: "安柏西亚", store: "Biff's Gun Supply" },
+    weaponkit_revolver_compact_shop_featured_01: { area: "大围栏", store: "Iron & Oak" },
+    weaponkit_revolver_magnum_shop_featured_01: { area: "南区", store: "Phil's Ammu-Nation" },
+    weaponkit_smg_combatpdw_shop_featured_01: { area: "大围栏", store: "Iron & Oak" },
+    weaponkit_smg_heavy_shop_featured_01: { area: "巴尔塞罗", store: "Jackson Firearms" },
+    weaponkit_smg_machine_shop_featured_01: { area: "萨尔顿", store: "Vice City Firearms" },
+    weaponkit_smg_micro_shop_featured_01: { area: "特科斯塔", store: "Tequesta Guns" },
+    weaponkit_smg_tactical_shop_featured_01: { area: "伦纳德郡", store: "Griffin Shooting Range" },
+    weaponkit_shotgun_double_shop_featured_01: { area: "卡普里", store: "Woodhatch" },
+    weaponkit_shotgun_pumpaction_shop_featured_01: { area: "贝尔镇", store: "Tactical Outlet Guns" },
+    weaponkit_shotgun_pumpaction_short_shop_featured_01: { area: "盖尔霍恩港", store: "Pawn & Gun" },
+    weaponkit_shotgun_combat_shop_featured_01: { area: "岩脊区", store: "Vice City Gun & Pawn" },
+    weaponkit_shotgun_sbs_shop_featured_01: { area: "盖尔霍恩港", store: "Gellhorn Outfitters" },
+    weaponkit_shotgun_sbs_short_shop_featured_01: { area: "珍珠区", store: "Zenon's Pawn Shop" },
+    weaponkit_shotgun_semiauto_shop_featured_01: { area: "巴尔塞罗", store: "Black Eagle" },
+    weaponkit_autorifle_assault_shop_featured_01: { area: "盖尔霍恩港", store: "Rodgers Ranch" },
+    weaponkit_autorifle_assault_short_shop_featured_01: { area: "小古巴", store: "Martez Empeños" },
+    weaponkit_autorifle_bullpup_shop_featured_01: { area: "罪恶海滩", store: "Prestige Firearms" },
+    weaponkit_autorifle_carbine_shop_featured_01: { area: "南区", store: "Phil's Ammu-Nation" },
+    weaponkit_sniper_country_shop_featured_01: { area: "沃森湾", store: "Guns Aplenty!" },
+    weaponkit_sniper_hunter_shop_featured_01: { area: "鲁莫科斯郡", store: "Rusty Willis Jr. Hunting Supplies" },
+    weaponkit_tacrifle_carbine_shop_featured_01: { area: "南风", store: "Barrage Gun Supply" },
+    weaponkit_tacrifle_hunting_shop_featured_01: { area: "马里亚纳郡", store: "Richardson Hunting" },
+  };
   const buys = Object.entries(overlay.weapons).filter(([, entry]) => entry.kind === "buy");
   expect(buys).toHaveLength(88);
+  const generic: string[] = [];
+  const featured: string[] = [];
   for (const [id, entry] of buys) {
-    expect(entry.whereZh, id).toContain("有售");
-    expect(entry.whereZh, id).not.toContain("Variants");
-    if (entry.whereZh.includes("Ammu-Nation")) continue;
-    expect([...areas].some((area) => entry.whereZh.includes(area)), id).toBe(true);
-    expect(entry.whereZh, id).toMatch(/（[^）]+）有售。$/);
+    expect(entry.whereZh, id).toMatch(/有售。$/);
+    expect(entry.whereZh, id).not.toMatch(/Variants|各店|所有商店|各大商店|默认商店/);
+    if (entry.whereZh.startsWith("Ammu-Nation")) {
+      expect(id, id).toMatch(/^weaponspec_/);
+      expect(entry.whereZh, id).toMatch(/^Ammu-Nation.*（[^（）]+货架）有售。$/);
+      generic.push(id);
+      continue;
+    }
+    const expected = featuredStores[id];
+    expect(expected, id).toBeDefined();
+    const match = entry.whereZh.match(/^在(.+)（([^（）]+)）有售。$/);
+    expect(match, id).not.toBeNull();
+    expect(match?.[2], id).toBe(expected.store);
+    expect(areas.has(expected.area), expected.area).toBe(true);
+    expect(match?.[1], id).toContain(expected.area);
+    featured.push(id);
   }
-  const featured = buys.filter(([id]) => id.endsWith("_shop_featured_01"));
+  expect(generic).toHaveLength(60);
   expect(featured).toHaveLength(28);
-  expect(featured.every(([, entry]) => entry.whereZh !== "Variants 货架有售。")).toBe(true);
+  expect(featured.sort()).toEqual(Object.keys(featuredStores).sort());
   for (const [, entry] of Object.entries(overlay.weapons)) {
     expect(entry.whereZh).not.toContain("仓库区");
   }
 });
 
-it("states both the keypad door code and the safe code for the Balsero reward", () => {
+it("states the keypad door code before the safe code for the Balsero reward", () => {
   const overlay = parseWeaponAcquisition(JSON.parse(readFileSync(new URL("../spec/weapons-acquisition.json", import.meta.url), "utf8")));
   const whereZh = overlay.weapons.weaponkit_pistol_fiftycal_reward_puzzbew_01.whereZh;
-  expect(whereZh).toContain("789987");
-  expect(whereZh).toContain("031462");
+  expect(whereZh).toMatch(/先用密码 789987 打开密码门/);
+  expect(whereZh).toMatch(/再输入保险箱密码 031462/);
 });
