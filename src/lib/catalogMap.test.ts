@@ -17,7 +17,14 @@ const store = (id: string, place: string | null, cats: string[]): Store => ({
   id, en: id, zh: id, brand: id, type: "Clothing", x: 0, y: 0, place, cats,
 });
 const item = (en: string, sec: string, sub: string): ClothingItem => ({ id: en, en, zh: en, sec, sub, v: [] });
-const car = (en: string): Vehicle => ({ id: en, en, zh: en, desc: "", g: "sports", c: "sports", r: null });
+const car = (en: string): Vehicle => ({
+  id: en,
+  en,
+  zh: en,
+  cat: "street",
+  types: ["跑车"],
+  pic: undefined,
+});
 const animal = (en: string, g: string): Animal => ({ id: en, en, zh: en, desc: "", g });
 
 describe("normalizeName", () => {
