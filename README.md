@@ -44,6 +44,7 @@ npm run dev
 | `npm run preview` | 预览构建产物。 |
 | `npm run data` | 下载上游数据并重新生成 `public/data`、`public/img`、`public/tiles-aerial` 与 `scripts/spec/asset-manifest.json`。 |
 | `npm run assets:verify` | 校验资源清单与实际文件一致；加 `-- --require-dist` 同时校验 `dist`。 |
+| `npm run guard:resources` | 检查已跟踪（或 `-- --staged` 指定的暂存）文件，阻止提交大型/生成静态资源；pre-commit 钩子与 CI 都会运行。 |
 | `npm run smoke` | 对部署地址做冒烟检查；可用 `SMOKE_BASE_URL` 指定地址。 |
 | `npm run deploy` | 构建后用 Wrangler 部署。 |
 | `npm run types` | 生成 Wrangler 类型。 |
@@ -55,7 +56,14 @@ npm run dev
 - **大型/生成资源只由 CI 获取与恢复，永不提交到 git**：`public/img`、`public/tiles-aerial`、PMTiles 归档等都在 `.gitignore` 中（gitignored / 不提交 / 不入库）。主部署从 Actions 缓存恢复这些资源，缓存键由已提交的 `scripts/spec/asset-manifest.json` 决定；缓存未命中会直接失败，而不是回退到仓库中的副本。
 - **允许保留已提交的小体积数据**：`public/data` 的 JSON、`scripts/spec` 下的固定 spec/清单（含固定快照归档 `scripts/spec/gtavimap-2026-12-16.zip`）属于 source-of-truth，按当前 P0-A2 设计继续提交，便于复现与审查。
 - **生成流程**：`npm run data` 会写入生成资源与清单。CI 的 Data Refresh 工作流运行 `npm test`、`npm run data`、`npm run assets:verify`，上传产物并（仅 main）保存缓存；若 `public/data` 或清单相对上游漂移则失败并提示提 PR。
-- **本地验证**：`npm run data`、`npm test`、`npm run build`、`npm run assets:verify -- --require-dist`。源标记写入 `.cache/source-markers`，构建会从 `dist` 移除 `.dev.vars` 与 `.source`。
+- **提交守卫（代码化执行）**：`npm run guard:resources` 由 `scripts/lib/resourceGuard.ts` 实现：`public/img/`、`public/tiles-aerial/`、`dist/`、`.cache/` 前缀，PMTiles/图片/音视频/字体等二进制扩展名，以及任何严格大于 1 MiB 的单个文件都会被拒绝。白名单先于所有规则判断：`public/data/**/*.json`、`scripts/spec/asset-manifest.json`、`scripts/spec/gtavimap-2026-12-16.zip`、`public/favicon.svg`。启用本地 pre-commit 钩子：
+
+```sh
+git config core.hooksPath .githooks
+```
+
+CI 在 `npm ci` 之前运行同一检查（`npm run guard:resources`）。
+- **本地验证**：`npm run data`、`npm test`、`npm run build`、`npm run assets:verify -- --require-dist`、`npm run guard:resources`。源标记写入 `.cache/source-markers`，构建会从 `dist` 移除 `.dev.vars` 与 `.source`。
 
 细节见 [docs/data-pipeline.md](docs/data-pipeline.md)。
 

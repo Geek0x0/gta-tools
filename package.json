@@ -16,6 +16,7 @@
     "smoke": "node scripts/smoke.ts",
     "data": "node scripts/import-data.ts",
     "assets:verify": "node scripts/verify-assets.ts",
+    "guard:resources": "node scripts/check-resources.ts",
     "test": "vitest run",
     "types": "wrangler types"
   },

@@ -38,6 +38,20 @@ npm run build
 - 不要提交 `.source` 标记文件；源标记写入 `.cache/source-markers`，构建会从 `dist` 移除 `.dev.vars` 与 `.source`。
 - `public/data` 的 JSON、`scripts/spec` 下的固定 spec、清单与固定快照归档是 source-of-truth，按当前 P0-A2 设计继续提交；其余大体积/可再生产物不入库。
 
+### 提交守卫（pre-commit + CI）
+
+上述策略由 `scripts/lib/resourceGuard.ts` 代码化执行，入口是 `npm run guard:resources`：
+
+- 拒绝 `public/img/`、`public/tiles-aerial/`、`dist/`、`.cache/` 下的文件，拒绝 PMTiles/图片/音视频/字体等二进制扩展名（大小写不敏感），拒绝任何严格大于 1 MiB 的单个文件（恰好 1 MiB 允许）。
+- 白名单先于所有规则判断：`public/data/**/*.json`、`scripts/spec/asset-manifest.json`、`scripts/spec/gtavimap-2026-12-16.zip`、`public/favicon.svg`。
+- 启用本地 pre-commit 钩子（只检查暂存文件）：
+
+```sh
+git config core.hooksPath .githooks
+```
+
+- CI 在 `npm ci` 之前运行 `npm run guard:resources`，检查全部已跟踪文件。
+
 ### 刷新与校验
 
 - 生成/刷新数据：`npm run data`（需要网络与 `.cache`）。
@@ -63,6 +77,7 @@ gh workflow run data-refresh.yml --ref main
 - [ ] `npm test` 通过。
 - [ ] `npm run build` 通过。
 - [ ] 涉及资源/清单时 `npm run assets:verify` 通过。
+- [ ] `npm run guard:resources` 通过（或已用 `git config core.hooksPath .githooks` 启用 pre-commit 钩子）。
 - [ ] 未提交 `public/img`、`public/tiles-aerial`、PMTiles 归档或 `.source` 等生成/大型资源（仓库不存储这类资源）。
 - [ ] 未提交 `.dev.vars`、密钥或本地缓存。
 - [ ] 变更了 `public/data` 或 `scripts/spec/asset-manifest.json` 时，已从 `main` 触发 Data Refresh 并确认缓存保存成功。
