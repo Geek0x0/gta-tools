@@ -105,6 +105,39 @@ it("keeps catalog-only, world-pickup, and mislocated rows out of game shop buys"
     expect(overlay.weapons[id].kind).not.toBe("buy");
     expect(overlay.weapons[id].confidence).not.toBe("game");
   }
-  expect(overlay.weapons.weaponkit_pistol_polymer_reward_s4s_01.whereZh).toContain("仓库区");
+  expect(overlay.weapons.weaponkit_pistol_polymer_reward_s4s_01.whereZh).toContain("大围栏");
+  expect(overlay.weapons.weaponkit_pistol_polymer_reward_s4s_01.whereZh).not.toContain("仓库区");
   expect(overlay.weapons.weaponkit_pistol_polymer_reward_s4s_01.whereZh).not.toContain("珍珠区");
+});
+
+it("uses store and canonical district names in every buy location", () => {
+  const overlay = parseWeaponAcquisition(JSON.parse(readFileSync(new URL("../spec/weapons-acquisition.json", import.meta.url), "utf8")));
+  const places = JSON.parse(readFileSync(new URL("../../public/data/places.json", import.meta.url), "utf8")) as {
+    points: { a?: string }[];
+  };
+  const areas = new Set(
+    places.points.flatMap((point) => (point.a || "").split(" · ").map((part) => part.trim())).filter(Boolean),
+  );
+  const buys = Object.entries(overlay.weapons).filter(([, entry]) => entry.kind === "buy");
+  expect(buys).toHaveLength(88);
+  for (const [id, entry] of buys) {
+    expect(entry.whereZh, id).toContain("有售");
+    expect(entry.whereZh, id).not.toContain("Variants");
+    if (entry.whereZh.includes("Ammu-Nation")) continue;
+    expect([...areas].some((area) => entry.whereZh.includes(area)), id).toBe(true);
+    expect(entry.whereZh, id).toMatch(/（[^）]+）有售。$/);
+  }
+  const featured = buys.filter(([id]) => id.endsWith("_shop_featured_01"));
+  expect(featured).toHaveLength(28);
+  expect(featured.every(([, entry]) => entry.whereZh !== "Variants 货架有售。")).toBe(true);
+  for (const [, entry] of Object.entries(overlay.weapons)) {
+    expect(entry.whereZh).not.toContain("仓库区");
+  }
+});
+
+it("states both the keypad door code and the safe code for the Balsero reward", () => {
+  const overlay = parseWeaponAcquisition(JSON.parse(readFileSync(new URL("../spec/weapons-acquisition.json", import.meta.url), "utf8")));
+  const whereZh = overlay.weapons.weaponkit_pistol_fiftycal_reward_puzzbew_01.whereZh;
+  expect(whereZh).toContain("789987");
+  expect(whereZh).toContain("031462");
 });

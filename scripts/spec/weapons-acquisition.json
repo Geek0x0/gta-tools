@@ -719,7 +719,7 @@
       "kind": "buy",
       "price": 1160,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在兰托礁岛的查克钓猎（Chuck's Tackle & Shot）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -798,7 +798,7 @@
       "kind": "taken",
       "price": null,
       "unlock": "无",
-      "whereZh": "在巴尔塞罗黑色雄鹰商店以西的仓库内，输入密码 789987 打开北角办公室保险箱取得。",
+      "whereZh": "在巴尔塞罗黑色雄鹰商店以西的仓库内，先用密码 789987 打开密码门，再输入保险箱密码 031462，取得北角办公室内的武器。",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
         "https://neoncoast.org/unique-weapons"
@@ -809,7 +809,7 @@
       "kind": "buy",
       "price": 1470,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在哈姆雷特的火力倾销（Big Shots）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -843,7 +843,7 @@
       "kind": "buy",
       "price": 2050,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在巴尔塞罗的黑色雄鹰（Black Eagle）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -899,7 +899,7 @@
       "kind": "found",
       "price": null,
       "unlock": "无",
-      "whereZh": "在仓库区 Sound4Sound 录音室抢劫地点的西南侧小储藏室内找到。",
+      "whereZh": "在大围栏 Sound4Sound 录音室抢劫地点的西南侧小储藏室内找到。",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
         "https://neoncoast.org/unique-weapons"
@@ -922,7 +922,7 @@
       "kind": "buy",
       "price": 2210,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在哈姆雷特的火力倾销（Big Shots）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -934,7 +934,7 @@
       "kind": "found",
       "price": null,
       "unlock": "完成第5章「Operation Savage Glory」",
-      "whereZh": "完成第5章「Operation Savage Glory」后，回到仓库区 Raul 的策划室上层，在 Raul 的眼镜旁找到。",
+      "whereZh": "完成第5章「Operation Savage Glory」后，回到大围栏 Raul 的策划室上层，在 Raul 的眼镜旁找到。",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
         "https://neoncoast.org/unique-weapons"
@@ -1023,7 +1023,7 @@
       "kind": "buy",
       "price": 4410,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在市中心的极速探查（Quickscope）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1046,7 +1046,7 @@
       "kind": "buy",
       "price": 2260,
       "unlock": "需要《GTA VI》终极版",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在安柏西亚的比夫枪行（Biff's Gun Supply）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1103,7 +1103,7 @@
       "kind": "buy",
       "price": 1260,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在大围栏的铁与木（Iron & Oak）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1137,7 +1137,7 @@
       "kind": "buy",
       "price": 3780,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在南区的菲尔武装国度（Phil's Ammu-Nation）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1160,7 +1160,7 @@
       "kind": "buy",
       "price": 3680,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在大围栏的铁与木（Iron & Oak）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1228,7 +1228,7 @@
       "kind": "buy",
       "price": 2520,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在巴尔塞罗的杰克逊军火（Jackson Firearms）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1273,7 +1273,7 @@
       "kind": "buy",
       "price": 2310,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在萨尔顿的罪恶城军火（Vice City Firearms）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1307,7 +1307,7 @@
       "kind": "buy",
       "price": 1730,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在特科斯塔的枪支弹药（Tequesta Guns & Ammo）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1374,7 +1374,7 @@
       "kind": "buy",
       "price": 2840,
       "unlock": "获得格里芬靶场全部18枚金牌",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在伦纳德郡的格里芬靶场（Griffin Shooting Range）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1419,7 +1419,7 @@
       "kind": "buy",
       "price": 2990,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在卡普里的伍德哈奇（Woodhatch）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1442,7 +1442,7 @@
       "kind": "buy",
       "price": 1470,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在贝尔镇的战术枪支专营店（Tactical Outlet Guns）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1454,7 +1454,7 @@
       "kind": "buy",
       "price": 1790,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在盖尔霍恩港的典当与枪械（Pawn & Gun）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1511,7 +1511,7 @@
       "kind": "buy",
       "price": 5930,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在岩脊区的罪恶城枪支与典当（Vice City Gun & Pawn）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1534,7 +1534,7 @@
       "kind": "buy",
       "price": 2420,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在盖尔霍恩港的盖尔霍恩户外（Gellhorn Outfitters）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1546,7 +1546,7 @@
       "kind": "buy",
       "price": 2780,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在珍珠区的捷诺典当行（Zenon's Pawn Shop）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1581,7 +1581,7 @@
       "kind": "buy",
       "price": 4830,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在巴尔塞罗的黑色雄鹰商店（Black Eagle）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1604,7 +1604,7 @@
       "kind": "buy",
       "price": 2630,
       "unlock": "获得罗杰斯牧场全部24枚金牌",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在盖尔霍恩港附近的罗杰斯牧场（Rodgers Ranch）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1616,7 +1616,7 @@
       "kind": "buy",
       "price": 3570,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在小古巴的马尔特斯典当行（Martez Empeños）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1695,7 +1695,7 @@
       "kind": "buy",
       "price": 5150,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在罪恶海滩的威望军火（Prestige Firearms）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1718,7 +1718,7 @@
       "kind": "buy",
       "price": 3050,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在南区的菲尔武装国度（Phil's Ammu-Nation）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1841,7 +1841,7 @@
       "kind": "buy",
       "price": 2000,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在沃森湾的千枪万弹！（Guns Aplenty!）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1897,7 +1897,7 @@
       "kind": "buy",
       "price": 3890,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在鲁莫科斯郡卡拉加水库附近的小拉斯蒂·威利斯狩猎用品（Rusty Willis Jr）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -1988,7 +1988,7 @@
       "kind": "buy",
       "price": 1890,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在南风的烈火枪行（Barrage Gun Supply）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
@@ -2033,7 +2033,7 @@
       "kind": "buy",
       "price": 2940,
       "unlock": "无",
-      "whereZh": "Variants 货架有售。",
+      "whereZh": "在马里亚纳郡大松树的理查森狩猎用品（Richardson Hunting Supplies）有售。",
       "sources": [
         "game:shop_items",
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
