@@ -63,6 +63,15 @@ it("enforces game confidence and game:shop_items pairing", () => {
   ).toThrow(/source/);
 });
 
+it("treats __proto__ weapon id as an own key during coverage", () => {
+  const raw = JSON.parse(
+    `{"snapshot":"s","weapons":{"w1":${JSON.stringify(valid)},"__proto__":${JSON.stringify(valid)}}}`,
+  );
+  const o = parseWeaponAcquisition(raw);
+  expect(Object.keys(o.weapons)).toContain("__proto__");
+  expect(() => validateWeaponAcquisitionCoverage(o, ["w1"])).toThrow(/extra: __proto__/);
+});
+
 it("wraps read errors with the file path", async () => {
   await expect(readWeaponAcquisition("/nonexistent-root")).rejects.toThrow(/scripts\/spec\/weapons-acquisition\.json/);
 });

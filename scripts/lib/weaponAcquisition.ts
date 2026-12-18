@@ -90,10 +90,9 @@ export function parseWeaponAcquisition(raw: unknown): WeaponAcquisitionOverlay {
     fail("snapshot", "snapshot must be a non-empty string");
   }
   if (!isPlainObject(weapons)) fail("weapons", "weapons must be an object");
-  const parsed: Record<string, WeaponAcquisition> = {};
-  for (const [id, entry] of Object.entries(weapons)) {
-    parsed[id] = parseEntry(id, entry);
-  }
+  const parsed = Object.fromEntries(
+    Object.entries(weapons).map(([id, entry]) => [id, parseEntry(id, entry)]),
+  );
   return { snapshot, weapons: parsed };
 }
 
