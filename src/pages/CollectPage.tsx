@@ -50,6 +50,12 @@ function Overview({ places }: { places: PlacesData }) {
         caption="已找到"
         progress={{ value: done, total }}
       />
+      <Link to="/platinum" className="row">
+        <div className="grow">
+          白金 100% 清单<div className="muted">自动统计 + 手动补录</div>
+        </div>
+        <span className="num">›</span>
+      </Link>
       {treasure.total > 0 && (
         <section>
           <SignHeading>寻宝进度</SignHeading>

@@ -15,6 +15,7 @@ const MapPage = lazy(() => import("./pages/MapPage").then((m) => ({ default: m.M
 const CatalogPage = lazy(() => import("./pages/CatalogPage").then((m) => ({ default: m.CatalogPage })));
 const CatalogHubPage = lazy(() => import("./pages/CatalogHubPage").then((m) => ({ default: m.CatalogHubPage })));
 const CollectPage = lazy(() => import("./pages/CollectPage").then((m) => ({ default: m.CollectPage })));
+const PlatinumPage = lazy(() => import("./pages/PlatinumPage").then((m) => ({ default: m.PlatinumPage })));
 const GuidePage = lazy(() => import("./pages/GuidePage").then((m) => ({ default: m.GuidePage })));
 const GuideStoryPage = lazy(() => import("./pages/GuideStoryPage").then((m) => ({ default: m.GuideStoryPage })));
 const GuideGangsPage = lazy(() => import("./pages/GuideGangsPage").then((m) => ({ default: m.GuideGangsPage })));
@@ -102,6 +103,7 @@ export function App() {
             <Route path="/map" element={<MapPage />} />
             <Route path="/collect" element={<CollectPage />} />
             <Route path="/collect/:categoryId" element={<CollectPage />} />
+            <Route path="/platinum" element={<PlatinumPage />} />
             <Route path="/guide" element={<GuidePage />} />
             <Route path="/guide/story" element={<GuideStoryPage />} />
             <Route path="/guide/gangs" element={<GuideGangsPage />} />
