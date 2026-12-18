@@ -56,12 +56,17 @@ jobs:
       - name: Smoke deployed app
         id: smoke
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: npm run smoke
+        run: |
+          for attempt in 1 2 3; do
+            npm run smoke && exit 0
+            if [ "$attempt" -lt 3 ]; then sleep 5; fi
+          done
+          exit 1
         env:
           SMOKE_BASE_URL: https://gta-tools.kody-shi.workers.dev
 
       - name: Roll back on smoke failure
-        if: steps.smoke.outcome == 'failure'
+        if: failure() && steps.smoke.outcome == 'failure'
         run: npx wrangler rollback --yes
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -101,10 +101,12 @@ describe("CI workflows", () => {
     const smokeStep = step(ci, "id: smoke");
     expect(smokeStep).toContain(MAIN_ONLY);
     expect(smokeStep).toContain("npm run smoke");
+    expect(smokeStep).toContain("for attempt in 1 2 3");
+    expect(smokeStep).toContain("sleep 5");
     expect(smokeStep).toContain("SMOKE_BASE_URL: https://gta-tools.kody-shi.workers.dev");
 
     const rollbackStep = step(ci, "npx wrangler rollback --yes");
-    expect(rollbackStep).toContain("if: steps.smoke.outcome == 'failure'");
+    expect(rollbackStep).toContain("if: failure() && steps.smoke.outcome == 'failure'");
     expect(rollbackStep).toContain("CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}");
     expect(rollbackStep).toContain("CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}");
 
