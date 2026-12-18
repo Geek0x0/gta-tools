@@ -47,4 +47,16 @@ describe("vice atlas source", () => {
     expect(data.vehicles.filter((v) => v.pic).length).toBe(593);
     expect(data.vehicles.find((v) => v.id === "street-surfer")?.pic).toBeUndefined();
   });
+
+  it("preserves source-shaped realModel metadata with string sources", () => {
+    const data = buildViceAtlasVehicles(snapshot);
+    const volatus = data.vehicles.find((v) => v.id === "atlantic-volatus");
+    expect(volatus?.realModel?.name).toBe("Airbus Helicopters H160");
+    expect(volatus?.realModel?.sources).toBe("a");
+    const allSources = data.vehicles.flatMap((v) =>
+      v.realModel?.sources === undefined ? [] : [v.realModel.sources],
+    );
+    expect(allSources).toHaveLength(275);
+    expect(allSources.every((s) => typeof s === "string" || Array.isArray(s))).toBe(true);
+  });
 });

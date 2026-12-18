@@ -215,7 +215,7 @@ export interface Vehicle {
     name: string;
     zh?: string;
     aliases?: string[];
-    sources?: string[];
+    sources?: string | string[];
     disputed?: boolean;
     path?: string;
     [key: string]: unknown;
