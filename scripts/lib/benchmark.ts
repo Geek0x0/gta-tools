@@ -338,3 +338,193 @@ export function buildBenchmarkRows(spec: BenchmarkSpec, counts: OursCounts): Ben
 
   return rows;
 }
+
+const VERDICT_LABELS: Record<Verdict, string> = {
+  match: "一致",
+  gap: "差距",
+  "different-scope": "口径不同",
+  unreproducible: "无法复现",
+};
+
+const FEATURE_STATUS_LABELS: Record<BenchmarkFeature["status"], string> = {
+  has: "有",
+  partial: "部分",
+  none: "无",
+};
+
+function formatCount(value: number): string {
+  return value.toLocaleString("en-US");
+}
+
+function escapeCell(text: string): string {
+  return text.replace(/\r\n|\r|\n/g, " ").replace(/\|/g, "\\|");
+}
+
+function metricHeading(metric: BenchmarkMetric): string {
+  const label = escapeCell(metric.label);
+  return metric.unit === "" ? label : `${label}（${escapeCell(metric.unit)}）`;
+}
+
+function renderEvidenceSection(spec: BenchmarkSpec): string[] {
+  const lines = ["## 证据与方法", ""];
+
+  lines.push("方法：", "");
+  if (spec.method.length === 0) lines.push("- （无）");
+  for (const item of spec.method) lines.push(`- ${escapeCell(item)}`);
+
+  lines.push("", "限制：", "");
+  if (spec.limits.length === 0) lines.push("- （无）");
+  for (const item of spec.limits) lines.push(`- ${escapeCell(item)}`);
+
+  lines.push("", "证据：", "");
+  for (const tool of spec.tools) {
+    for (const url of tool.evidence) {
+      lines.push(`- ${escapeCell(tool.name)}：${escapeCell(url)}`);
+    }
+  }
+
+  return lines;
+}
+
+function renderCountTable(rows: BenchmarkRow[]): string[] {
+  const lines = [
+    "## 计数差集",
+    "",
+    "| 工具 | 指标 | 竞品 | 我方 | 差 | 结论 | 依据 |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+  ];
+
+  if (rows.length === 0) {
+    lines.push("| （无） | — | — | — | — | — | — |");
+    return lines;
+  }
+
+  for (const row of rows) {
+    const delta = row.delta === null ? "—" : formatCount(row.delta);
+    lines.push(
+      `| ${escapeCell(row.toolName)} | ${metricHeading(row.metric)} | ${formatCount(row.metric.competitor)} | ${formatCount(row.ours)} | ${delta} | ${VERDICT_LABELS[row.metric.verdict]} | ${escapeCell(row.metric.verdictNote)} |`,
+    );
+  }
+
+  return lines;
+}
+
+function renderCandidateSection(rows: BenchmarkRow[]): string[] | null {
+  const withCandidates = rows.filter((row) => row.candidates.length > 0);
+  if (withCandidates.length === 0) return null;
+
+  const lines = [
+    "## 规模口径候选",
+    "",
+    "| 指标 | 口径 | 数量 |",
+    "| --- | --- | --- |",
+  ];
+
+  for (const row of withCandidates) {
+    for (const candidate of row.candidates) {
+      lines.push(
+        `| ${metricHeading(row.metric)} | ${escapeCell(candidate.label)} | ${formatCount(candidate.count)} |`,
+      );
+    }
+  }
+
+  return lines;
+}
+
+interface FeatureRow {
+  label: string;
+  cells: string[];
+}
+
+function buildFeatureRows(spec: BenchmarkSpec): FeatureRow[] {
+  const statusByToolAndFeature = new Map<string, BenchmarkFeature["status"]>();
+  const labelById = new Map<string, string>();
+  const order: string[] = [];
+
+  for (const feature of spec.features) {
+    statusByToolAndFeature.set(`${feature.toolId}\0${feature.id}`, feature.status);
+    if (!labelById.has(feature.id)) {
+      labelById.set(feature.id, feature.label);
+      order.push(feature.id);
+    }
+  }
+
+  return order.map((id) => ({
+    label: labelById.get(id) ?? id,
+    cells: spec.tools.map((tool) => {
+      const status = statusByToolAndFeature.get(`${tool.id}\0${id}`);
+      return status === undefined ? "—" : FEATURE_STATUS_LABELS[status];
+    }),
+  }));
+}
+
+function renderFeatureSection(spec: BenchmarkSpec): string[] {
+  const featureRows = buildFeatureRows(spec);
+  const header = ["功能", ...spec.tools.map((tool) => escapeCell(tool.name))];
+  const lines = [
+    "## 功能差集",
+    "",
+    `| ${header.join(" | ")} |`,
+    `| ${header.map(() => "---").join(" | ")} |`,
+  ];
+
+  if (featureRows.length === 0) {
+    lines.push(`| （无） |${spec.tools.map(() => " — |").join("")}`);
+    return lines;
+  }
+
+  for (const featureRow of featureRows) {
+    lines.push(`| ${escapeCell(featureRow.label)} | ${featureRow.cells.join(" | ")} |`);
+  }
+
+  return lines;
+}
+
+function renderListSection(title: string, items: string[]): string[] {
+  const lines = [title, ""];
+  if (items.length === 0) lines.push("- （无）");
+  for (const item of items) lines.push(`- ${item}`);
+  return lines;
+}
+
+export function renderBenchmarkReport(
+  spec: BenchmarkSpec,
+  rows: BenchmarkRow[],
+  meta: { placesSnapshot: string; progressSnapshot: string },
+): string {
+  const lines: string[] = [
+    `# 竞品数据差集报告（${escapeCell(spec.collectedAt)}）`,
+    "",
+    ...renderEvidenceSection(spec),
+    "",
+    ...renderCountTable(rows),
+  ];
+
+  const candidateSection = renderCandidateSection(rows);
+  if (candidateSection !== null) lines.push("", ...candidateSection);
+
+  lines.push(
+    "",
+    ...renderFeatureSection(spec),
+    "",
+    ...renderListSection(
+      "## 字段缺口",
+      spec.fieldGaps.map((gap) => `${escapeCell(gap.label)}：${escapeCell(gap.detail)}`),
+    ),
+    "",
+    ...renderListSection(
+      "## 可取证改进",
+      spec.remediations.map(
+        (remediation) =>
+          `${escapeCell(remediation.gap)}：${escapeCell(remediation.suggestion)}（来源：${escapeCell(remediation.source)}）`,
+      ),
+    ),
+    "",
+    "## 复现",
+    "",
+    "- `npm run bench`",
+    `- places snapshot ${escapeCell(meta.placesSnapshot)}, progress snapshot ${escapeCell(meta.progressSnapshot)}`,
+  );
+
+  return `${lines.join("\n")}\n`;
+}

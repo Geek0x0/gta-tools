@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { PlacesData, ProgressIndexData } from "../../src/data/types.ts";
-import { buildBenchmarkRows, parseBenchmarkSpec, resolveOursCount, summarizePlaces } from "./benchmark.ts";
+import {
+  buildBenchmarkRows,
+  parseBenchmarkSpec,
+  renderBenchmarkReport,
+  resolveOursCount,
+  summarizePlaces,
+} from "./benchmark.ts";
 
 const tool = {
   id: "t", name: "T", evidence: ["https://example.com"],
@@ -93,5 +99,33 @@ describe("buildBenchmarkRows", () => {
     expect(rows[0].delta).toBe(339);
     expect(rows[1].ours).toBe(373);
     expect(rows[1].delta).toBeNull();
+  });
+});
+
+describe("renderBenchmarkReport", () => {
+  it("renders every section and escapes table pipes", () => {
+    const spec = parseBenchmarkSpec({
+      collectedAt: "2026-12-17",
+      method: ["海报"], limits: ["未解包"],
+      tools: [{ id: "t", name: "T", evidence: ["https://e"], metrics: [
+        { id: "m", label: "保险箱", competitor: 407, unit: "处", ours: { kind: "trackable" },
+          verdict: "unreproducible", verdictNote: "a|b" },
+      ] }],
+      features: [{ id: "f", label: "搜索", toolId: "t", status: "has" }],
+      fieldGaps: [{ label: "密码", detail: "在描述里" }],
+      remediations: [{ gap: "保险箱", suggestion: "不导入", source: "s" }],
+    });
+    const md = renderBenchmarkReport(spec, buildBenchmarkRows(spec, {
+      snapshot: "2026-12-16", categoryCounts: {}, groupCounts: {}, trackable: 2506, points: 20342,
+    }), { placesSnapshot: "2026-12-16", progressSnapshot: "2026-12-16" });
+    expect(md).toContain("# 竞品数据差集报告（2026-12-17）");
+    expect(md).toContain("## 证据与方法");
+    expect(md).toContain("## 计数差集");
+    expect(md).toContain("## 功能差集");
+    expect(md).toContain("## 字段缺口");
+    expect(md).toContain("## 可取证改进");
+    expect(md).toContain("2,506");
+    expect(md).toContain("a\\|b");
+    expect(md).toContain("npm run bench");
   });
 });
