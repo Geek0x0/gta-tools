@@ -6,6 +6,10 @@ export interface PlacesSpec {
   gtavimapSnapshot: string;
   groups: { id: string; en?: string; zh?: string; color: string; defaultOn: boolean }[];
   landmarkCategories: Record<string, string>;
+  /** Categories the map should let players tick even when the dataset marks them non-collectible. */
+  trackCategories?: string[];
+  /** Categories making up the treasure-hunt set; `groups` pull in every category of a group. */
+  treasure?: { groups?: string[]; categories?: string[] };
 }
 
 export type Locale = Record<string, string>;
@@ -118,6 +122,11 @@ export function buildPlaces(input: {
     }
   }
 
+  const trackSet = new Set(spec.trackCategories ?? []);
+  for (const id of trackSet) {
+    if (!cats.has(id)) throw new Error(`unknown track category ${JSON.stringify(id)}`);
+  }
+
   const groups = new Map<string, PlaceGroup>();
   for (const g of spec.groups) {
     groups.set(g.id, { id: g.id, en: "", zh: "", color: g.color, defaultOn: g.defaultOn, categories: [] });
@@ -131,7 +140,13 @@ export function buildPlaces(input: {
     const cen = lookup(EN, `base.${c.i18nKey}.name`);
     if (!cen) throw new Error(`no name for category ${ck}`);
     const czh = lookup(ZH, `base.${c.i18nKey}.name`) || cen;
-    const category: PlaceCategory = { id: ck, en: cen, zh: czh, count: c.markers.length, track: c.collectible };
+    const category: PlaceCategory = {
+      id: ck,
+      en: cen,
+      zh: czh,
+      count: c.markers.length,
+      track: c.collectible || trackSet.has(ck),
+    };
     if (c.hidden) category.hidden = true;
     group.categories.push(category);
 
@@ -205,9 +220,30 @@ export function buildPlaces(input: {
     }
   }
 
-  return {
+  let treasureCategories: string[] | undefined;
+  if (spec.treasure) {
+    const all = new Map<string, PlaceCategory>();
+    for (const g of groups.values()) for (const c of g.categories) all.set(c.id, c);
+    const ids = new Set<string>();
+    for (const gid of spec.treasure.groups ?? []) {
+      const g = groups.get(gid);
+      if (!g) throw new Error(`unknown treasure group ${JSON.stringify(gid)}`);
+      for (const c of g.categories) ids.add(c.id);
+    }
+    for (const id of spec.treasure.categories ?? []) ids.add(id);
+    for (const id of ids) {
+      const c = all.get(id);
+      if (!c) throw new Error(`unknown treasure category ${JSON.stringify(id)}`);
+      if (!c.track || c.hidden) throw new Error(`treasure category ${JSON.stringify(id)} is not trackable`);
+    }
+    treasureCategories = [...ids].sort();
+  }
+
+  const places: PlacesData = {
     snapshot: spec.gtavimapSnapshot,
     groups: [...groups.values()].filter((g) => g.categories.length > 0),
     points,
   };
+  if (treasureCategories) places.treasureCategories = treasureCategories;
+  return places;
 }

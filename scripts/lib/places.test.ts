@@ -31,6 +31,9 @@ const en = {
   "base.empty.name": "Empty",
   "base.shards.name": "Shards",
   "base.shards.marker_name": "Shard",
+  "base.doors.name": "Doors",
+  "base.cards.name": "Cards",
+  "base.stunts.name": "Stunts",
   "base.cat_b.name": "Category B",
   "base.own.name": "Own Name",
   "base.sj.name": "Stunt Jump",
@@ -43,6 +46,9 @@ const zh = {
   "base.exploration.name": "探索",
   "base.vehicles.name": "载具",
   "base.shards.name": "碎片",
+  "base.doors.name": "门",
+  "base.cards.name": "卡牌",
+  "base.stunts.name": "特技",
   "base.own.name": "自有名称",
   "base.stuff.desc": "中文描述",
   "base.lbl.zh": "中文挑战",
@@ -81,6 +87,27 @@ const shards: RawDatasetCategory = {
       checklist: [{ items: [{ labelI18nKey: "base.lbl.zh" }, { label: "Plain label" }, {}] }],
     },
   ],
+};
+
+const doors: RawDatasetCategory = {
+  key: "doors",
+  group: "exploration",
+  collectible: false,
+  markers: [{ key: "d1", x: 10, y: 10 }],
+};
+
+const cards: RawDatasetCategory = {
+  key: "cards",
+  group: "exploration",
+  collectible: false,
+  markers: [{ key: "c1", x: 20, y: 20 }],
+};
+
+const stunts: RawDatasetCategory = {
+  key: "stunts",
+  group: "exploration",
+  collectible: false,
+  markers: [{ key: "s1", x: 30, y: 30 }],
 };
 
 describe("buildPlaces", () => {
@@ -192,6 +219,64 @@ describe("buildPlaces", () => {
     expect(() =>
       run([[{ key: "x", group: "exploration", markers: [{ key: "m", x: 0, y: 0 }] }]]),
     ).toThrow(/no name for category/);
+  });
+
+  it("force-tracks categories listed in the spec", () => {
+    const places = buildPlaces({
+      datasets: [[doors, shards]],
+      landmarks,
+      en,
+      zh,
+      spec: { ...spec, trackCategories: ["doors"] },
+      dict,
+    });
+    const cat = places.groups.flatMap((g) => g.categories).find((c) => c.id === "doors")!;
+    expect(cat.track).toBe(true);
+  });
+
+  it("rejects unknown track and treasure ids", () => {
+    expect(() =>
+      buildPlaces({ datasets: [[doors]], landmarks, en, zh, spec: { ...spec, trackCategories: ["nope"] }, dict }),
+    ).toThrow(/unknown track category "nope"/);
+    expect(() =>
+      buildPlaces({
+        datasets: [[shards]],
+        landmarks,
+        en,
+        zh,
+        spec: { ...spec, treasure: { categories: ["nope"] } },
+        dict,
+      }),
+    ).toThrow(/unknown treasure category "nope"/);
+  });
+
+  it("resolves treasure groups and categories into a sorted flat list", () => {
+    const places = buildPlaces({
+      datasets: [[shards, cards, stunts]],
+      landmarks,
+      en,
+      zh,
+      spec: {
+        ...spec,
+        trackCategories: ["cards", "stunts"],
+        treasure: { groups: ["exploration"], categories: ["stunts"] },
+      },
+      dict,
+    });
+    expect(places.treasureCategories).toEqual(["cards", "shards", "stunts"]);
+  });
+
+  it("rejects treasure categories that are not trackable", () => {
+    expect(() =>
+      buildPlaces({
+        datasets: [[doors]],
+        landmarks,
+        en,
+        zh,
+        spec: { ...spec, treasure: { categories: ["doors"] } },
+        dict,
+      }),
+    ).toThrow(/treasure category "doors" is not trackable/);
   });
 });
 

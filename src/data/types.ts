@@ -7,6 +7,8 @@ export interface PlacesData {
   snapshot: string;
   groups: PlaceGroup[];
   points: PlacePoint[];
+  /** Category ids that make up the treasure-hunt set, sorted. */
+  treasureCategories?: string[];
 }
 
 export interface PlaceGroup {
