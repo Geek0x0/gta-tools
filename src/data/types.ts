@@ -297,6 +297,28 @@ export interface Weapon {
   g: string;
   /** Ratings 0-10 in the order of `weapons.ratingKeys`; null when the game lists none. */
   r: number[] | null;
+  /** Acquisition details from scripts/spec/weapons-acquisition.json. */
+  acq?: WeaponAcquisition;
+}
+
+export type WeaponAcquisitionKind = "buy" | "found" | "taken" | "base" | "gift" | "mission";
+export type WeaponAcquisitionConfidence = "game" | "verified" | "single" | "curated";
+
+export interface WeaponAcquisition {
+  kind: WeaponAcquisitionKind;
+  price: number | null;
+  priceNote?: string;
+  unlock: string;
+  whereZh: string;
+  /** https://… URLs or the token game:shop_items. */
+  sources: string[];
+  confidence: WeaponAcquisitionConfidence;
+  missable?: boolean;
+}
+
+export interface WeaponAcquisitionOverlay {
+  snapshot: string;
+  weapons: Record<string, WeaponAcquisition>;
 }
 
 export interface Equipment {

@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { parseWeaponAcquisition, readWeaponAcquisition, validateWeaponAcquisitionCoverage } from "./weaponAcquisition.ts";
+
+const valid = {
+  kind: "buy", price: 550, priceNote: null, unlock: "无",
+  whereZh: "各 Ammu-Nation 均有售。",
+  sources: ["https://example.com/weapons"], confidence: "verified",
+};
+
+it("accepts a valid overlay", () => {
+  const o = parseWeaponAcquisition({ snapshot: "2026-12-18", weapons: { w1: valid } });
+  expect(o.weapons.w1.price).toBe(550);
+  const game = parseWeaponAcquisition({
+    snapshot: "s",
+    weapons: { w1: { ...valid, sources: ["game:shop_items"], confidence: "game", missable: true } },
+  });
+  expect(game.weapons.w1).toMatchObject({ confidence: "game", missable: true });
+});
+
+it.each([
+  ["missing id", {}, ["w1"]],
+  ["extra id", { w1: valid, w2: valid }, ["w1"]],
+])("coverage rejects %s", (_name, weapons, ids) => {
+  expect(() => validateWeaponAcquisitionCoverage(parseWeaponAcquisition({ snapshot: "s", weapons }), ids)).toThrow();
+});
+
+it.each([
+  [{ ...valid, kind: "unknown" }, /kind/],
+  [{ ...valid, price: -1 }, /price/],
+  [{ ...valid, price: 1.5 }, /price/],
+  [{ ...valid, price: "550" }, /price/],
+  [{ ...valid, kind: "buy", price: null, priceNote: null }, /priceNote/],
+  [{ ...valid, unlock: " " }, /unlock/],
+  [{ ...valid, whereZh: "" }, /whereZh/],
+  [{ ...valid, sources: [] }, /sources/],
+  [{ ...valid, sources: ["http://example.com"] }, /https/],
+  [{ ...valid, sources: ["game:unknown"] }, /source/],
+  [{ ...valid, confidence: "maybe" }, /confidence/],
+  [{ ...valid, missable: "yes" }, /missable/],
+])("rejects invalid entry %o", (entry, pattern) => {
+  expect(() => parseWeaponAcquisition({ snapshot: "s", weapons: { w1: entry } })).toThrow(pattern);
+});
+
+it("accepts non-buy null price without note", () => {
+  const o = parseWeaponAcquisition({ snapshot: "s", weapons: { w1: { ...valid, kind: "base", price: null, priceNote: null } } });
+  expect(o.weapons.w1.price).toBeNull();
+});
+
+it("omits priceNote when null and rejects blank priceNote", () => {
+  const o = parseWeaponAcquisition({ snapshot: "s", weapons: { w1: valid } });
+  expect("priceNote" in o.weapons.w1).toBe(false);
+  expect(() =>
+    parseWeaponAcquisition({ snapshot: "s", weapons: { w1: { ...valid, priceNote: " " } } }),
+  ).toThrow(/priceNote/);
+});
+
+it("enforces game confidence and game:shop_items pairing", () => {
+  expect(() =>
+    parseWeaponAcquisition({ snapshot: "s", weapons: { w1: { ...valid, sources: ["game:shop_items"] } } }),
+  ).toThrow(/confidence/);
+  expect(() =>
+    parseWeaponAcquisition({ snapshot: "s", weapons: { w1: { ...valid, confidence: "game" } } }),
+  ).toThrow(/source/);
+});
+
+it("wraps read errors with the file path", async () => {
+  await expect(readWeaponAcquisition("/nonexistent-root")).rejects.toThrow(/scripts\/spec\/weapons-acquisition\.json/);
+});
