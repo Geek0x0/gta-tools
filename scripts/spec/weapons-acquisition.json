@@ -7,7 +7,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -17,7 +18,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -27,7 +29,8 @@
       "unlock": "需要银行账户",
       "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -37,7 +40,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -47,7 +51,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -57,7 +62,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -67,7 +73,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -77,7 +84,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -87,7 +95,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Revolvers 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -97,7 +106,8 @@
       "unlock": "先购买2把其他武器",
       "whereZh": "Ammu-Nation / Sidearms（Revolvers 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -107,7 +117,8 @@
       "unlock": "先购买4把其他武器",
       "whereZh": "Ammu-Nation / Sidearms（Revolvers 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -117,7 +128,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Revolvers 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -127,7 +139,8 @@
       "unlock": "先购买8把其他武器",
       "whereZh": "Ammu-Nation / Longarms（Submachine Guns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -137,7 +150,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Submachine Guns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -147,7 +161,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Submachine Guns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -157,7 +172,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Sidearms（Submachine Guns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -167,7 +183,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Submachine Guns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -177,7 +194,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Submachine Guns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -187,7 +205,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Submachine Guns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -197,7 +216,8 @@
       "unlock": "先购买13把其他武器",
       "whereZh": "Ammu-Nation / Longarms（Submachine Guns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -207,7 +227,8 @@
       "unlock": "先购买其他武器",
       "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -217,7 +238,8 @@
       "unlock": "完成第1章「Gear Up」",
       "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -227,7 +249,8 @@
       "unlock": "先购买其他武器",
       "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -237,7 +260,8 @@
       "unlock": "先购买其他武器",
       "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -247,7 +271,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -257,7 +282,8 @@
       "unlock": "需要银行账户",
       "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -267,7 +293,8 @@
       "unlock": "需要银行账户",
       "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -277,7 +304,8 @@
       "unlock": "先购买其他武器",
       "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -287,7 +315,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -297,7 +326,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -307,7 +337,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -317,7 +348,8 @@
       "unlock": "先购买2把其他武器",
       "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -327,7 +359,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -337,7 +370,8 @@
       "unlock": "需要银行账户",
       "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -347,7 +381,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -357,7 +392,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -367,7 +403,8 @@
       "unlock": "先购买2把其他武器",
       "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -377,7 +414,8 @@
       "unlock": "完成 Bret Vogel 的第一组狩猎委托",
       "whereZh": "Ammu-Nation / Longarms（Small Game Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -387,7 +425,8 @@
       "unlock": "先购买4把其他武器",
       "whereZh": "Ammu-Nation / Longarms（Tactical Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -397,7 +436,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Tactical Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -407,7 +447,8 @@
       "unlock": "需要银行账户",
       "whereZh": "Ammu-Nation / Longarms（Tactical Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -417,7 +458,8 @@
       "unlock": "在所有射击场获得金牌",
       "whereZh": "Ammu-Nation / Longarms（Tactical Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -427,7 +469,8 @@
       "unlock": "先购买8把其他武器",
       "whereZh": "Ammu-Nation / Longarms（Sniper Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -437,7 +480,8 @@
       "unlock": "先购买2把其他武器",
       "whereZh": "Ammu-Nation / Longarms（Sniper Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -447,7 +491,8 @@
       "unlock": "完成 Bret Vogel 的第9个狩猎委托",
       "whereZh": "Ammu-Nation / Longarms（Sniper Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -457,7 +502,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Sniper Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -467,7 +513,8 @@
       "unlock": "先购买13把其他武器",
       "whereZh": "Ammu-Nation / Longarms（Sniper Rifles 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -477,7 +524,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Machine Guns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -487,7 +535,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Machine Guns 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -497,7 +546,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Longarms（Launchers 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -507,7 +557,8 @@
       "unlock": "先购买其他武器",
       "whereZh": "Ammu-Nation / Longarms（Launchers 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -517,7 +568,8 @@
       "unlock": "先购买其他武器",
       "whereZh": "Ammu-Nation / Longarms（Launchers 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -527,7 +579,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation（Melee 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -537,7 +590,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Ammo & Equipment（Melee Weapons 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -553,14 +607,14 @@
       "confidence": "curated"
     },
     "weaponspec_melee_golfclub_default": {
-      "kind": "buy",
-      "price": 50,
+      "kind": "found",
+      "price": null,
       "unlock": "无",
-      "whereZh": "游戏商店目录有售。",
+      "whereZh": "可在 Key Lento 带高尔夫练习区的门廊下、车库或迷你高尔夫球场拾取；Ammu-Nation 不出售。",
       "sources": [
-        "game:shop_items"
+        "https://gta6guides.cc/weapons/golf-club/"
       ],
-      "confidence": "game"
+      "confidence": "curated"
     },
     "weaponspec_melee_knife_default": {
       "kind": "buy",
@@ -568,19 +622,21 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Ammo & Equipment（Melee Weapons 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
     "weaponspec_melee_machete_default": {
-      "kind": "buy",
-      "price": 50,
+      "kind": "base",
+      "price": null,
       "unlock": "无",
-      "whereZh": "游戏商店目录有售。",
+      "whereZh": "基础近战武器：可在世界中拾取或从敌人处获得；公开攻略未列出 Ammu-Nation 售价。",
       "sources": [
-        "game:shop_items"
+        "https://gta6guides.cc/weapons/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
-      "confidence": "game"
+      "confidence": "curated"
     },
     "weaponspec_melee_pipewrench_default": {
       "kind": "base",
@@ -594,14 +650,15 @@
       "confidence": "curated"
     },
     "weaponspec_melee_poolcue_default": {
-      "kind": "buy",
-      "price": 50,
+      "kind": "found",
+      "price": null,
       "unlock": "无",
-      "whereZh": "游戏商店目录有售。",
+      "whereZh": "可在世界中拾取；Ammu-Nation 不出售，公开攻略尚未标注固定刷新点。",
       "sources": [
-        "game:shop_items"
+        "https://gta6guides.cc/weapons/pool-cue/",
+        "https://gtadojo.com/weapons"
       ],
-      "confidence": "game"
+      "confidence": "curated"
     },
     "weaponspec_melee_knife_switchblade": {
       "kind": "buy",
@@ -609,7 +666,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation / Ammo & Equipment（Melee Weapons 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -619,7 +677,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation（Explosives 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -629,7 +688,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation（Explosives 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -639,7 +699,8 @@
       "unlock": "无",
       "whereZh": "Ammu-Nation（Explosives 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -649,7 +710,8 @@
       "unlock": "完成第3章「Credit Check」",
       "whereZh": "Ammu-Nation（Explosives 货架）有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -659,7 +721,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -747,7 +811,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -779,7 +845,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -831,7 +899,7 @@
       "kind": "found",
       "price": null,
       "unlock": "无",
-      "whereZh": "在珍珠区 Sound4Sound 录音室抢劫地点的西南侧小储藏室内找到。",
+      "whereZh": "在仓库区 Sound4Sound 录音室抢劫地点的西南侧小储藏室内找到。",
       "sources": [
         "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
         "https://neoncoast.org/unique-weapons"
@@ -856,7 +924,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -955,7 +1025,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -976,7 +1048,9 @@
       "unlock": "需要《GTA VI》终极版",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1031,7 +1105,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1063,7 +1139,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1084,7 +1162,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1150,7 +1230,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1193,7 +1275,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1225,7 +1309,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1290,7 +1376,9 @@
       "unlock": "获得格里芬靶场全部18枚金牌",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1333,7 +1421,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1354,7 +1444,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1364,7 +1456,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1419,7 +1513,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1440,7 +1536,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1450,7 +1548,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1483,7 +1583,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1504,7 +1606,9 @@
       "unlock": "获得罗杰斯牧场全部24枚金牌",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1514,7 +1618,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1591,7 +1697,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1612,7 +1720,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1733,7 +1843,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1787,19 +1899,23 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
     "weaponkit_sniper_hunter_adv_excon_secresdr3_01": {
-      "kind": "buy",
-      "price": 25,
-      "unlock": "看完罪恶海滩至华盛顿海滩的毒品交易彩蛋",
-      "whereZh": "Variants 货架有售。",
+      "kind": "found",
+      "price": null,
+      "unlock": "查看华盛顿海滩停车场/UFO 毒品交易彩蛋",
+      "whereZh": "查看华盛顿海滩停车场/UFO 相关毒品交易彩蛋后，通过梯子登上 Northside Ave 的 Aichi Condominiums 屋顶找到；Ammu-Nation 不出售。",
       "sources": [
-        "game:shop_items"
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons",
+        "https://gtadojo.com/weapons"
       ],
-      "confidence": "game"
+      "confidence": "curated"
     },
     "weaponkit_sniper_hunter_adv_ie_gunnt_01": {
       "kind": "taken",
@@ -1874,7 +1990,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },
@@ -1917,7 +2035,9 @@
       "unlock": "无",
       "whereZh": "Variants 货架有售。",
       "sources": [
-        "game:shop_items"
+        "game:shop_items",
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://gtafieldguide.com/guides/weapons"
       ],
       "confidence": "game"
     },

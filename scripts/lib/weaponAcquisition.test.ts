@@ -83,3 +83,28 @@ it("covers exactly the 192 committed weapons with valid entries", () => {
   expect(data.weapons).toHaveLength(192);
   validateWeaponAcquisitionCoverage(overlay, data.weapons.map((w) => w.id));
 });
+
+it("cites a public guide alongside every game-backed unlock claim", () => {
+  const overlay = parseWeaponAcquisition(JSON.parse(readFileSync(new URL("../spec/weapons-acquisition.json", import.meta.url), "utf8")));
+  for (const entry of Object.values(overlay.weapons)) {
+    if (entry.confidence === "game") {
+      expect(entry.sources.some((source) => source.startsWith("https://"))).toBe(true);
+    }
+  }
+});
+
+it("keeps catalog-only, world-pickup, and mislocated rows out of game shop buys", () => {
+  const overlay = parseWeaponAcquisition(JSON.parse(readFileSync(new URL("../spec/weapons-acquisition.json", import.meta.url), "utf8")));
+  for (const id of [
+    "weaponspec_melee_golfclub_default",
+    "weaponspec_melee_machete_default",
+    "weaponspec_melee_poolcue_default",
+    "weaponkit_sniper_hunter_adv_excon_secresdr3_01",
+  ]) {
+    expect(overlay.weapons[id]).toMatchObject({ price: null });
+    expect(overlay.weapons[id].kind).not.toBe("buy");
+    expect(overlay.weapons[id].confidence).not.toBe("game");
+  }
+  expect(overlay.weapons.weaponkit_pistol_polymer_reward_s4s_01.whereZh).toContain("仓库区");
+  expect(overlay.weapons.weaponkit_pistol_polymer_reward_s4s_01.whereZh).not.toContain("珍珠区");
+});
