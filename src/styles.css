@@ -265,6 +265,68 @@ button {
   text-align: center;
 }
 
+.first-run-tips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-small);
+  z-index: 900;
+}
+
+.first-run-tips ul {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.first-run-tips-dismiss {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.nav a.mobile-progress {
+  display: none;
+}
+
+@media (max-width: 899.98px) {
+  .nav a.mobile-progress {
+    display: flex;
+    flex: 0 0 auto;
+    padding: 0 8px;
+    color: var(--text);
+    letter-spacing: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (min-width: 900px) {
+  .first-run-tips {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(420px, calc(100vw - 48px));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+
 /* pages */
 
 .page {

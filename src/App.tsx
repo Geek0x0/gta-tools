@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router";
 import { Icon } from "./components/icons";
 import type { IconName } from "./components/icons";
+import { FirstRunTips } from "./components/FirstRunTips";
 import { Logo, Progress } from "./components/ui";
 import { loadProgressIndex, useAsync } from "./lib/data";
 import { getSessionStorage, readNavState, writeNavState } from "./lib/navState";
@@ -50,6 +51,18 @@ function RailProgress() {
       <Progress value={summary.found} total={summary.foundTotal} />
       <div className="muted rail-caption">已找到</div>
     </div>
+  );
+}
+
+function MobileProgress() {
+  const { found } = useProgress();
+  const { data: index } = useAsync(loadProgressIndex);
+  const summary = index ? summarizeProgress(found, [], index) : null;
+  if (!summary) return null;
+  return (
+    <Link to="/more" className="mobile-progress" aria-label="查看总进度">
+      总进度 {summary.found}/{summary.foundTotal}
+    </Link>
   );
 }
 
@@ -109,8 +122,10 @@ export function App() {
           </NavLink>
         ))}
         <RailProgress />
+        <MobileProgress />
       </nav>
       <StorageWarning />
+      <FirstRunTips />
       <main className="main" ref={mainRef}>
         <Routes>
           <Route path="/" element={<Navigate to="/map" replace />} />

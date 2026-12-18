@@ -1,11 +1,24 @@
 import { createElement } from "react";
 import { MemoryRouter } from "react-router";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { reset } from "./lib/store";
+import { reset, toggleFound } from "./lib/store";
+
+const dataMock = vi.hoisted(() => ({
+  useAsync: vi.fn(),
+}));
+
+vi.mock("./lib/data", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./lib/data")>();
+  return { ...actual, useAsync: dataMock.useAsync };
+});
 
 vi.mock("./pages/MapPage", () => ({ MapPage: () => null }));
+
+beforeEach(() => {
+  dataMock.useAsync.mockReturnValue({ data: null, error: false, loading: false, retry: vi.fn() });
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -37,5 +50,34 @@ describe("global storage warning", () => {
       createElement(MemoryRouter, { initialEntries: ["/more"] }, createElement(App)),
     );
     expect(recovered).not.toContain("进度仅保存在当前页面，刷新会丢失");
+  });
+});
+
+describe("mobile progress entry", () => {
+  it("renders a link to /more with the total progress and accessible label", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {},
+    });
+    reset();
+    toggleFound("f0");
+    dataMock.useAsync.mockReturnValue({
+      data: {
+        snapshot: "2026-12-16",
+        trackable: { a: ["f0", "f1"] },
+        ownable: [],
+      },
+      error: false,
+      loading: false,
+      retry: vi.fn(),
+    });
+
+    const html = renderToStaticMarkup(
+      createElement(MemoryRouter, { initialEntries: ["/more"] }, createElement(App)),
+    );
+    expect(html).toContain('class="mobile-progress"');
+    expect(html).toContain('href="/more"');
+    expect(html).toContain('aria-label="查看总进度"');
+    expect(html).toContain("总进度 1/2");
   });
 });
