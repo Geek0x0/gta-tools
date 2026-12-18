@@ -229,6 +229,20 @@ button {
   background: var(--band);
 }
 
+.storage-warning {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  z-index: 1200;
+  padding: 8px 16px;
+  background: rgba(40, 16, 24, 0.96);
+  border-top: 1px solid rgba(255, 107, 107, 0.4);
+  color: var(--danger);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
 /* pages */
 
 .page {
@@ -1841,6 +1855,11 @@ a.row-pin:focus-visible {
 
   .rail-caption {
     font-size: var(--fs-1);
+  }
+
+  .storage-warning {
+    left: 112px;
+    bottom: 0;
   }
 
   .nav a.brand {

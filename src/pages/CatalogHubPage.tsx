@@ -1,19 +1,25 @@
 import { HubHero, HubList, HubRow, PageHeader } from "../components/ui";
-import { loadAnimals, loadCatalog, loadStores, loadVehicles, loadWeapons, useAsync } from "../lib/data";
+import {
+  loadAnimals,
+  loadCatalog,
+  loadProgressIndex,
+  loadStores,
+  loadVehicles,
+  loadWeapons,
+  useAsync,
+} from "../lib/data";
+import { summarizeProgress } from "../lib/progress";
 import { useProgress } from "../lib/store";
 
 export function CatalogHubPage() {
   const { owned } = useProgress();
+  const { data: index } = useAsync(loadProgressIndex);
   const { data: catalog } = useAsync(loadCatalog);
   const { data: vehicles } = useAsync(loadVehicles);
   const { data: weapons } = useAsync(loadWeapons);
   const { data: animals } = useAsync(loadAnimals);
   const { data: stores } = useAsync(loadStores);
-  const total = catalog
-    ? catalog.clothing.reduce((n, c) => n + c.v.length, 0) +
-      catalog.barber.length +
-      catalog.tattoos.reduce((n, t) => n + t.v.length, 0)
-    : 0;
+  const summary = index ? summarizeProgress([], owned, index) : null;
   const rows: [string, string, string, number | undefined][] = [
     ["clothing", "服饰", "上装、下装、鞋类与配饰", catalog?.clothing.length],
     ["watches", "手表", "各品牌腕表", catalog?.clothing.filter((c) => c.sub === "watches").length],
@@ -30,12 +36,12 @@ export function CatalogHubPage() {
       <HubHero
         value={
           <>
-            {owned.length}
-            {total > 0 && <span className="hero-total">/{total}</span>}
+            {summary ? summary.owned : owned.length}
+            {summary && <span className="hero-total">/{summary.ownedTotal}</span>}
           </>
         }
         caption="已拥有"
-        progress={total > 0 ? { value: owned.length, total } : undefined}
+        progress={summary ? { value: summary.owned, total: summary.ownedTotal } : undefined}
       />
       <HubList>
         {rows.map(([id, title, sub, n], i) => (

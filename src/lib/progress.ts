@@ -9,11 +9,29 @@ export interface ProgressSummary {
   unknownOwned: number;
 }
 
+const validSetsCache = new WeakMap<
+  ProgressIndexData,
+  { found: ReadonlySet<string>; owned: ReadonlySet<string> }
+>();
+
+function cachedValidSets(index: ProgressIndexData): {
+  found: ReadonlySet<string>;
+  owned: ReadonlySet<string>;
+} {
+  let sets = validSetsCache.get(index);
+  if (!sets) {
+    sets = {
+      found: new Set(Object.values(index.trackable).flat()),
+      owned: new Set(index.ownable),
+    };
+    validSetsCache.set(index, sets);
+  }
+  return sets;
+}
+
 export function validProgressSets(index: ProgressIndexData): { found: Set<string>; owned: Set<string> } {
-  return {
-    found: new Set(Object.values(index.trackable).flat()),
-    owned: new Set(index.ownable),
-  };
+  const sets = cachedValidSets(index);
+  return { found: new Set(sets.found), owned: new Set(sets.owned) };
 }
 
 function prune(list: string[], valid: ReadonlySet<string>): string[] {
@@ -29,7 +47,7 @@ function prune(list: string[], valid: ReadonlySet<string>): string[] {
 }
 
 export function summarizeProgress(found: string[], owned: string[], index: ProgressIndexData): ProgressSummary {
-  const valid = validProgressSets(index);
+  const valid = cachedValidSets(index);
   const validFound = prune(found, valid.found);
   const validOwned = prune(owned, valid.owned);
   const unknownFound = new Set(found.filter((id) => !valid.found.has(id))).size;
@@ -49,7 +67,7 @@ export function pruneUnknown(
   owned: string[],
   index: ProgressIndexData,
 ): { found: string[]; owned: string[] } {
-  const valid = validProgressSets(index);
+  const valid = cachedValidSets(index);
   return {
     found: prune(found, valid.found),
     owned: prune(owned, valid.owned),

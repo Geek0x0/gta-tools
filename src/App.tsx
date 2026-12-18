@@ -3,11 +3,10 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigationType 
 import { Icon } from "./components/icons";
 import type { IconName } from "./components/icons";
 import { Logo, Progress } from "./components/ui";
-import { loadPlaces, useAsync } from "./lib/data";
+import { loadProgressIndex, useAsync } from "./lib/data";
 import { getSessionStorage, readNavState, writeNavState } from "./lib/navState";
-import { foundByCategory, usePlaceIndex } from "./lib/places";
-import { useProgress } from "./lib/store";
-import type { PlacesData } from "./data/types";
+import { summarizeProgress } from "./lib/progress";
+import { useProgress, useStorageError } from "./lib/store";
 import { CatalogHubPage } from "./pages/CatalogHubPage";
 import { CatalogPage } from "./pages/CatalogPage";
 import { CollectPage } from "./pages/CollectPage";
@@ -27,27 +26,31 @@ const NAV: [string, string, IconName][] = [
   ["/more", "更多", "more"],
 ];
 
-function RailProgressInner({ places }: { places: PlacesData }) {
-  const { found } = useProgress();
-  const index = usePlaceIndex(places);
-  const done = [...foundByCategory(found, index).values()].reduce((n, v) => n + v, 0);
-  let total = 0;
-  for (const list of index.trackableByCat.values()) total += list.length;
+function StorageWarning() {
+  const error = useStorageError();
+  if (!error) return null;
   return (
-    <div className="rail-progress">
-      <div className="num rail-value">
-        {done}
-        <span className="muted">/{total}</span>
-      </div>
-      <Progress value={done} total={total} />
-      <div className="muted rail-caption">已找到</div>
+    <div className="storage-warning" role="alert">
+      进度仅保存在当前页面，刷新会丢失
     </div>
   );
 }
 
 function RailProgress() {
-  const { data: places } = useAsync(loadPlaces);
-  return places ? <RailProgressInner places={places} /> : null;
+  const { found } = useProgress();
+  const { data: index } = useAsync(loadProgressIndex);
+  const summary = index ? summarizeProgress(found, [], index) : null;
+  if (!summary) return null;
+  return (
+    <div className="rail-progress">
+      <div className="num rail-value">
+        {summary.found}
+        <span className="muted">/{summary.foundTotal}</span>
+      </div>
+      <Progress value={summary.found} total={summary.foundTotal} />
+      <div className="muted rail-caption">已找到</div>
+    </div>
+  );
 }
 
 function useScrollRestore(ref: React.RefObject<HTMLElement | null>): void {
@@ -107,6 +110,7 @@ export function App() {
         ))}
         <RailProgress />
       </nav>
+      <StorageWarning />
       <main className="main" ref={mainRef}>
         <Routes>
           <Route path="/" element={<Navigate to="/map" replace />} />

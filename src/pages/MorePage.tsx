@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { PageHeader, SignHeading } from "../components/ui";
-import { loadPlaces, useAsync } from "../lib/data";
-import { exportJson, importJson, reset, useProgress } from "../lib/store";
+import { loadProgressIndex, useAsync } from "../lib/data";
+import { summarizeProgress, validProgressSets } from "../lib/progress";
+import { exportJson, importJson, pruneProgress, reset, useProgress } from "../lib/store";
+import type { ImportResult } from "../lib/store";
 import { loadVcGangs } from "../lib/vicecity";
 
 const SOURCES = (snapshot: string | undefined): [string, string, string][] => [
@@ -21,9 +23,15 @@ const SOURCES = (snapshot: string | undefined): [string, string, string][] => [
   ["GTA Wardrobe", "发型、胡须、穿孔、牙套、纹身图片；手表和服饰缺失图片的部分补齐", "https://gtawardrobe.com"],
 ];
 
+export function importFeedback(result: ImportResult): string {
+  if (result.ok) return "导入成功";
+  return result.reason === "invalid" ? "文件格式不正确" : "导入成功，但本地存储不可用，刷新后会丢失";
+}
+
 export function MorePage() {
   const { found, owned } = useProgress();
-  const { data: places } = useAsync(loadPlaces);
+  const { data: index } = useAsync(loadProgressIndex);
+  const summary = index ? summarizeProgress(found, owned, index) : null;
   const fileRef = useRef<HTMLInputElement>(null);
   const [vcOk, setVcOk] = useState<boolean | null>(null);
 
@@ -43,12 +51,18 @@ export function MorePage() {
   async function upload(file: File | undefined): Promise<void> {
     if (!file) return;
     try {
-      const ok = importJson(JSON.parse(await file.text()));
-      alert(ok ? "导入成功" : "文件格式不正确");
+      alert(importFeedback(importJson(JSON.parse(await file.text()))));
     } catch {
       alert("文件格式不正确");
     }
     if (fileRef.current) fileRef.current.value = "";
+  }
+
+  function prune(): void {
+    if (!index) return;
+    const valid = validProgressSets(index);
+    const ok = pruneProgress(valid.found, valid.owned);
+    alert(ok ? "已清理失效进度" : "已清理失效进度，但本地存储不可用，刷新后会丢失");
   }
 
   return (
@@ -59,7 +73,21 @@ export function MorePage() {
         <div className="rows">
           <div className="row">
             <div className="grow">
-              已找到 <span className="num">{found.length}</span> 个点位，已拥有 <span className="num">{owned.length}</span> 件物品
+              已找到{" "}
+              <span className="num">
+                {summary ? `${summary.found}/${summary.foundTotal}` : found.length}
+              </span>{" "}
+              个点位，已拥有{" "}
+              <span className="num">
+                {summary ? `${summary.owned}/${summary.ownedTotal}` : owned.length}
+              </span>{" "}
+              件物品
+              {summary && summary.unknownFound + summary.unknownOwned > 0 && (
+                <div className="muted">
+                  失效点位 <span className="num">{summary.unknownFound}</span> 个、失效物品{" "}
+                  <span className="num">{summary.unknownOwned}</span> 件
+                </div>
+              )}
             </div>
           </div>
           <div className="row">
@@ -70,6 +98,11 @@ export function MorePage() {
               <button className="btn" onClick={() => fileRef.current?.click()}>
                 导入进度
               </button>
+              {summary && summary.unknownFound + summary.unknownOwned > 0 && (
+                <button className="btn" onClick={prune}>
+                  清理失效进度
+                </button>
+              )}
               <button
                 className="btn danger"
                 onClick={() => {
@@ -92,7 +125,7 @@ export function MorePage() {
       <section className="section">
         <SignHeading>数据来源</SignHeading>
         <div className="rows">
-          {SOURCES(places?.snapshot).map(([name, what, url]) => (
+          {SOURCES(index?.snapshot).map(([name, what, url]) => (
             <div key={url} className="row">
               <div className="grow">
                 <a href={url} target="_blank" rel="noreferrer">

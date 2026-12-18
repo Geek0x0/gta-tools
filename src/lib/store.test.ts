@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   exportJson,
@@ -8,6 +10,8 @@ import {
   setOwnedMany,
   toggleFound,
   toggleOwned,
+  useProgress,
+  useStorageError,
 } from "./store";
 
 function stubMemoryStorage(data = new Map<string, string>()) {
@@ -92,6 +96,30 @@ describe("progress store", () => {
     });
     expect(pruneProgress(new Set(["k1"]), new Set(["o1"]))).toBe(true);
     expect(exportJson()).toEqual({ app: "gta-tools", version: 1, found: ["k1"], owned: ["o1"] });
+  });
+
+  it("provides server snapshots for progress and storage error hooks", () => {
+    stubMemoryStorage();
+    reset();
+    toggleFound("f1");
+    function Probe() {
+      const progress = useProgress();
+      const error = useStorageError();
+      return createElement("div", null, `${progress.found.join(",")}|${error ?? "ok"}`);
+    }
+    expect(renderToStaticMarkup(createElement(Probe))).toBe("<div>f1|ok</div>");
+
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("quota");
+      },
+    });
+    expect(toggleFound("f2")).toBe(false);
+    expect(renderToStaticMarkup(createElement(Probe))).toBe("<div>f1,f2|quota</div>");
+
+    stubMemoryStorage();
+    reset();
   });
 });
 

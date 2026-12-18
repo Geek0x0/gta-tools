@@ -135,6 +135,7 @@ export function useStorageError(): string | null {
       return () => storageListeners.delete(cb);
     },
     () => storageError,
+    () => storageError,
   );
 }
 
@@ -144,6 +145,7 @@ export function useProgress(): Progress {
       listeners.add(cb);
       return () => listeners.delete(cb);
     },
+    () => state,
     () => state,
   );
 }
