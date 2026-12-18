@@ -130,6 +130,8 @@ describe("committed benchmark spec", () => {
     const metrics = spec.tools.flatMap((entry) => entry.metrics);
     expect(metrics.find((metric) => metric.id === "safes")?.verdict).toBe("unreproducible");
     expect(metrics.find((metric) => metric.id === "keypad-doors")?.verdict).toBe("unreproducible");
+    const treasure = metrics.find((metric) => metric.id === "treasure-total");
+    expect(treasure?.candidates?.map((candidate) => candidate.selector.kind)).toContain("treasure");
   });
 
   it("contains no hand-authored copies of derived counts or deltas in prose", () => {
@@ -188,6 +190,7 @@ describe("summarizePlaces and resolveOursCount", () => {
     expect(counts.treasure).toBe(8);
     expect(resolveOursCount({ kind: "treasure" }, counts)).toBe(8);
     expect(resolveOursCount({ kind: "treasure" }, summarizePlaces(places, progress))).toBe(0);
+    expect(summarizePlaces({ ...places, treasureCategories: ["a", "a", "c"] }, progress).treasure).toBe(8);
     expect(() => summarizePlaces({ ...places, treasureCategories: ["nope"] }, progress))
       .toThrow(`unknown treasure category ${JSON.stringify("nope")}`);
   });

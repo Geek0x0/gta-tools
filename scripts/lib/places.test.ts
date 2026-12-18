@@ -248,6 +248,16 @@ describe("buildPlaces", () => {
         dict,
       }),
     ).toThrow(/unknown treasure category "nope"/);
+    expect(() =>
+      buildPlaces({
+        datasets: [[shards]],
+        landmarks,
+        en,
+        zh,
+        spec: { ...spec, treasure: { groups: ["nope"] } },
+        dict,
+      }),
+    ).toThrow(/unknown treasure group "nope"/);
   });
 
   it("resolves treasure groups and categories into a sorted flat list", () => {

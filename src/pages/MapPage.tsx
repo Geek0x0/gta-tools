@@ -789,7 +789,7 @@ function MapSearch({
   );
 }
 
-function FilterPanel(props: {
+export function FilterPanel(props: {
   places: PlacesData;
   index: PlaceIndex;
   enabled: Set<string>;

@@ -298,7 +298,7 @@ export function summarizePlaces(places: PlacesData, progress: ProgressIndexData)
   const trackable = Object.values(progress.trackable).reduce((n, keys) => n + keys.length, 0);
 
   let treasure = 0;
-  for (const id of places.treasureCategories ?? []) {
+  for (const id of new Set(places.treasureCategories ?? [])) {
     if (!Object.hasOwn(categoryCounts, id)) {
       throw new Error(`unknown treasure category ${JSON.stringify(id)}`);
     }

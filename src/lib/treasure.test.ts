@@ -54,9 +54,26 @@ describe("treasure progress", () => {
     });
   });
 
-  it("recomputes done as found grows", () => {
-    expect(treasureProgress(places, index, []).done).toBe(0);
-    expect(treasureProgress(places, index, ["a"]).done).toBe(1);
+  it("recomputes done as found grows and keeps it within the total", () => {
+    const none = treasureProgress(places, index, []);
+    expect(none).toEqual({ categories: ["doors", "safes"], done: 0, total: 3 });
+    const partial = treasureProgress(places, index, ["a"]);
+    expect(partial).toEqual({ categories: ["doors", "safes"], done: 1, total: 3 });
+    const all = treasureProgress(places, index, ["a", "b", "c", "zzz"]);
+    expect(all).toEqual({ categories: ["doors", "safes"], done: 3, total: 3 });
+    expect(all.done).toBeLessThanOrEqual(all.total);
+  });
+
+  it("counts nothing for a treasure category missing from the index", () => {
+    const withMissing = {
+      ...places,
+      treasureCategories: ["doors", "missing"],
+    } satisfies PlacesData;
+    expect(treasureProgress(withMissing, index, ["a", "c"])).toEqual({
+      categories: ["doors", "missing"],
+      done: 1,
+      total: 1,
+    });
   });
 
   it("excludes non-treasure categories that have trackable points", () => {

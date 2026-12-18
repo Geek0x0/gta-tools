@@ -21,11 +21,21 @@ describe("committed public/data", () => {
     const index = await read<ProgressIndexData>("progress-index");
     expect(index).toEqual(buildProgressIndex(places, catalog));
     expect(Object.values(index.trackable).flat()).toHaveLength(2890);
-    const treasureTotal = (places.treasureCategories ?? []).reduce((n, id) => {
-      const cat = places.groups.flatMap((g) => g.categories).find((c) => c.id === id);
-      return n + (cat?.count ?? 0);
-    }, 0);
+    const treasureIds = places.treasureCategories ?? [];
+    const categories = new Map(places.groups.flatMap((g) => g.categories).map((c) => [c.id, c]));
+    expect(new Set(treasureIds).size).toBe(treasureIds.length);
+    expect([...treasureIds].sort()).toEqual(treasureIds);
+    let treasureTotal = 0;
+    let indexedTreasureTotal = 0;
+    for (const id of treasureIds) {
+      const cat = categories.get(id);
+      expect(cat, `unknown treasure category ${id}`).toBeDefined();
+      expect(cat!.track && !cat!.hidden, `treasure category ${id} is not trackable`).toBe(true);
+      treasureTotal += cat!.count;
+      indexedTreasureTotal += index.trackable[id]?.length ?? 0;
+    }
     expect(treasureTotal).toBe(996);
+    expect(indexedTreasureTotal).toBe(996);
     expect(index.ownable).toHaveLength(6242);
     expect(new Set(index.ownable).size).toBe(index.ownable.length);
     const spec = JSON.parse(await readFile(join(root, "scripts/spec/places-groups.json"), "utf8")) as { gtavimapSnapshot: string };
