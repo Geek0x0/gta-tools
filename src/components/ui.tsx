@@ -310,6 +310,14 @@ export function Sheet({
   close?: ReactNode;
   children: ReactNode;
 }) {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
   return (
     <div className="backdrop" onClick={onClose}>
       <div
