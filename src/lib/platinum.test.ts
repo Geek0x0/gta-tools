@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import type { PlaceCategory, PlacePoint, PlacesData } from "../data/types.ts";
 import type { PlatinumRequirement } from "../data/platinum.ts";
 import { buildPlaceIndex } from "./places.ts";

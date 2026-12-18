@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PLATINUM_REQUIREMENTS, PLATINUM_TOTAL, PLATINUM_GROUPS } from "./platinum.ts";
