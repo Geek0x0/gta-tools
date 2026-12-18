@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { ReactNode } from "react";
 import taxonomy from "../../scripts/spec/catalog-taxonomy.json";
 import { ErrorState, LoadingState } from "../components/AsyncState";
@@ -7,16 +7,13 @@ import { MapTargetLink } from "../components/MapTargetLink";
 import { MediaImage } from "../components/MediaImage";
 import { VcCredit } from "../components/VcCredit";
 import type { PlacesData } from "../data/types";
-import { WEAPON_TARGET, animalTarget, vehicleTarget } from "../lib/catalogMap";
+import { WEAPON_TARGET, animalTarget } from "../lib/catalogMap";
 import { Chips, SignHeading, Paged, TabLayout, useLimit } from "../components/ui";
-import type { FilterGroup } from "../components/ui";
 import { useNavState } from "../lib/navState";
 import { brandMatchesType, groupBrands } from "../lib/stores";
 import { showEn } from "../lib/places";
 import { Link } from "react-router";
-import { buildVehicleIndex, findVcVehicle, loadVcVehicle, loadVcVehicles } from "../lib/vicecity";
-import type { VcVehicleImages, VcVehicleIndex } from "../lib/vicecity";
-import { loadAnimals, loadStores, loadVehicles, loadWeapons, useAsync } from "../lib/data";
+import { loadAnimals, loadStores, loadWeapons, useAsync } from "../lib/data";
 
 function matches(q: string, ...names: string[]): boolean {
   const s = q.trim().toLowerCase();
@@ -104,153 +101,6 @@ function MediaDetail({
       <p className="desc">{desc}</p>
       {children}
     </>
-  );
-}
-
-const MAX_DOTS = 12;
-
-function VehicleHero({ slug, fallback }: { slug: string; fallback: ReactNode }) {
-  const [images, setImages] = useState<VcVehicleImages | null>(null);
-  const [selected, setSelected] = useState(0);
-  const [all, setAll] = useState(false);
-  useEffect(() => {
-    let live = true;
-    setImages(null);
-    setSelected(0);
-    setAll(false);
-    loadVcVehicle(slug).then((r) => live && setImages(r));
-    return () => {
-      live = false;
-    };
-  }, [slug]);
-  const configs = images?.configurations ?? [];
-  const src = configs[selected]?.image ?? images?.default;
-  if (!src) return <>{fallback}</>;
-  const shown = all ? configs : configs.slice(0, MAX_DOTS);
-  return (
-    <>
-      <div className="hd-wrap">
-        <MediaImage src={src} alt="" fallback={fallback} />
-      </div>
-      {configs.length > 1 && (
-        <div className="conf-dots">
-          {shown.map((c, i) => (
-            <button
-              key={c.image}
-              className={`conf-dot${i === selected ? " on" : ""}`}
-              style={{ background: c.colour }}
-              aria-label={`颜色 ${i + 1}`}
-              aria-pressed={i === selected}
-              onClick={() => setSelected(i)}
-            />
-          ))}
-          {!all && configs.length > MAX_DOTS && (
-            <button className="text-btn" onClick={() => setAll(true)}>
-              +{configs.length - MAX_DOTS}
-            </button>
-          )}
-        </div>
-      )}
-    </>
-  );
-}
-
-export function VehiclesTab({ places }: { places: PlacesData | null }) {
-  const { data, loading, error, retry } = useAsync(loadVehicles);
-  const [query, setQuery] = useNavState("query", "");
-  const [group, setGroup] = useNavState("group", "all");
-  const [cls, setCls] = useNavState("cls", "all");
-  const [openId, setOpenId] = useNavState<string | null>("open", null);
-  const open = (data?.vehicles ?? []).find((v) => v.id === openId) ?? null;
-  const openTarget = open && places ? vehicleTarget(open, places) : null;
-  const mapLabel =
-    openTarget?.kind === "category" && places
-      ? `查看 ${places.points.filter((p) => p.c === openTarget.categoryId).length} 个点位`
-      : undefined;
-
-  const inGroup = useMemo(() => (data?.vehicles ?? []).filter((v) => group === "all" || v.g === group), [data, group]);
-  const classes = useMemo(() => [...new Set(inGroup.map((v) => v.c))], [inGroup]);
-  const list = useMemo(
-    () => inGroup.filter((v) => (cls === "all" || v.c === cls) && matches(query, v.zh, v.en)),
-    [inGroup, cls, query],
-  );
-  const [limit, more] = useLimit(JSON.stringify([query, group, cls]));
-  const [vcIndex, setVcIndex] = useState<VcVehicleIndex | null>(null);
-  useEffect(() => {
-    loadVcVehicles().then((list) => setVcIndex(list ? buildVehicleIndex(list) : null));
-  }, []);
-  if (loading) return <LoadingState />;
-  if (error) return <ErrorState onRetry={retry} />;
-  if (!data) return <LoadingState />;
-
-  const groups: FilterGroup[] = [
-    {
-      id: "group",
-      label: "分组",
-      value: group,
-      onChange: (id) => {
-        setGroup(id);
-        setCls("all");
-      },
-      options: [ALL, ...taxonomy.vehicles.groups.map((g) => ({ id: g.id, label: g.zh }))],
-    },
-  ];
-  if (group !== "all") {
-    groups.push({
-      id: "cls",
-      label: "类型",
-      value: cls,
-      onChange: setCls,
-      options: [{ id: "all", label: "全部类型" }, ...classes.map((c) => ({ id: c, label: data.classes[c] ?? c }))],
-    });
-  }
-
-  return (
-    <TabLayout
-      filters={{ search: query, onSearch: setQuery, groups, resultCount: list.length }}
-      detail={{
-        label: "载具详情",
-        onClose: () => setOpenId(null),
-        content: open && (
-          <MediaDetail
-            imgDir="vehicles"
-            item={{ ...open, tag: data.classes[open.c] }}
-            desc={open.desc}
-            zoomed
-            hero={(() => {
-              const match = vcIndex ? findVcVehicle(vcIndex, open.en, open.g) : null;
-              return match ? (
-                <VehicleHero
-                  slug={match.slug}
-                  fallback={
-                    <span className="media-wrap lg zoomed">
-                      <img className="media-img" src={`/img/vehicles/${open.id}.webp`} alt="" />
-                    </span>
-                  }
-                />
-              ) : undefined;
-            })()}
-          >
-            <Ratings r={open.r} labels={taxonomy.vehicles.ratings} />
-          </MediaDetail>
-        ),
-        actions: openTarget ? <MapTargetLink target={openTarget} label={mapLabel} /> : null,
-      }}
-    >
-      <Paged items={list} limit={limit} onMore={more} className="grid media">
-        {(v) => (
-          <MediaCard
-            key={v.id}
-            item={{ ...v, tag: data.classes[v.c] }}
-            imgDir="vehicles"
-            selected={open?.id === v.id}
-            onSelect={() => setOpenId(open?.id === v.id ? null : v.id)}
-            zoomed
-          />
-        )}
-      </Paged>
-      <VcCredit leonida vc={!!vcIndex} />
-    </TabLayout>
   );
 }
 

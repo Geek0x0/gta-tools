@@ -24,7 +24,8 @@ import { variantLabels } from "../lib/tattoo";
 import { setOwnedMany, toggleOwned, useProgress } from "../lib/store";
 import { buildVcIndex, itemThumb, loadVcClothing, variantImage } from "../lib/vicecity";
 import type { VcIndex } from "../lib/vicecity";
-import { AnimalsTab, StoresTab, VehiclesTab, WeaponsTab } from "./CatalogTabs";
+import { AnimalsTab, StoresTab, WeaponsTab } from "./CatalogTabs";
+import { VehiclesTab } from "./VehiclesTab";
 
 const TABS = [
   ["clothing", "服饰"],
