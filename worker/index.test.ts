@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import worker from "./index";
+import worker, { UPSTREAM_TIMEOUT_MS } from "./index";
 
 const KEY = "secret-key";
 const UPSTREAM = "https://vice.city/api/v1/clothing/?limit=200&offset=0";
@@ -16,7 +16,10 @@ function call(path: string, init: RequestInit = {}, key: string | null = KEY) {
 
 beforeEach(() => {
   store = new Map();
-  fetchMock = vi.fn(async () => new Response('{"data":[]}', { status: 200 }));
+  fetchMock = vi.fn(async () => new Response('{"data":[]}', {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  }));
   waitUntil = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
   vi.stubGlobal("caches", {
@@ -134,12 +137,65 @@ describe("vice.city proxy", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("passes upstream errors through uncached", async () => {
+  it("times out upstream requests with 504 and no cache write", async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementationOnce((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+      }));
+      const promise = call("/api/vc/clothing/?limit=200&offset=0");
+      await vi.advanceTimersByTimeAsync(UPSTREAM_TIMEOUT_MS);
+      const res = await promise;
+      expect(res.status).toBe(504);
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+      expect((await res.json()) as unknown).toEqual({
+        error: { code: "upstream_timeout", message: "Upstream request timed out" },
+      });
+      expect(waitUntil).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("returns 502 upstream_error when fetch rejects", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("network"));
+    const res = await call("/api/vc/clothing/?limit=200&offset=0");
+    expect(res.status).toBe(502);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect((await res.json()) as unknown).toEqual({
+      error: { code: "upstream_error", message: "Upstream request failed" },
+    });
+    expect(waitUntil).not.toHaveBeenCalled();
+  });
+
+  it("returns 502 invalid_upstream for invalid upstream payloads", async () => {
+    const cases: Array<[string, Response]> = [
+      ["wrong content type", new Response('{"data":[]}', { status: 200, headers: { "Content-Type": "text/html" } })],
+      ["missing content type", new Response('{"data":[]}', { status: 200 })],
+      ["empty body", new Response("", { status: 200, headers: { "Content-Type": "application/json" } })],
+      ["invalid JSON", new Response("{bad", { status: 200, headers: { "Content-Type": "application/json" } })],
+    ];
+    for (const [label, upstream] of cases) {
+      fetchMock.mockResolvedValueOnce(upstream);
+      const res = await call("/api/vc/clothing/?limit=200&offset=0");
+      expect(res.status, label).toBe(502);
+      expect(res.headers.get("Cache-Control"), label).toBe("no-store");
+      expect((await res.json()) as unknown, label).toEqual({
+        error: { code: "invalid_upstream", message: "Upstream returned invalid JSON" },
+      });
+      expect(waitUntil, label).not.toHaveBeenCalled();
+    }
+  });
+
+  it("returns structured 429 upstream errors without passing the upstream body through or caching", async () => {
     fetchMock.mockResolvedValueOnce(new Response('{"error":"slow down"}', { status: 429 }));
     const res = await call("/api/vc/gangs/?limit=200");
     expect(res.status).toBe(429);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
-    expect(await res.text()).toBe('{"error":"slow down"}');
+    expect((await res.json()) as unknown).toEqual({
+      error: { code: "upstream_error", message: "Upstream request failed" },
+    });
     expect(waitUntil).not.toHaveBeenCalled();
+    expect(store.has("https://vice.city/api/v1/gangs/?limit=200")).toBe(false);
   });
 });

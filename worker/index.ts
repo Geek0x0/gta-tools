@@ -1,6 +1,8 @@
 const UPSTREAM = "https://vice.city/api/v1/";
 const PREFIX = "/api/vc/";
 
+export const UPSTREAM_TIMEOUT_MS = 5_000;
+
 const ALLOWED_PARAMS: Record<string, string[]> = {
   "clothing/": ["limit", "offset"],
   "gangs/": ["limit", "offset"],
@@ -49,19 +51,40 @@ export default {
     const hit = await cache.match(cacheKey);
     if (hit) return hit;
 
-    const res = await fetch(upstream.toString(), {
-      headers: { Authorization: `Bearer ${env.VICE_CITY_API_KEY}`, Accept: "application/json" },
-    });
-    if (!res.ok) {
-      return new Response(res.body, {
-        status: res.status,
-        headers: {
-          "Content-Type": res.headers.get("Content-Type") ?? "application/json; charset=utf-8",
-          "Cache-Control": "no-store",
-        },
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+    let res: Response;
+    try {
+      res = await fetch(upstream.toString(), {
+        headers: { Authorization: `Bearer ${env.VICE_CITY_API_KEY}`, Accept: "application/json" },
+        signal: controller.signal,
       });
+    } catch {
+      return errorResponse(
+        controller.signal.aborted ? 504 : 502,
+        controller.signal.aborted ? "upstream_timeout" : "upstream_error",
+        controller.signal.aborted ? "Upstream request timed out" : "Upstream request failed",
+      );
+    } finally {
+      clearTimeout(timeout);
     }
-    const response = new Response(res.body, {
+    if (!res.ok) {
+      return errorResponse(res.status, "upstream_error", "Upstream request failed");
+    }
+    const contentType = res.headers.get("Content-Type") ?? "";
+    if (!contentType.toLowerCase().includes("application/json")) {
+      return errorResponse(502, "invalid_upstream", "Upstream returned invalid JSON");
+    }
+    const text = await res.text();
+    if (!text.trim()) {
+      return errorResponse(502, "invalid_upstream", "Upstream returned invalid JSON");
+    }
+    try {
+      JSON.parse(text);
+    } catch {
+      return errorResponse(502, "invalid_upstream", "Upstream returned invalid JSON");
+    }
+    const response = new Response(text, {
       status: res.status,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
