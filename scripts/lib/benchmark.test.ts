@@ -1,4 +1,5 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -96,7 +97,7 @@ describe("parseBenchmarkSpec", () => {
   });
 
   it("includes the file path in JSON read and parse errors", () => {
-    const directory = mkdtempSync("/tmp/opencode/benchmark-spec-");
+    const directory = mkdtempSync(join(tmpdir(), "benchmark-spec-"));
     const malformedPath = join(directory, "malformed.json");
     const missingPath = join(directory, "missing.json");
     try {
@@ -146,7 +147,7 @@ describe("committed benchmark spec", () => {
       ]),
     ].join("\n");
 
-    for (const literal of ["482", "2,506", "2506", "996", "20,342", "20342", "397", "18 套", "多 2", "多2", "缺 34", "缺34"]) {
+    for (const literal of ["482", "2,506", "2506", "996", "20,342", "20342", "397", "373", "18 套", "多 2", "多2", "缺 34", "缺34"]) {
       expect(prose).not.toContain(literal);
     }
   });
