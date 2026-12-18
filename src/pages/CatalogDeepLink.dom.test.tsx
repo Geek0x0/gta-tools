@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate, type InitialEntry } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   AnimalsData,
@@ -10,6 +10,7 @@ import type {
   VehiclesData,
   WeaponsData,
 } from "../data/types";
+import { navStateKey } from "../lib/navState";
 import { CatalogPage } from "./CatalogPage";
 
 const dataMock = vi.hoisted(() => ({
@@ -97,9 +98,19 @@ function LocationProbe() {
   return <span data-testid="search">{location.search}</span>;
 }
 
-function renderAt(url: string) {
+function BackButton() {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      返回
+    </button>
+  );
+}
+
+function renderAt(initialEntries: string | InitialEntry[], { withBack = false }: { withBack?: boolean } = {}) {
   return render(
-    <MemoryRouter initialEntries={[url]}>
+    <MemoryRouter initialEntries={typeof initialEntries === "string" ? [initialEntries] : initialEntries}>
+      {withBack && <BackButton />}
       <Routes>
         <Route
           path="/catalog/:tab"
@@ -196,5 +207,36 @@ describe("catalog detail deep links", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
     await waitFor(() => expect(screen.getByTestId("search").textContent).toBe(""));
+  });
+
+  it("lets the item param win over a stale open nav state", async () => {
+    sessionStorage.setItem(navStateKey("seed:/catalog/clothing", "open"), JSON.stringify("c2"));
+    const { container } = renderAt([{ pathname: "/catalog/clothing", search: "?item=c1", key: "seed" }]);
+
+    await waitFor(() => expect(detailTitle(container)).toBe("测试衬衫"));
+    expect(detailTitle(container)).not.toBe("测试长裤");
+    expect(screen.getByTestId("search").textContent).toBe("?item=c1");
+  });
+
+  it("closes the clothing detail when the item param disappears on Back", async () => {
+    const { container } = renderAt("/catalog/clothing", { withBack: true });
+
+    fireEvent.click(await screen.findByText("测试衬衫"));
+    await waitFor(() => expect(detailTitle(container)).toBe("测试衬衫"));
+
+    fireEvent.click(screen.getByRole("button", { name: "返回" }));
+    await waitFor(() => expect(screen.getByTestId("search").textContent).toBe(""));
+    await waitFor(() => expect(detailTitle(container)).toBeUndefined());
+  });
+
+  it("closes the weapon detail when the item param disappears on Back", async () => {
+    const { container } = renderAt("/catalog/weapons", { withBack: true });
+
+    fireEvent.click(await screen.findByText("手枪"));
+    await waitFor(() => expect(detailTitle(container)).toBe("手枪"));
+
+    fireEvent.click(screen.getByRole("button", { name: "返回" }));
+    await waitFor(() => expect(screen.getByTestId("search").textContent).toBe(""));
+    await waitFor(() => expect(detailTitle(container)).toBeUndefined());
   });
 });

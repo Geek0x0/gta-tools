@@ -261,9 +261,13 @@ function ClothingTab({
     clearItem();
   };
 
-  // The URL wins over nav state: deep links open without session history.
+  // The URL is the single source of truth: no item means no open detail, and an
+  // item param always wins over the per-entry open nav state.
   useEffect(() => {
-    if (!item) return;
+    if (!item) {
+      setOpenId((current) => (current === null ? current : null));
+      return;
+    }
     if (!items.some((it) => it.id === item)) {
       clearItem();
       return;

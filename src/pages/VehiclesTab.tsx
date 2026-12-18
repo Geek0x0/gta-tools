@@ -254,9 +254,14 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
   const mobile = useMediaQuery("(max-width: 760px)");
   const [limit, more] = useLimit(JSON.stringify([query, type, collection, merged]), 60);
 
-  // The URL wins over nav state: deep links open without session history.
+  // The URL is the single source of truth: no item means no open detail, and an
+  // item param always wins over the per-entry open nav state.
   useEffect(() => {
-    if (!item || !data) return;
+    if (!data) return;
+    if (!item) {
+      setOpenId((current) => (current === null ? current : null));
+      return;
+    }
     if (!data.vehicles.some((vehicle) => vehicle.id === item)) {
       clearItem();
       return;

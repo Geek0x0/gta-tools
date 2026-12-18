@@ -121,9 +121,14 @@ export function WeaponsTab() {
     clearItem();
   };
 
-  // The URL wins over nav state: deep links open without session history.
+  // The URL is the single source of truth: no item means no open detail, and an
+  // item param always wins over the per-entry open nav state.
   useEffect(() => {
-    if (!item || !data) return;
+    if (!data) return;
+    if (!item) {
+      setOpenId((current) => (current === null ? current : null));
+      return;
+    }
     if (!data.weapons.some((w) => w.id === item)) {
       clearItem();
       return;
@@ -215,9 +220,14 @@ export function AnimalsTab({ places }: { places: PlacesData | null }) {
     clearItem();
   };
 
-  // The URL wins over nav state: deep links open without session history.
+  // The URL is the single source of truth: no item means no open detail, and an
+  // item param always wins over the per-entry open nav state.
   useEffect(() => {
-    if (!item || !data) return;
+    if (!data) return;
+    if (!item) {
+      setOpenId((current) => (current === null ? current : null));
+      return;
+    }
     if (!data.animals.some((a) => a.id === item)) {
       clearItem();
       return;
