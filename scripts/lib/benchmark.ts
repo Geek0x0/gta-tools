@@ -25,7 +25,15 @@ export interface BenchmarkFeature {
   label: string;
   toolId: string;
   status: "has" | "partial" | "none";
+  evidence?: string[];
   note?: string;
+}
+
+export interface BenchmarkRemediation {
+  gap: string;
+  suggestion: string;
+  source: string;
+  permission: string;
 }
 
 export interface BenchmarkTool {
@@ -42,7 +50,7 @@ export interface BenchmarkSpec {
   tools: BenchmarkTool[];
   features: BenchmarkFeature[];
   fieldGaps: { label: string; detail: string }[];
-  remediations: { gap: string; suggestion: string; source: string }[];
+  remediations: BenchmarkRemediation[];
 }
 
 const VERDICTS: readonly Verdict[] = ["match", "gap", "different-scope", "unreproducible"];
@@ -68,7 +76,7 @@ function toString(value: unknown, path: string): string {
 
 function toNonEmptyString(value: unknown, path: string): string {
   const text = toString(value, path);
-  if (text.length === 0) throw new Error(`${path}: expected a non-empty string`);
+  if (text.trim().length === 0) throw new Error(`${path}: expected a non-empty string`);
   return text;
 }
 
@@ -182,25 +190,35 @@ function parseFeature(value: unknown, path: string, toolIds: ReadonlySet<string>
     toolId,
     status: status as BenchmarkFeature["status"],
   };
-  if (source.note !== undefined) feature.note = toString(source.note, `${path}.note`);
+  const evidence = source.evidence === undefined
+    ? []
+    : toArray(source.evidence, `${path}.evidence`).map((item, index) =>
+      toNonEmptyString(item, `${path}.evidence[${index}]`)
+    );
+  const note = source.note === undefined ? "" : toString(source.note, `${path}.note`);
+  if (evidence.length === 0 && note.trim().length === 0) {
+    throw new Error(`${path}: expected non-empty evidence and/or note`);
+  }
+  if (evidence.length > 0) feature.evidence = evidence;
+  if (note.trim().length > 0) feature.note = note;
   return feature;
 }
 
 export function parseBenchmarkSpec(raw: unknown): BenchmarkSpec {
   const source = toObject(raw, "spec");
 
-  const tools = toArray(source.tools, "tools").map((tool, index) =>
-    parseTool(tool, `tools[${index}]`),
+  const tools = toArray(source.tools, "spec.tools").map((tool, index) =>
+    parseTool(tool, `spec.tools[${index}]`),
   );
 
   const toolIds = new Set<string>();
   tools.forEach((tool, index) => {
-    if (toolIds.has(tool.id)) throw new Error(`tools[${index}].id: duplicate tool id ${JSON.stringify(tool.id)}`);
+    if (toolIds.has(tool.id)) throw new Error(`spec.tools[${index}].id: duplicate tool id ${JSON.stringify(tool.id)}`);
     toolIds.add(tool.id);
   });
 
-  const features = toArray(source.features, "features").map((feature, index) =>
-    parseFeature(feature, `features[${index}]`, toolIds),
+  const features = toArray(source.features, "spec.features").map((feature, index) =>
+    parseFeature(feature, `spec.features[${index}]`, toolIds),
   );
 
   const featureKeys = new Set<string>();
@@ -208,40 +226,47 @@ export function parseBenchmarkSpec(raw: unknown): BenchmarkSpec {
     const key = `${feature.toolId}\0${feature.id}`;
     if (featureKeys.has(key)) {
       throw new Error(
-        `features[${index}]: duplicate feature id ${JSON.stringify(feature.id)} for tool ${JSON.stringify(feature.toolId)}`,
+        `spec.features[${index}]: duplicate feature id ${JSON.stringify(feature.id)} for tool ${JSON.stringify(feature.toolId)}`,
       );
     }
     featureKeys.add(key);
   });
 
   return {
-    collectedAt: toString(source.collectedAt, "collectedAt"),
-    method: toStringArray(source.method, "method"),
-    limits: toStringArray(source.limits, "limits"),
+    collectedAt: toString(source.collectedAt, "spec.collectedAt"),
+    method: toStringArray(source.method, "spec.method"),
+    limits: toStringArray(source.limits, "spec.limits"),
     tools,
     features,
-    fieldGaps: toArray(source.fieldGaps, "fieldGaps").map((gap, index) => {
-      const path = `fieldGaps[${index}]`;
+    fieldGaps: toArray(source.fieldGaps, "spec.fieldGaps").map((gap, index) => {
+      const path = `spec.fieldGaps[${index}]`;
       const gapSource = toObject(gap, path);
       return {
         label: toString(gapSource.label, `${path}.label`),
         detail: toString(gapSource.detail, `${path}.detail`),
       };
     }),
-    remediations: toArray(source.remediations, "remediations").map((remediation, index) => {
-      const path = `remediations[${index}]`;
+    remediations: toArray(source.remediations, "spec.remediations").map((remediation, index) => {
+      const path = `spec.remediations[${index}]`;
       const remediationSource = toObject(remediation, path);
       return {
         gap: toString(remediationSource.gap, `${path}.gap`),
         suggestion: toString(remediationSource.suggestion, `${path}.suggestion`),
         source: toString(remediationSource.source, `${path}.source`),
+        permission: toNonEmptyString(remediationSource.permission, `${path}.permission`),
       };
     }),
   };
 }
 
 export function readBenchmarkSpec(path: string): BenchmarkSpec {
-  const raw = JSON.parse(readFileSync(path, "utf8")) as unknown;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(path, "utf8")) as unknown;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`${path}: ${detail}`, { cause: error });
+  }
   return parseBenchmarkSpec(raw);
 }
 
@@ -254,13 +279,14 @@ export interface OursCounts {
 }
 
 export function summarizePlaces(places: PlacesData, progress: ProgressIndexData): OursCounts {
-  const categoryCounts: Record<string, number> = {};
-  const groupCounts: Record<string, number> = {};
+  const categoryCounts = Object.create(null) as Record<string, number>;
+  const groupCounts = Object.create(null) as Record<string, number>;
 
   for (const group of places.groups) {
     let groupTotal = 0;
     for (const category of group.categories) {
-      categoryCounts[category.id] = (categoryCounts[category.id] ?? 0) + category.count;
+      const previous = Object.hasOwn(categoryCounts, category.id) ? categoryCounts[category.id] : 0;
+      categoryCounts[category.id] = previous + category.count;
       groupTotal += category.count;
     }
     groupCounts[group.id] = groupTotal;
@@ -287,16 +313,18 @@ export function resolveOursCount(selector: OursSelector, counts: OursCounts): nu
     case "categories": {
       let total = 0;
       for (const id of selector.ids) {
-        const count = counts.categoryCounts[id];
-        if (count === undefined) throw new Error(`unknown category ${JSON.stringify(id)}`);
-        total += count;
+        if (!Object.hasOwn(counts.categoryCounts, id)) {
+          throw new Error(`unknown category ${JSON.stringify(id)}`);
+        }
+        total += counts.categoryCounts[id];
       }
       return total;
     }
     case "group": {
-      const count = counts.groupCounts[selector.id];
-      if (count === undefined) throw new Error(`unknown group ${JSON.stringify(selector.id)}`);
-      return count;
+      if (!Object.hasOwn(counts.groupCounts, selector.id)) {
+        throw new Error(`unknown group ${JSON.stringify(selector.id)}`);
+      }
+      return counts.groupCounts[selector.id];
     }
     case "trackable":
       return counts.trackable;
@@ -362,7 +390,7 @@ function formatCount(value: number): string {
 }
 
 function escapeCell(text: string): string {
-  return text.replace(/\r\n|\r|\n/g, " ").replace(/\|/g, "\\|");
+  return text.replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, " ").replace(/\|/g, "\\|");
 }
 
 function metricHeading(metric: BenchmarkMetric): string {
@@ -371,7 +399,12 @@ function metricHeading(metric: BenchmarkMetric): string {
 }
 
 function renderEvidenceSection(spec: BenchmarkSpec): string[] {
-  const lines = ["## 证据与方法", ""];
+  const lines = [
+    "## 证据与方法",
+    "",
+    "竞品数字均为其公布值，未经复核；本报告只做数量级对比，不做点位级核对。",
+    "",
+  ];
 
   lines.push("方法：", "");
   if (spec.method.length === 0) lines.push("- （无）");
@@ -395,19 +428,22 @@ function renderCountTable(rows: BenchmarkRow[]): string[] {
   const lines = [
     "## 计数差集",
     "",
-    "| 工具 | 指标 | 竞品 | 我方 | 差 | 结论 | 依据 |",
-    "| --- | --- | --- | --- | --- | --- | --- |",
+    "| 工具 | 指标 | 竞品 | 我方 | 我方−竞品 | 覆盖率 | 结论 | 依据 |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
 
   if (rows.length === 0) {
-    lines.push("| （无） | — | — | — | — | — | — |");
+    lines.push("| （无） | — | — | — | — | — | — | — |");
     return lines;
   }
 
   for (const row of rows) {
     const delta = row.delta === null ? "—" : formatCount(row.delta);
+    const coverage = hasDelta(row.metric.verdict) && row.metric.competitor > 0
+      ? `${(row.ours / row.metric.competitor * 100).toFixed(1)}%`
+      : "—";
     lines.push(
-      `| ${escapeCell(row.toolName)} | ${metricHeading(row.metric)} | ${formatCount(row.metric.competitor)} | ${formatCount(row.ours)} | ${delta} | ${VERDICT_LABELS[row.metric.verdict]} | ${escapeCell(row.metric.verdictNote)} |`,
+      `| ${escapeCell(row.toolName)} | ${metricHeading(row.metric)} | ${formatCount(row.metric.competitor)} | ${formatCount(row.ours)} | ${delta} | ${coverage} | ${VERDICT_LABELS[row.metric.verdict]} | ${escapeCell(row.metric.verdictNote)} |`,
     );
   }
 
@@ -436,50 +472,29 @@ function renderCandidateSection(rows: BenchmarkRow[]): string[] | null {
   return lines;
 }
 
-interface FeatureRow {
-  label: string;
-  cells: string[];
-}
-
-function buildFeatureRows(spec: BenchmarkSpec): FeatureRow[] {
-  const statusByToolAndFeature = new Map<string, BenchmarkFeature["status"]>();
-  const labelById = new Map<string, string>();
-  const order: string[] = [];
-
-  for (const feature of spec.features) {
-    statusByToolAndFeature.set(`${feature.toolId}\0${feature.id}`, feature.status);
-    if (!labelById.has(feature.id)) {
-      labelById.set(feature.id, feature.label);
-      order.push(feature.id);
-    }
-  }
-
-  return order.map((id) => ({
-    label: labelById.get(id) ?? id,
-    cells: spec.tools.map((tool) => {
-      const status = statusByToolAndFeature.get(`${tool.id}\0${id}`);
-      return status === undefined ? "—" : FEATURE_STATUS_LABELS[status];
-    }),
-  }));
-}
-
 function renderFeatureSection(spec: BenchmarkSpec): string[] {
-  const featureRows = buildFeatureRows(spec);
-  const header = ["功能", ...spec.tools.map((tool) => escapeCell(tool.name))];
+  const toolNames = new Map(spec.tools.map((tool) => [tool.id, tool.name]));
   const lines = [
     "## 功能差集",
     "",
-    `| ${header.join(" | ")} |`,
-    `| ${header.map(() => "---").join(" | ")} |`,
+    "| 功能 | 工具 | 状态 | 依据 |",
+    "| --- | --- | --- | --- |",
   ];
 
-  if (featureRows.length === 0) {
-    lines.push(`| （无） |${spec.tools.map(() => " — |").join("")}`);
+  if (spec.features.length === 0) {
+    lines.push("| （无） | — | — | — |");
     return lines;
   }
 
-  for (const featureRow of featureRows) {
-    lines.push(`| ${escapeCell(featureRow.label)} | ${featureRow.cells.join(" | ")} |`);
+  for (const feature of spec.features) {
+    const toolName = toolNames.get(feature.toolId) ?? feature.toolId;
+    const note = feature.note !== undefined && feature.note.trim().length > 0 ? feature.note : undefined;
+    const basis = feature.evidence !== undefined && feature.evidence.length > 0
+      ? feature.evidence.join("、")
+      : note ?? "—";
+    lines.push(
+      `| ${escapeCell(feature.label)} | ${escapeCell(toolName)} | ${FEATURE_STATUS_LABELS[feature.status]} | ${escapeCell(basis)} |`,
+    );
   }
 
   return lines;
@@ -489,6 +504,22 @@ function renderListSection(title: string, items: string[]): string[] {
   const lines = [title, ""];
   if (items.length === 0) lines.push("- （无）");
   for (const item of items) lines.push(`- ${item}`);
+  return lines;
+}
+
+function renderRemediationSection(spec: BenchmarkSpec): string[] {
+  const lines = [
+    "## 可取证改进",
+    "",
+    "任何导入前需人工复核，且不得直接复制竞品数据。",
+    "",
+  ];
+  if (spec.remediations.length === 0) lines.push("- （无）");
+  for (const remediation of spec.remediations) {
+    lines.push(
+      `- ${escapeCell(remediation.gap)}：${escapeCell(remediation.suggestion)}（来源：${escapeCell(remediation.source)}；许可/权限：${escapeCell(remediation.permission)}）`,
+    );
+  }
   return lines;
 }
 
@@ -517,13 +548,7 @@ export function renderBenchmarkReport(
       spec.fieldGaps.map((gap) => `${escapeCell(gap.label)}：${escapeCell(gap.detail)}`),
     ),
     "",
-    ...renderListSection(
-      "## 可取证改进",
-      spec.remediations.map(
-        (remediation) =>
-          `${escapeCell(remediation.gap)}：${escapeCell(remediation.suggestion)}（来源：${escapeCell(remediation.source)}）`,
-      ),
-    ),
+    ...renderRemediationSection(spec),
     "",
     "## 复现",
     "",

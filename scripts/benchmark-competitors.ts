@@ -17,7 +17,12 @@ const progressPath = join(root, "public/data/progress-index.json");
 const reportPath = join(root, "docs/reports/competitor-gap-2026-12-17.md");
 
 function readJson(path: string): unknown {
-  return JSON.parse(readFileSync(path, "utf8")) as unknown;
+  try {
+    return JSON.parse(readFileSync(path, "utf8")) as unknown;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`${path}: ${detail}`, { cause: error });
+  }
 }
 
 function main(): void {
