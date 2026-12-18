@@ -7,6 +7,8 @@ import type {
   PlacesData,
   ProgressIndexData,
   RegionsData,
+  SearchDocType,
+  SearchIndexData,
   StoresData,
   StoryData,
   StoryGuideData,
@@ -66,6 +68,33 @@ function validateProgressIndex(raw: unknown): ProgressIndexData {
   return raw as ProgressIndexData;
 }
 
+const SEARCH_TYPES: readonly SearchDocType[] = ["p", "c", "l", "b", "t", "v", "w", "a", "x"];
+
+function isSearchDoc(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.length === 6 &&
+    value.every((item) => typeof item === "string") &&
+    SEARCH_TYPES.includes(value[0] as SearchDocType)
+  );
+}
+
+function validateSearchIndex(raw: unknown): SearchIndexData {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    throw new Error("search-index: invalid shape");
+  }
+  const value = raw as Record<string, unknown>;
+  if (
+    value.version !== 1 ||
+    typeof value.snapshot !== "string" ||
+    !Array.isArray(value.docs) ||
+    !value.docs.every(isSearchDoc)
+  ) {
+    throw new Error("search-index: invalid shape");
+  }
+  return raw as SearchIndexData;
+}
+
 export const loadPlaces = () => load<PlacesData>("places");
 export const loadCatalog = () => load<CatalogData>("catalog");
 export const loadGangs = () => load<GangsData>("gangs");
@@ -78,6 +107,7 @@ export const loadStoryGuide = () => load<StoryGuideData>("story-guide");
 export const loadRegions = () => load<RegionsData>("regions");
 export const loadStores = () => load<StoresData>("stores");
 export const loadProgressIndex = () => load<ProgressIndexData>("progress-index", validateProgressIndex);
+export const loadSearchIndex = () => load<SearchIndexData>("search-index", validateSearchIndex);
 
 export interface AsyncResult<T> {
   data: T | null;

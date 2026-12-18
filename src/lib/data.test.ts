@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchJson, loadPlaces, loadProgressIndex, REQUEST_TIMEOUT_MS } from "./data";
+import { fetchJson, loadPlaces, loadProgressIndex, loadSearchIndex, REQUEST_TIMEOUT_MS } from "./data";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -56,5 +56,10 @@ describe("fetchJson", () => {
   it("rejects an invalid progress index shape", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ snapshot: 1 }) })));
     await expect(loadProgressIndex()).rejects.toThrow("progress-index: invalid shape");
+  });
+
+  it("rejects an invalid search index shape", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ version: 1, snapshot: "x", docs: [["z"]] }) })));
+    await expect(loadSearchIndex()).rejects.toThrow("search-index: invalid shape");
   });
 });
