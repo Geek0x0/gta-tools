@@ -1,25 +1,6 @@
-import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { AnimalsData, CatalogData, CheatsData, PlacesData, VehiclesData, WeaponsData } from "../src/data/types.ts";
-import { buildSearchIndex } from "./lib/searchIndex.ts";
-
-const root = join(import.meta.dirname, "..");
-const read = async <T>(name: string): Promise<T> =>
-  JSON.parse(await readFile(join(root, "public/data", `${name}.json`), "utf8")) as T;
-const index = buildSearchIndex({
-  places: await read<PlacesData>("places"),
-  catalog: await read<CatalogData>("catalog"),
-  vehicles: await read<VehiclesData>("vehicles"),
-  weapons: await read<WeaponsData>("weapons"),
-  animals: await read<AnimalsData>("animals"),
-  cheats: await read<CheatsData>("cheats"),
-});
-const body = JSON.stringify(index);
-await writeFile(join(root, "public/data/search-index.json"), body);
-
-const manifestPath = join(root, "scripts/spec/asset-manifest.json");
-const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as { data: Record<string, string> };
-manifest.data["search-index.json"] = createHash("sha256").update(body).digest("hex");
-await writeFile(manifestPath, JSON.stringify(manifest));
-console.log(`search docs ${index.docs.length}`);
+import { fileURLToPath } from "node:url";
+import { writeSearchIndex } from "./lib/searchIndexWrite.ts";
+const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
+const result = await writeSearchIndex(root);
+console.log(`search docs ${result.docs}`);
