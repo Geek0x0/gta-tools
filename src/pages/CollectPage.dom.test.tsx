@@ -114,7 +114,7 @@ describe("CollectPage", () => {
     mocks.found.splice(0, mocks.found.length, ...mocks.places.points.map((point) => point.k));
     try {
       renderCategory("/collect/keypad_doors");
-      const chips = screen.getByText("未找到").closest(".chips")!;
+      const chips = screen.getByText("未找到").closest<HTMLElement>(".chips")!;
       fireEvent.click(within(chips).getByRole("button", { name: "未找到" }));
 
       expect(screen.getByText("没有条目")).toBeTruthy();
