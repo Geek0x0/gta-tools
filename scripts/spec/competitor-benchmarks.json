@@ -22,7 +22,7 @@
         { "id": "keypad-doors", "label": "密码门", "competitor": 27, "unit": "处", "ours": { "kind": "categories", "ids": ["keypad_doors"] }, "verdict": "unreproducible", "verdictNote": "现有公开源数量低于竞品；atlasgta6 的 13 个 door code 为编辑整理，竞品公布值无法复现。" },
         { "id": "cards", "label": "收藏卡", "competitor": 480, "unit": "张", "ours": { "kind": "categories", "ids": ["native_cards_jack_of_hearts", "native_cards_corkers", "native_cards_panic", "native_cards_narcos", "native_cards_manatees", "native_cards_wrath", "native_cards_pounders", "native_cards_nine1nine", "native_cards_delights", "native_cards_flamingos", "native_cards_swingers", "native_cards_penetrators", "native_cards_clubfutbol", "native_cards_bywrestling", "native_cards_hooker", "native_cards_ratface", "native_cards_amhero", "native_cards_eduni"] }, "verdict": "match", "verdictNote": "双方收藏卡按同一套卡口径统计；仅比较数量，未做点位级核对。" },
         { "id": "stunt-jumps", "label": "飞车特技", "competitor": 130, "unit": "处", "ours": { "kind": "categories", "ids": ["native_stunt_jumps"] }, "verdict": "match", "verdictNote": "双方原生特技数量一致；未做点位级核对。特技组还包含跳伞、穿桥和侧飞，不与该行混算。" },
-        { "id": "treasure-total", "label": "已探索总量", "competitor": 5304, "unit": "处", "ours": { "kind": "trackable" }, "candidates": [ { "label": "可追踪点位", "selector": { "kind": "trackable" } }, { "label": "卡+特技+保险箱+密码门", "selector": { "kind": "categories", "ids": ["native_stunt_jumps", "native_keypad_safes", "keypad_doors", "native_cards_jack_of_hearts", "native_cards_corkers", "native_cards_panic", "native_cards_narcos", "native_cards_manatees", "native_cards_wrath", "native_cards_pounders", "native_cards_nine1nine", "native_cards_delights", "native_cards_flamingos", "native_cards_swingers", "native_cards_penetrators", "native_cards_clubfutbol", "native_cards_bywrestling", "native_cards_hooker", "native_cards_ratface", "native_cards_amhero", "native_cards_eduni"] } }, { "label": "全部点位", "selector": { "kind": "all" } } ], "verdict": "different-scope", "verdictNote": "竞品是精选寻宝集；我方需先定义集合并统计，5,304 本身无法复现。" }
+        { "id": "treasure-total", "label": "已探索总量", "competitor": 5304, "unit": "处", "ours": { "kind": "trackable" }, "candidates": [ { "label": "可追踪点位", "selector": { "kind": "trackable" } }, { "label": "寻宝集（当前定义）", "selector": { "kind": "treasure" } }, { "label": "全部点位", "selector": { "kind": "all" } } ], "verdict": "different-scope", "verdictNote": "竞品是精选寻宝集；我方已定义 treasureCategories 并可追踪，5,304 本身无法复现。" }
       ]
     },
     {
@@ -57,7 +57,7 @@
   "fieldGaps": [
     { "label": "保险箱密码", "detail": "密码写在 d 描述文本里（如“保险箱密码：8046”），没有独立 code 字段。" },
     { "label": "保险箱类型", "detail": "没有 keypad/keylock/reinforced 与室内外类型字段。" },
-    { "label": "保险箱与密码门不可追踪", "detail": "两类点位 track=false，用户无法勾选，也不计入可追踪进度。" },
+    { "label": "保险箱与密码门已可追踪并纳入寻宝集", "detail": "密码仍写在描述文本里。" },
     { "label": "套卡分套完成度", "detail": "现有数据按收藏卡套分类，没有按套的完成度聚合。" },
     { "label": "更新记录", "detail": "站点没有 changelog 页面。" }
   ],
@@ -65,7 +65,7 @@
     { "gap": "保险箱 407", "suggestion": "不导入竞品数；以 GTAVIMap 原始数据及导入规则为权威，差异保持 unreproducible。", "source": "scripts/spec/gtavimap-snapshot.json；gtadb", "permission": "GTAVIMap 仅使用已提交快照并复核导入规则；如改用 gtadb，须遵循 CC BY 4.0 并署名、保留许可。" },
     { "gap": "密码门 27", "suggestion": "atlasgta6 的 13 个 door code 可做人工核对素材，核对后再决定是否补录。", "source": "atlasgta6", "permission": "编辑整理来源，仅供人工核对；确认授权并按要求署名后才可另立导入设计。" },
     { "gap": "保险箱 341/317", "suggestion": "gta6info 341、gtasixmap 317 仅作交叉参考，低于现有权威源。", "source": "gta6info, gtasixmap", "permission": "gta6info 未声明许可，仅作参考，不得复制；gtasixmap 也需先确认许可。" },
-    { "gap": "寻宝总量 5,304", "suggestion": "先定义可追踪寻宝集及类别范围，再单独设计统计口径。", "source": "public/data/progress-index.json", "permission": "仅使用我方已提交快照定义口径；竞品公布值不是可导入数据。" },
+    { "gap": "寻宝总量 5,304", "suggestion": "已定义寻宝集（treasureCategories），后续只需扩展类别范围。", "source": "public/data/progress-index.json", "permission": "仅使用我方已提交快照定义口径；竞品公布值不是可导入数据。" },
     { "gap": "缺失功能", "suggestion": "白金清单、全站搜索、武器获取、套卡完成度另立 P1/P2 设计。", "source": "scripts/spec/competitor-benchmarks.json；docs/reports/competitor-gap-2026-12-17.md", "permission": "功能设计只作参考；引用官方文本时遵守其使用条款并注明出处，不复制竞品文案。" }
   ]
 }

@@ -180,6 +180,18 @@ describe("summarizePlaces and resolveOursCount", () => {
     expect(resolveOursCount({ kind: "all" }, counts)).toBe(4);
   });
 
+  it("sums treasure categories and tolerates missing data", () => {
+    const counts = summarizePlaces(
+      { ...places, treasureCategories: ["a", "c"] },
+      progress,
+    );
+    expect(counts.treasure).toBe(8);
+    expect(resolveOursCount({ kind: "treasure" }, counts)).toBe(8);
+    expect(resolveOursCount({ kind: "treasure" }, summarizePlaces(places, progress))).toBe(0);
+    expect(() => summarizePlaces({ ...places, treasureCategories: ["nope"] }, progress))
+      .toThrow(`unknown treasure category ${JSON.stringify("nope")}`);
+  });
+
   it("throws for an unknown category or group", () => {
     const counts = summarizePlaces(places, progress);
     expect(() => resolveOursCount({ kind: "categories", ids: ["nope"] }, counts)).toThrow(/unknown category/);
@@ -200,6 +212,7 @@ describe("summarizePlaces and resolveOursCount", () => {
       categoryCounts: { empty: 0 },
       groupCounts: { empty: 0 },
       trackable: 0,
+      treasure: 0,
       points: 0,
     };
     expect(resolveOursCount({ kind: "categories", ids: ["empty"] }, counts)).toBe(0);
@@ -224,6 +237,7 @@ describe("buildBenchmarkRows", () => {
       categoryCounts: {},
       groupCounts: {},
       trackable: 373,
+      treasure: 0,
       points: 0,
     });
     expect(rows.map((row) => [row.metric.id, row.delta])).toEqual([
@@ -261,6 +275,7 @@ describe("buildBenchmarkRows", () => {
       categoryCounts: {},
       groupCounts: {},
       trackable: 3,
+      treasure: 0,
       points: 4,
     });
     expect(rows.map((row) => `${row.toolId}:${row.metric.id}`)).toEqual(["t:first", "t:second", "u:last"]);
@@ -299,6 +314,7 @@ describe("renderBenchmarkReport", () => {
       categoryCounts: {},
       groupCounts: {},
       trackable: 2506,
+      treasure: 0,
       points: 20342,
     }), { placesSnapshot: "2026-12-16", progressSnapshot: "2026-12-16" });
 
@@ -331,6 +347,7 @@ describe("renderBenchmarkReport", () => {
       categoryCounts: {},
       groupCounts: {},
       trackable: 3,
+      treasure: 0,
       points: 0,
     });
     const md = renderBenchmarkReport(spec, rows, { placesSnapshot: "d", progressSnapshot: "d" });

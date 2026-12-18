@@ -7,6 +7,7 @@ export type OursSelector =
   | { kind: "categories"; ids: string[] }
   | { kind: "group"; id: string }
   | { kind: "trackable" }
+  | { kind: "treasure" }
   | { kind: "all" };
 
 export interface BenchmarkMetric {
@@ -54,7 +55,7 @@ export interface BenchmarkSpec {
 }
 
 const VERDICTS: readonly Verdict[] = ["match", "gap", "different-scope", "unreproducible"];
-const SELECTOR_KINDS = ["categories", "group", "trackable", "all"] as const;
+const SELECTOR_KINDS = ["categories", "group", "trackable", "treasure", "all"] as const;
 const FEATURE_STATUSES: readonly BenchmarkFeature["status"][] = ["has", "partial", "none"];
 
 function toObject(value: unknown, path: string): Record<string, unknown> {
@@ -111,6 +112,7 @@ function parseSelector(value: unknown, path: string): OursSelector {
       return { kind, id };
     }
     case "trackable":
+    case "treasure":
     case "all":
       return { kind };
     default:
@@ -275,6 +277,7 @@ export interface OursCounts {
   categoryCounts: Record<string, number>;
   groupCounts: Record<string, number>;
   trackable: number;
+  treasure: number;
   points: number;
 }
 
@@ -294,11 +297,20 @@ export function summarizePlaces(places: PlacesData, progress: ProgressIndexData)
 
   const trackable = Object.values(progress.trackable).reduce((n, keys) => n + keys.length, 0);
 
+  let treasure = 0;
+  for (const id of places.treasureCategories ?? []) {
+    if (!Object.hasOwn(categoryCounts, id)) {
+      throw new Error(`unknown treasure category ${JSON.stringify(id)}`);
+    }
+    treasure += categoryCounts[id];
+  }
+
   return {
     snapshot: places.snapshot,
     categoryCounts,
     groupCounts,
     trackable,
+    treasure,
     points: places.points.length,
   };
 }
@@ -328,6 +340,8 @@ export function resolveOursCount(selector: OursSelector, counts: OursCounts): nu
     }
     case "trackable":
       return counts.trackable;
+    case "treasure":
+      return counts.treasure;
     case "all":
       return counts.points;
   }
