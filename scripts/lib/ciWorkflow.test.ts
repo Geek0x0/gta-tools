@@ -33,14 +33,15 @@ describe("CI workflows", () => {
     expect(ci).toContain("actions/cache/restore@v4");
     expect(ci).toContain("fail-on-cache-miss: true");
     expect(ci).toContain("hashFiles('scripts/spec/asset-manifest.json')");
-    expect(ci).toContain("find public/img public/tiles-aerial -name .source -delete");
+    expect(ci).not.toContain("find public/img public/tiles-aerial -name .source -delete");
+    expect(ci).not.toContain("Remove source markers from public assets");
+    expect(ci).not.toMatch(/\.source/);
     expect(ci).toContain("npm run assets:verify -- --require-dist");
   });
 
-  it("main deploy guards and orders restore, cleanup, build, verify, deploy", () => {
+  it("main deploy guards and orders restore, build, verify, deploy", () => {
     for (const needle of [
       "Restore generated assets",
-      "Remove source markers from public assets",
       "Verify static assets",
       "Deploy to Cloudflare Workers",
     ]) {
@@ -48,7 +49,6 @@ describe("CI workflows", () => {
     }
     expectOrder(ci, [
       "actions/cache/restore@v4",
-      "find public/img public/tiles-aerial -name .source -delete",
       "npm run build",
       "npm run assets:verify -- --require-dist",
       "npx wrangler deploy",

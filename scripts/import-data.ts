@@ -37,6 +37,7 @@ import { buildStores } from "./lib/stores.ts";
 import type { RawShop, StoresSpec } from "./lib/stores.ts";
 import { mergeSwatches } from "./lib/swatch.ts";
 import type { BarberSwatch, SwatchItem } from "./lib/swatch.ts";
+import { markerContent, markerPath } from "./lib/sourceMarkers.ts";
 import { buildTextDict } from "./lib/text.ts";
 import { buildVehicles, buildWeapons } from "./lib/vehicles.ts";
 import type { RawEquipment, RawVehicle, RawWeapon } from "./lib/vehicles.ts";
@@ -167,20 +168,21 @@ async function countFiles(dir: string): Promise<number> {
   return n;
 }
 
-const MARKER = ".source";
-
 async function upToDate(dir: string, sha: string, expected?: number): Promise<number | null> {
-  const marker = await readFile(join(dir, MARKER), "utf8").catch(() => null);
+  const marker = await readFile(markerPath(cacheDir, join(root, "public"), dir), "utf8").catch(() => null);
   if (!marker) return null;
   const [hash, count] = marker.trim().split("\n");
-  const n = (await countFiles(dir)) - 1;
+  const n = await countFiles(dir);
   if (hash !== sha || n !== Number(count) || (expected !== undefined && n !== expected)) return null;
   console.log(`skipped ${relative(root, dir)} (unchanged, ${n} files)`);
   return n;
 }
 
 async function markSource(dir: string, sha: string, count: number): Promise<void> {
-  await writeFile(join(dir, MARKER), `${sha}\n${count}\n`);
+  const marker = markerPath(cacheDir, join(root, "public"), dir);
+  await mkdir(dirname(marker), { recursive: true });
+  await writeFile(marker, markerContent(sha, count));
+  await rm(join(dir, ".source"), { force: true }).catch(() => {});
 }
 
 function textPairs(zip: Buffer): [string, string][] {

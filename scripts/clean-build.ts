@@ -1,0 +1,12 @@
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { removeForbiddenFiles } from "./lib/buildHygiene.ts";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const removed = await removeForbiddenFiles(join(root, "dist"));
+
+if (removed.length > 0) {
+  for (const file of removed) console.log(`removed dist/${file}`);
+} else {
+  console.log("build output clean");
+}

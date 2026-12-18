@@ -3,8 +3,10 @@
 Main deploy consumes committed `public/data` and committed
 `scripts/spec/asset-manifest.json`; it never runs `npm run data`. Generated
 `public/img` and `public/tiles-aerial` are restored from Actions cache keyed by
-`gta-assets-${{ hashFiles('scripts/spec/asset-manifest.json') }}`, and `.source`
-markers are removed before build. A cache miss fails main deploy.
+`gta-assets-${{ hashFiles('scripts/spec/asset-manifest.json') }}`. Source markers
+live under `.cache/source-markers` outside `public/`. The build runs
+`node scripts/clean-build.ts` after Vite to remove any `.dev.vars` or `.source`
+files from `dist`. A cache miss fails main deploy.
 
 ## Seeding and refreshing the cache
 
@@ -35,5 +37,7 @@ npm run build
 npm run assets:verify -- --require-dist
 ```
 
-Local `npm run data` needs `.cache` and network access. `.source` is excluded
-from the manifest and dist.
+Local `npm run data` needs `.cache` and network access. Source markers are
+written under `.cache/source-markers`, not `public/`. `npm run build` removes
+any `.dev.vars` or `.source` files from `dist`; `.source` is excluded from the
+manifest and dist.

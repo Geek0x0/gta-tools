@@ -39,10 +39,6 @@ jobs:
           key: gta-assets-${{ hashFiles('scripts/spec/asset-manifest.json') }}
           fail-on-cache-miss: true
 
-      - name: Remove source markers from public assets
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: find public/img public/tiles-aerial -name .source -delete
-
       - run: npm run build
 
       - name: Verify static assets
