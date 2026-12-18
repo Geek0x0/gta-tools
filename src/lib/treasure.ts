@@ -6,7 +6,7 @@ export function treasureProgress(
   index: PlaceIndex,
   found: readonly string[],
 ): { categories: string[]; done: number; total: number } {
-  const categories = [...(places.treasureCategories ?? [])].sort();
+  const categories = [...new Set(places.treasureCategories ?? [])].sort();
   const foundSet = new Set(found);
   let done = 0;
   let total = 0;

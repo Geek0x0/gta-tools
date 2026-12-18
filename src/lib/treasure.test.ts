@@ -41,4 +41,28 @@ describe("treasure progress", () => {
       total: 0,
     });
   });
+
+  it("dedupes repeated treasure category ids", () => {
+    const duplicated = {
+      ...places,
+      treasureCategories: ["doors", "safes", "doors"],
+    } satisfies PlacesData;
+    expect(treasureProgress(duplicated, index, ["a", "c"])).toEqual({
+      categories: ["doors", "safes"],
+      done: 2,
+      total: 3,
+    });
+  });
+
+  it("excludes non-treasure categories that have trackable points", () => {
+    const withCards = {
+      ...index,
+      trackableByCat: new Map(index.trackableByCat).set("cards", [point("d", "cards")]),
+    } as unknown as PlaceIndex;
+    expect(treasureProgress(places, withCards, ["a", "c", "d"])).toEqual({
+      categories: ["doors", "safes"],
+      done: 2,
+      total: 3,
+    });
+  });
 });
