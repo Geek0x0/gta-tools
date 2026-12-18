@@ -1,5 +1,10 @@
 {
   "gtavimapSnapshot": "2026-12-16",
+  "trackCategories": ["native_keypad_safes", "keypad_doors"],
+  "treasure": {
+    "groups": ["collectible_cards"],
+    "categories": ["native_stunt_jumps", "native_keypad_safes", "keypad_doors"]
+  },
   "groups": [
     {
       "id": "exploration",

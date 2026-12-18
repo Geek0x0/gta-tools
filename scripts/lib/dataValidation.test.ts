@@ -20,7 +20,12 @@ describe("committed public/data", () => {
     const catalog = await read<CatalogData>("catalog");
     const index = await read<ProgressIndexData>("progress-index");
     expect(index).toEqual(buildProgressIndex(places, catalog));
-    expect(Object.values(index.trackable).flat()).toHaveLength(2506);
+    expect(Object.values(index.trackable).flat()).toHaveLength(2890);
+    const treasureTotal = (places.treasureCategories ?? []).reduce((n, id) => {
+      const cat = places.groups.flatMap((g) => g.categories).find((c) => c.id === id);
+      return n + (cat?.count ?? 0);
+    }, 0);
+    expect(treasureTotal).toBe(996);
     expect(index.ownable).toHaveLength(6242);
     expect(new Set(index.ownable).size).toBe(index.ownable.length);
     const spec = JSON.parse(await readFile(join(root, "scripts/spec/places-groups.json"), "utf8")) as { gtavimapSnapshot: string };
