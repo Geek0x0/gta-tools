@@ -1,29 +1,33 @@
 import { expect, test } from "@playwright/test";
-import { firstTrackablePoint } from "./fixtures/data";
-import { stubTiles, seedProgress } from "./fixtures/tiles";
+import { firstTrackablePoint, readPlaces } from "./fixtures/data";
+import { stubTiles } from "./fixtures/tiles";
 
 test("progress survives reload", async ({ page }) => {
   await stubTiles(page);
-  await seedProgress(page);
   await page.goto("/collect");
+  const tips = page.getByRole("button", { name: "知道了" });
+  if (await tips.isVisible()) await tips.click();
   const point = firstTrackablePoint();
-  await page.goto(`/collect/${point.n}`);
-  const marker = page.getByRole("button", { name: /标记|已找到/ }).first();
-  await marker.click();
-  await page.reload();
-  await expect(page.getByRole("button", { name: /已找到/ }).first()).toBeVisible();
+  const category = readPlaces().points.find((candidate) => candidate.k === point.k)!.c;
+  await page.goto(`/collect/${category}`);
+  const marker = page.getByRole("checkbox", { name: "已找到" }).first();
+  await marker.check({ force: true });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("checkbox", { name: "已找到" }).first()).toBeChecked();
 });
 
 test("storage event updates a second tab", async ({ context }) => {
   const a = await context.newPage();
   const b = await context.newPage();
   await stubTiles(a);
-  await seedProgress(a);
   await a.goto("/collect");
   await b.goto("/collect");
+  const tips = a.getByRole("button", { name: "知道了" });
+  if (await tips.isVisible()) await tips.click();
   const before = await b.locator("main").innerText();
   const point = firstTrackablePoint();
-  await a.goto(`/collect/${point.n}`);
-  await a.getByRole("button", { name: /标记|已找到/ }).first().click();
+  const category = readPlaces().points.find((candidate) => candidate.k === point.k)!.c;
+  await a.goto(`/collect/${category}`);
+  await a.getByRole("checkbox", { name: "已找到" }).first().check({ force: true });
   await expect(b.locator("main")).not.toHaveText(before);
 });
