@@ -2,12 +2,14 @@ import { Fragment, useMemo } from "react";
 import { Link, useParams } from "react-router";
 import { EmptyState, ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
+import { TreasureProgress } from "../components/TreasureProgress";
 import { Chips, Code, HubHero, HubList, HubRow, PageHeader, Progress, SignHeading, SignLabel, Toggle } from "../components/ui";
 import type { PlacePoint, PlacesData } from "../data/types";
 import { loadPlaces, useAsync } from "../lib/data";
 import { useNavState } from "../lib/navState";
 import { foundByCategory, showEn, usePlaceIndex } from "../lib/places";
 import { toggleFound, useProgress } from "../lib/store";
+import { treasureProgress } from "../lib/treasure";
 
 export function CollectPage() {
   const { data: places, loading, error, retry } = useAsync(loadPlaces);
@@ -22,6 +24,7 @@ function Overview({ places }: { places: PlacesData }) {
   const { found } = useProgress();
   const index = usePlaceIndex(places);
   const counts = useMemo(() => foundByCategory(found, index), [found, index]);
+  const treasure = useMemo(() => treasureProgress(places, index, found), [places, index, found]);
   const groups = places.groups
     .map((g) => ({ g, cats: g.categories.filter((c) => index.trackableByCat.has(c.id)) }))
     .filter((x) => x.cats.length > 0);
@@ -47,6 +50,13 @@ function Overview({ places }: { places: PlacesData }) {
         caption="已找到"
         progress={{ value: done, total }}
       />
+      {treasure.total > 0 && (
+        <section>
+          <SignHeading>寻宝进度</SignHeading>
+          <TreasureProgress done={treasure.done} total={treasure.total} />
+          <Progress value={treasure.done} total={treasure.total} />
+        </section>
+      )}
       {groups.map(({ g, cats }) => (
         <section key={g.id}>
           <SignHeading>{g.zh}</SignHeading>
