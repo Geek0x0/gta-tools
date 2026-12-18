@@ -277,6 +277,11 @@ export function summarizePlaces(places: PlacesData, progress: ProgressIndexData)
   };
 }
 
+export function snapshotWarning(placesSnapshot: string, progressSnapshot: string): string | null {
+  if (placesSnapshot === progressSnapshot) return null;
+  return `places snapshot ${placesSnapshot} != progress snapshot ${progressSnapshot}; rerun npm run data`;
+}
+
 export function resolveOursCount(selector: OursSelector, counts: OursCounts): number {
   switch (selector.kind) {
     case "categories": {

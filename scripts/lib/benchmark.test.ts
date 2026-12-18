@@ -5,6 +5,7 @@ import {
   parseBenchmarkSpec,
   renderBenchmarkReport,
   resolveOursCount,
+  snapshotWarning,
   summarizePlaces,
 } from "./benchmark.ts";
 
@@ -127,5 +128,12 @@ describe("renderBenchmarkReport", () => {
     expect(md).toContain("2,506");
     expect(md).toContain("a\\|b");
     expect(md).toContain("npm run bench");
+  });
+});
+
+describe("snapshotWarning", () => {
+  it("warns only when snapshots differ", () => {
+    expect(snapshotWarning("2026-12-16", "2026-12-16")).toBeNull();
+    expect(snapshotWarning("2026-12-16", "2026-12-17")).toContain("2026-12-17");
   });
 });

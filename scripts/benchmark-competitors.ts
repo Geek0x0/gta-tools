@@ -5,6 +5,7 @@ import {
   buildBenchmarkRows,
   readBenchmarkSpec,
   renderBenchmarkReport,
+  snapshotWarning,
   summarizePlaces,
 } from "./lib/benchmark.ts";
 import type { PlacesData, ProgressIndexData } from "../src/data/types.ts";
@@ -24,11 +25,8 @@ function main(): void {
   const places = readJson(placesPath) as PlacesData;
   const progress = readJson(progressPath) as ProgressIndexData;
 
-  if (places.snapshot !== progress.snapshot) {
-    console.error(
-      `benchmark-competitors: places snapshot ${places.snapshot} != progress snapshot ${progress.snapshot}`,
-    );
-  }
+  const warning = snapshotWarning(places.snapshot, progress.snapshot);
+  if (warning) console.error("warn: " + warning);
 
   const counts = summarizePlaces(places, progress);
   const rows = buildBenchmarkRows(spec, counts);
