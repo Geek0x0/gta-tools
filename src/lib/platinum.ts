@@ -18,6 +18,7 @@ function foundCountsByCategory(index: PlaceIndex, found: Record<string, true>): 
     if (!found[key]) continue;
     const point = index.pointByKey.get(key);
     if (!point) continue;
+    if (!(point.tr ?? index.catMeta.get(point.c)?.track)) continue;
     counts.set(point.c, (counts.get(point.c) ?? 0) + 1);
   }
   return counts;
@@ -55,7 +56,12 @@ function evaluateCardSets(auto: Extract<PlatinumAuto, { kind: "cardSets" }>, pla
   let sets = 0;
   for (const category of group.categories) {
     const points = index.pointsByCat.get(category.id) ?? [];
-    if (points.length > 0 && points.every((p) => found[p.k])) sets++;
+    if (
+      points.length > 0 &&
+      points.every((p) => (p.tr ?? index.catMeta.get(p.c)?.track) && found[p.k])
+    ) {
+      sets++;
+    }
   }
   return sets;
 }
