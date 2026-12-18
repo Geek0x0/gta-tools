@@ -1,6 +1,7 @@
-import type { Equipment, Weapon, WeaponsData } from "../../src/data/types.ts";
+import type { Equipment, Weapon, WeaponsData, WeaponAcquisitionOverlay } from "../../src/data/types.ts";
 import { r1 } from "./places.ts";
 import type { TextDict } from "./text.ts";
+import { validateWeaponAcquisitionCoverage } from "./weaponAcquisition.ts";
 
 interface Labels {
   name?: string;
@@ -37,7 +38,9 @@ export function buildWeapons(
   equipmentRows: RawEquipment[],
   spec: { ratingKeys: string[] },
   dict: TextDict,
+  acquisition: WeaponAcquisitionOverlay,
 ): WeaponsData {
+  validateWeaponAcquisitionCoverage(acquisition, weaponRows.map((r) => r.id));
   const weapons = weaponRows.map((r): Weapon => {
     const labels = r.labels || {};
     return {
@@ -47,6 +50,7 @@ export function buildWeapons(
       desc: dict.zhByLabel(labels.description) || r.description,
       g: r.filter,
       r: ratings(r, spec.ratingKeys),
+      acq: acquisition.weapons[r.id],
     };
   });
   const equipment = equipmentRows.map((r): Equipment => {

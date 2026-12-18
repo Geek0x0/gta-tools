@@ -26,6 +26,9 @@ const GuideRobberiesPage = lazy(() =>
   import("./pages/GuidePlacesPage").then((m) => ({ default: m.GuideRobberiesPage })),
 );
 const GuideCheatsPage = lazy(() => import("./pages/GuideCheatsPage").then((m) => ({ default: m.GuideCheatsPage })));
+const GuideWeaponsPage = lazy(() =>
+  import("./pages/GuideWeaponsPage").then((m) => ({ default: m.GuideWeaponsPage })),
+);
 const MorePage = lazy(() => import("./pages/MorePage").then((m) => ({ default: m.MorePage })));
 
 const NAV: [string, string, IconName][] = [
@@ -110,6 +113,7 @@ export function App() {
             <Route path="/guide/robberies" element={<GuideRobberiesPage />} />
             <Route path="/guide/codes" element={<GuideCodesPage />} />
             <Route path="/guide/cheats" element={<GuideCheatsPage />} />
+            <Route path="/guide/weapons" element={<GuideWeaponsPage />} />
             <Route path="/gangs" element={<Navigate to="/guide/gangs" replace />} />
             <Route path="/catalog" element={<CatalogHubPage />} />
             <Route path="/catalog/:tab" element={<CatalogPage />} />

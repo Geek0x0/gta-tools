@@ -249,6 +249,26 @@ export function MorePage() {
         </div>
       </section>
       <section className="section">
+        <SignHeading>攻略</SignHeading>
+        <div className="rows">
+          {inRouter ? (
+            <Link to="/guide/weapons" className="row row-link">
+              <div className="grow">
+                <div className="primary">武器获取攻略</div>
+                <div className="muted">192 把武器 · 价格、解锁与位置</div>
+              </div>
+            </Link>
+          ) : (
+            <a href="/guide/weapons" className="row row-link">
+              <div className="grow">
+                <div className="primary">武器获取攻略</div>
+                <div className="muted">192 把武器 · 价格、解锁与位置</div>
+              </div>
+            </a>
+          )}
+        </div>
+      </section>
+      <section className="section">
         <SignHeading>数据来源</SignHeading>
         <div className="rows">
           {PRIMARY_SOURCES(index?.snapshot).map((source) => (

@@ -53,6 +53,12 @@ export function GuidePage() {
       sub: "密码门与保险箱密码",
       n: places?.points.filter((p) => p.c === "keypad_doors" || p.c === "native_keypad_safes").length,
     },
+    {
+      to: "/guide/weapons",
+      title: "武器获取攻略",
+      sub: "192 把武器的价格、解锁与位置",
+      n: 192,
+    },
     { to: "/guide/cheats", title: "作弊码", sub: "手机输入的方向键序列", n: cheats?.cheats.length },
   ];
   return (

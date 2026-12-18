@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { WeaponAcquisition, WeaponAcquisitionOverlay } from "../../src/data/types.ts";
 import { buildTextDict, joaat } from "./text.ts";
 import { buildWeapons, ratings } from "./vehicles.ts";
 
@@ -15,6 +16,17 @@ const dict = buildTextDict(
 );
 
 const keys = ["Speed", "Strength"];
+
+const acq: WeaponAcquisition = {
+  kind: "buy",
+  price: 500,
+  unlock: "无",
+  whereZh: "枪店有售。",
+  sources: ["game:shop_items"],
+  confidence: "game",
+};
+
+const overlay: WeaponAcquisitionOverlay = { snapshot: "s", weapons: { w1: acq } };
 
 describe("ratings", () => {
   it("rounds to one decimal in key order and is null without ratings", () => {
@@ -35,8 +47,46 @@ describe("buildWeapons", () => {
       [{ id: "e", name: "Binoculars", description: "ed", labels: { name: "E_NAME" } }],
       { ratingKeys: keys },
       dict,
+      { snapshot: "s", weapons: { w: acq } },
     );
-    expect(out.weapons).toEqual([{ id: "w", en: "Pistol", zh: "Pistol", desc: "d", g: "Guns", r: [1.3, 2] }]);
+    expect(out.weapons).toEqual([
+      { id: "w", en: "Pistol", zh: "Pistol", desc: "d", g: "Guns", r: [1.3, 2], acq },
+    ]);
     expect(out.equipment).toEqual([{ id: "e", en: "Binoculars", zh: "望远镜", desc: "ed" }]);
+  });
+
+  it("attaches the acquisition entry to each weapon", () => {
+    const out = buildWeapons(
+      [{ id: "w1", name: "Gun", description: "d", filter: "rifle" }],
+      [],
+      { ratingKeys: keys },
+      dict,
+      overlay,
+    );
+    expect(out.weapons[0]!.acq).toEqual(acq);
+  });
+
+  it("throws when the overlay is missing a weapon", () => {
+    expect(() =>
+      buildWeapons(
+        [{ id: "w1", name: "Gun", description: "d", filter: "rifle" }],
+        [],
+        { ratingKeys: keys },
+        dict,
+        { snapshot: "s", weapons: {} },
+      ),
+    ).toThrow(/missing/);
+  });
+
+  it("throws when the overlay has an extra weapon", () => {
+    expect(() =>
+      buildWeapons(
+        [],
+        [],
+        { ratingKeys: keys },
+        dict,
+        { snapshot: "s", weapons: { w1: acq } },
+      ),
+    ).toThrow(/extra/);
   });
 });
