@@ -16,6 +16,7 @@
     "smoke": "node scripts/smoke.ts",
     "data": "node scripts/import-data.ts",
     "data:search": "node scripts/write-search-index.ts",
+    "bench": "node scripts/benchmark-competitors.ts",
     "assets:verify": "node scripts/verify-assets.ts",
     "guard:resources": "node scripts/check-resources.ts",
     "test": "vitest run",
