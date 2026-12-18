@@ -2,6 +2,7 @@
   "name": "gta-tools",
   "private": true,
   "version": "0.0.0",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=24 <25"
@@ -15,6 +16,7 @@
     "smoke": "node scripts/smoke.ts",
     "data": "node scripts/import-data.ts",
     "assets:verify": "node scripts/verify-assets.ts",
+    "guard:resources": "node scripts/check-resources.ts",
     "test": "vitest run",
     "types": "wrangler types"
   },

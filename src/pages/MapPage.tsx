@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import type { PlacePoint, PlacesData } from "../data/types";
 import { ORIGIN_X, ORIGIN_Y, WORLD_SIZE_PER_PIXEL, landExtent, markerRadius, pmTileAddress } from "../lib/geo";
+import { HD_ARCHIVES, effectiveBase, hdKindForBase, probeHdArchive } from "../lib/hdTiles";
+import type { HdKind } from "../lib/hdTiles";
 import { loadPlaces, loadRegions, useAsync } from "../lib/data";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
@@ -37,12 +39,6 @@ const BASE_LABELS: [BaseMap, string][] = [
   ["aerial", "卫星"],
 ];
 
-const HD_TILE_BASE = "https://map-tiles.b-cdn.net/assets/gtavi";
-const HD_ARCHIVES = {
-  day: `${HD_TILE_BASE}/day_v4.pmtiles`,
-  night: `${HD_TILE_BASE}/night_v4.pmtiles`,
-} as const;
-
 class HdArchive {
   private archive: PMTiles;
 
@@ -60,23 +56,16 @@ class HdArchive {
   }
 }
 
-const hdArchives: Partial<Record<"day" | "night", HdArchive>> = {};
+const hdArchives: Partial<Record<HdKind, HdArchive>> = {};
 
-function getHdArchive(kind: "day" | "night"): HdArchive {
+function getHdArchive(kind: HdKind): HdArchive {
   return (hdArchives[kind] ??= new HdArchive(HD_ARCHIVES[kind]));
 }
 
-function hdLayer(kind: "day" | "night", options: L.TileLayerOptions): L.GridLayer {
+function hdLayer(kind: HdKind, options: L.TileLayerOptions): L.GridLayer {
   return leafletRasterLayer(getHdArchive(kind) as unknown as PMTiles, options) as L.GridLayer;
 }
 
-async function probeHdTiles(): Promise<boolean> {
-  try {
-    return !!(await getHdArchive("day").getZxy(0, 0, 0));
-  } catch {
-    return false;
-  }
-}
 const QUICK_LAYERS: { label: string; group?: string; cats?: string[] }[] = [
   { label: "收藏", group: "exploration" },
   { label: "收藏卡", group: "collectible_cards" },
@@ -168,8 +157,9 @@ function MapView({ places }: { places: PlacesData }) {
   );
   const foundSet = useMemo(() => new Set(progress.found), [progress.found]);
   const { base: stored, labels } = progress;
-  const [hdFailed, setHdFailed] = useState(false);
-  const base: BaseMap = hdFailed && stored !== "aerial" ? "aerial" : stored;
+  const [hdFailed, setHdFailed] = useState<Partial<Record<HdKind, boolean>>>({});
+  const hdKind = hdKindForBase(stored);
+  const base: BaseMap = effectiveBase(stored, hdFailed);
 
   const routeCat = routeParam && catMeta.has(routeParam) ? routeParam : null;
   const collection = useMemo(
@@ -265,13 +255,14 @@ function MapView({ places }: { places: PlacesData }) {
       }).addTo(map);
       layer.bringToBack();
     } else {
-      probeHdTiles().then((ok) => {
+      const kind = hdKindForBase(base)!;
+      probeHdArchive(kind, getHdArchive).then((ok) => {
         if (!live) return;
         if (!ok) {
-          setHdFailed(true);
+          setHdFailed((failed) => ({ ...failed, [kind]: true }));
           return;
         }
-        layer = hdLayer(base === "map" ? "day" : "night", {
+        layer = hdLayer(kind, {
           tileSize: 256,
           minZoom: 1,
           maxNativeZoom: 8,
@@ -280,6 +271,9 @@ function MapView({ places }: { places: PlacesData }) {
           noWrap: true,
           keepBuffer: 2,
         }).addTo(map);
+        layer.on("tileerror", () => {
+          if (live) setHdFailed((failed) => ({ ...failed, [kind]: true }));
+        });
         layer.bringToBack();
       });
     }
@@ -507,7 +501,7 @@ function MapView({ places }: { places: PlacesData }) {
       {wide && <div className="map-panel">{panel}</div>}
       <div className={`map-wrap${routeCat || collection ? " with-strip" : ""}`}>
         <div ref={containerRef} className="map" style={{ background: BACKGROUNDS[base] }} />
-        {hdFailed && stored !== "aerial" && <div className="fc map-notice">高清底图加载失败，已切换到卫星图</div>}
+        {hdKind && hdFailed[hdKind] && <div className="fc map-notice">高清底图加载失败，已切换到卫星图</div>}
         {regionsError && (
           <div className="fc map-notice regions-error">
             <ErrorState onRetry={regionsRetry} />
@@ -537,7 +531,8 @@ function MapView({ places }: { places: PlacesData }) {
               className={stored === b ? "on" : ""}
               aria-pressed={stored === b}
               onClick={() => {
-                setHdFailed(false);
+                const kind = hdKindForBase(b);
+                if (kind) setHdFailed((failed) => ({ ...failed, [kind]: false }));
                 setBase(b);
               }}
             >

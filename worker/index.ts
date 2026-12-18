@@ -10,10 +10,18 @@ const ALLOWED_PARAMS: Record<string, string[]> = {
 };
 const VEHICLE_DETAIL = /^vehicles\/[a-z0-9-]{1,64}\/$/;
 
+const VEHICLE_RATE_LIMIT = 60;
+const VEHICLE_RATE_WINDOW_MS = 60_000;
+const vehicleRate = new Map<string, { count: number; resetAt: number }>();
+
 function json(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...headers },
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+      ...headers,
+    },
   });
 }
 
@@ -26,8 +34,25 @@ function validPaging(params: URLSearchParams): boolean {
   return !offset.length || (/^(0|[1-9]\d{0,4})$/.test(offset[0]) && Number(offset[0]) % 200 === 0 && Number(offset[0]) <= 20000);
 }
 
-function errorResponse(status: number, code: string, message: string): Response {
-  return json(status, { error: { code, message } }, { "Cache-Control": "no-store" });
+function errorResponse(status: number, code: string, message: string, headers: Record<string, string> = {}): Response {
+  return json(status, { error: { code, message } }, { "Cache-Control": "no-store", ...headers });
+}
+
+function checkVehicleRateLimit(request: Request, path: string): Response | null {
+  if (!VEHICLE_DETAIL.test(path)) return null;
+  const key = request.headers.get("CF-Connecting-IP") || "unknown";
+  const now = Date.now();
+  const entry = vehicleRate.get(key);
+  if (!entry || now >= entry.resetAt) {
+    vehicleRate.set(key, { count: 1, resetAt: now + VEHICLE_RATE_WINDOW_MS });
+    return null;
+  }
+  if (entry.count >= VEHICLE_RATE_LIMIT) {
+    const retryAfter = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+    return errorResponse(429, "rate_limited", "Too many requests", { "Retry-After": String(retryAfter) });
+  }
+  entry.count += 1;
+  return null;
 }
 
 export default {
@@ -39,6 +64,8 @@ export default {
     if (request.method !== "GET") return errorResponse(405, "method_not_allowed", "Only GET is supported");
     if (!validPaging(url.searchParams) && allowed.length) return errorResponse(400, "bad_request", "Invalid limit or offset");
     if (!env.VICE_CITY_API_KEY) return errorResponse(503, "no_key", "vice.city API key is not configured");
+    const limited = checkVehicleRateLimit(request, path!);
+    if (limited) return limited;
 
     const upstream = new URL(path!, UPSTREAM);
     const names = [...new Set(url.searchParams.keys())].filter((n) => allowed.includes(n)).sort();
@@ -49,7 +76,11 @@ export default {
     const cache = caches.default;
     const cacheKey = new Request(upstream.toString(), { method: "GET" });
     const hit = await cache.match(cacheKey);
-    if (hit) return hit;
+    if (hit) {
+      const headers = new Headers(hit.headers);
+      headers.set("X-Content-Type-Options", "nosniff");
+      return new Response(hit.body, { status: hit.status, statusText: hit.statusText, headers });
+    }
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
@@ -90,6 +121,7 @@ export default {
       headers: {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "public, max-age=86400",
+        "X-Content-Type-Options": "nosniff",
       },
     });
     ctx.waitUntil(

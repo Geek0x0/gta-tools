@@ -5,6 +5,7 @@ dist
 .cache
 public/img
 public/tiles-aerial
+*.pmtiles
 cookies.json
 .superpowers/
 

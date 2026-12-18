@@ -172,4 +172,16 @@ describe("CI workflows", () => {
     expect(ci).toContain("npm audit --audit-level=high");
     expectOrder(ci, ["npm ci", "npm audit --audit-level=high", "npm test"]);
   });
+
+  it("runs the static resource guard after setup and before install", () => {
+    expect(ci).toContain("npm run guard:resources");
+    expect(step(ci, "npm run guard:resources")).toContain("npm run guard:resources");
+    expectOrder(ci, [
+      "actions/checkout@",
+      "actions/setup-node@",
+      "npm run guard:resources",
+      "npm ci",
+    ]);
+    expect(pkg.scripts?.["guard:resources"]).toBe("node scripts/check-resources.ts");
+  });
 });

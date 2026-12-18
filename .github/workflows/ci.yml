@@ -23,6 +23,7 @@ jobs:
           node-version: 24
           cache: npm
 
+      - run: npm run guard:resources
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: npm test
