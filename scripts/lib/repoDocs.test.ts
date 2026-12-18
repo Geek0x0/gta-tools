@@ -56,6 +56,7 @@ describe("repository docs", () => {
       "docs/data-pipeline.md",
       "docs/deploy-runbook.md",
       "docs/r2-selfhost-plan.md",
+      "docs/testing.md",
       "NOTICE.md",
       "LICENSE",
     ]) {
@@ -66,6 +67,9 @@ describe("repository docs", () => {
       "npm install",
       "npm run dev",
       "npm test",
+      "npm run test:coverage",
+      "npm run test:e2e",
+      "npm run test:visual",
       "npm run build",
       "npm run data",
       "npm run assets:verify",
@@ -102,6 +106,14 @@ describe("repository docs", () => {
     for (const needle of [
       "npm install",
       "npm test",
+      "npm run test:coverage",
+      "npm run test:e2e",
+      "npm run test:visual",
+      "npm run test:visual:update",
+      "npx playwright install chromium",
+      "@vitest/coverage-v8",
+      "@playwright/test",
+      "@axe-core/playwright",
       "npm run assets:verify",
       "scripts/spec/asset-manifest.json",
       "data-refresh.yml",
@@ -119,6 +131,29 @@ describe("repository docs", () => {
     }
     for (const link of documentedDocLinks(contributing)) {
       expect(exists(link.replace(/^\.\//, "")), `CONTRIBUTING links missing file: ${link}`).toBe(true);
+    }
+  });
+
+  it("documents the testing workflow and accessibility exceptions", () => {
+    const testing = read("docs/testing.md");
+    for (const needle of [
+      "testing-strategy.md",
+      "ratchet",
+      "network",
+      "timezone",
+      "npm run test:visual:update",
+      "human",
+      "coverage/",
+      "playwright-report/",
+      "trace",
+      "HTML report",
+      "color-contrast",
+      "critical",
+      "serious",
+      "moderate",
+      "minor",
+    ]) {
+      expect(testing, `testing docs missing: ${needle}`).toContain(needle);
     }
   });
 

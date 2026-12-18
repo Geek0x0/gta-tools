@@ -3,6 +3,9 @@
 - `npm run dev`: local dev server (Vite + Workers runtime)
 - `npm run build`: typecheck and build
 - `npm test`: run vitest
+- `npm run test:coverage`: run vitest with coverage thresholds
+- `npm run test:e2e`: run Playwright E2E, visual, and accessibility tests (install Chromium first with `npx playwright install chromium`)
+- `npm run test:visual`: run visual regression tests
 - `npm run data`: download upstream data; regenerates `public/data`, `public/tiles-aerial` and `public/img`
 - `npm run bench`: regenerate the competitor gap report (no network)
 - `npm run deploy`: build and deploy with wrangler

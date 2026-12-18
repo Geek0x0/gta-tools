@@ -170,7 +170,23 @@ describe("CI workflows", () => {
 
   it("runs high-severity npm audit in CI after install", () => {
     expect(ci).toContain("npm audit --audit-level=high");
-    expectOrder(ci, ["npm ci", "npm audit --audit-level=high", "npm test"]);
+    expectOrder(ci, ["npm ci", "npm audit --audit-level=high", "npm run test:coverage"]);
+  });
+
+  it("runs coverage and browser tests before build", () => {
+    expect(ci).toContain("npm run test:coverage");
+    expect(ci).toContain("npx playwright install --with-deps chromium");
+    expect(ci).toContain("npm run test:e2e");
+    expectOrder(ci, ["npm run test:coverage", "npm run test:e2e", "npm run build"]);
+  });
+
+  it("uploads coverage and Playwright failure artifacts", () => {
+    expect(ci).toContain("name: coverage");
+    expect(ci).toContain("path: coverage/");
+    expect(ci).toContain("name: playwright-report");
+    expect(ci).toContain("playwright-report/");
+    expect(ci).toContain("test-results/");
+    expect(ci).toContain("actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4");
   });
 
   it("runs the static resource guard after setup and before install", () => {

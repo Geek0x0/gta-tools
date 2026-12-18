@@ -40,6 +40,9 @@ npm run dev
 | `npm install` | 安装依赖（CI 用 `npm ci`）。 |
 | `npm run dev` | 启动本地开发服务器。 |
 | `npm test` | 运行 Vitest 全量测试。 |
+| `npm run test:coverage` | 运行 Vitest 并检查覆盖率门槛。 |
+| `npm run test:e2e` | 运行 Playwright 端到端、视觉与可访问性测试；首次运行前执行 `npx playwright install chromium`。 |
+| `npm run test:visual` | 运行 Playwright 视觉回归。 |
 | `npm run build` | `tsc -b` 类型检查、Vite 构建，并运行 `scripts/clean-build.ts` 清理 `dist`。 |
 | `npm run preview` | 预览构建产物。 |
 | `npm run data` | 下载上游数据并重新生成 `public/data`、`public/img`、`public/tiles-aerial` 与 `scripts/spec/asset-manifest.json`。 |
@@ -94,6 +97,7 @@ SMOKE_BASE_URL=https://gta-tools.kody-shi.workers.dev npm run smoke
 - [docs/data-pipeline.md](docs/data-pipeline.md)：数据导入、资源清单与刷新流程。
 - [docs/deploy-runbook.md](docs/deploy-runbook.md)：部署、冒烟检查与回滚。
 - [docs/r2-selfhost-plan.md](docs/r2-selfhost-plan.md)：高清底图 R2 自托管预案。
+- [docs/testing.md](docs/testing.md)：测试分层、覆盖率、浏览器测试与基线更新流程。
 - [CONTRIBUTING.md](CONTRIBUTING.md)：本地开发、测试、数据规则与 PR 清单。
 - [NOTICE.md](NOTICE.md)：第三方数据与素材署名。
 

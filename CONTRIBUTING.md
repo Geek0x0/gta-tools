@@ -20,13 +20,19 @@ npm install
 
 ```sh
 npm test
+npm run test:coverage
+npm run test:e2e
+npm run test:visual
 npm run build
 ```
+
+首次运行 E2E 前安装 Chromium：`npx playwright install chromium`。
 
 - `npm test` 运行 Vitest 全量测试（node 环境为主，React 页面测试使用 jsdom）。
 - `npm run build` 执行 `tsc -b` 类型检查、Vite 构建和 `scripts/clean-build.ts` 清理。
 - 改动数据或资源相关逻辑时，额外运行 `npm run assets:verify`；需要校验构建产物时用 `npm run assets:verify -- --require-dist`。
-- 新增测试放在对应模块旁的 `*.test.ts` / `*.test.tsx`，不要引入新依赖来完成测试。
+- 新增测试放在对应模块旁的 `*.test.ts` / `*.test.tsx`。业务代码不得为测试引入依赖；测试工具仅允许 `@vitest/coverage-v8`、`@playwright/test`、`@axe-core/playwright` 三个已批准例外。
+- E2E 使用固定版本、UTC 时区和网络拦截；视觉基线只能用 `npm run test:visual:update` 更新，并须人工审查截图 diff 后与对应改动一同提交。
 
 ## 数据与资源规则
 
@@ -76,6 +82,7 @@ gh workflow run data-refresh.yml --ref main
 提交 PR 前逐项确认：
 
 - [ ] `npm test` 通过。
+- [ ] `npm run test:coverage`、`npm run test:e2e` 与 `npm run test:visual` 通过。
 - [ ] `npm run build` 通过。
 - [ ] 涉及资源/清单时 `npm run assets:verify` 通过。
 - [ ] `npm run guard:resources` 通过（或已用 `git config core.hooksPath .githooks` 启用 pre-commit 钩子）。
