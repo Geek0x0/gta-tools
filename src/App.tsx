@@ -1,13 +1,13 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
-import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router";
+import { lazy, Suspense, useRef } from "react";
+import { Link, NavLink, Navigate, Route, Routes } from "react-router";
 import { LoadingState } from "./components/AsyncState";
 import { Icon } from "./components/icons";
 import type { IconName } from "./components/icons";
 import { FirstRunTips } from "./components/FirstRunTips";
 import { Logo, Progress } from "./components/ui";
 import { loadProgressIndex, useAsync } from "./lib/data";
-import { getSessionStorage, readNavState, writeNavState } from "./lib/navState";
 import { summarizeProgress } from "./lib/progress";
+import { useScrollRestore } from "./lib/scroll";
 import { useProgress, useStorageError } from "./lib/store";
 
 const MapPage = lazy(() => import("./pages/MapPage").then((m) => ({ default: m.MapPage })));
@@ -71,46 +71,6 @@ function MobileProgress() {
       总进度 {summary.found}/{summary.foundTotal}
     </Link>
   );
-}
-
-function useScrollRestore(ref: React.RefObject<HTMLElement | null>): void {
-  const location = useLocation();
-  const type = useNavigationType();
-  const key = `scroll:${location.key}:${location.pathname}`;
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let frame = 0;
-    let timer = 0;
-    let last = type === "POP" ? readNavState(getSessionStorage(), key, 0) : 0;
-    if (type === "POP") {
-      const target = readNavState(getSessionStorage(), key, 0);
-      const started = performance.now();
-      const attempt = () => {
-        el.scrollTop = target;
-        if (Math.abs(el.scrollTop - target) > 1 && performance.now() - started < 1000) frame = requestAnimationFrame(attempt);
-      };
-      frame = requestAnimationFrame(attempt);
-    } else {
-      el.scrollTop = 0;
-    }
-    const onScroll = () => {
-      last = el.scrollTop;
-      if (timer) return;
-      timer = window.setTimeout(() => {
-        timer = 0;
-        writeNavState(getSessionStorage(), key, last);
-      }, 100);
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
-      writeNavState(getSessionStorage(), key, last);
-      el.removeEventListener("scroll", onScroll);
-    };
-  }, [key, type, ref]);
 }
 
 export function App() {

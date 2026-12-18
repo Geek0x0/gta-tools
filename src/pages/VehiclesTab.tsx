@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
 import { MapTargetLink } from "../components/MapTargetLink";
@@ -8,6 +8,7 @@ import type { CollectionType, PlacesData, Vehicle } from "../data/types";
 import { vehicleTarget } from "../lib/catalogMap";
 import type { MapTarget } from "../lib/catalogMap";
 import { loadVehicles, useAsync } from "../lib/data";
+import { useItemParam } from "../lib/deepLink";
 import { priceRange } from "../lib/format";
 import { safeExternalUrl } from "../lib/links";
 import { useNavState } from "../lib/navState";
@@ -246,11 +247,22 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
   const [collection, setCollection] = useNavState<CollectionType>("collection", "all");
   const [merged, setMerged] = useNavState("merged", false);
   const [openId, setOpenId] = useNavState<string | null>("open", null);
+  const { item, setItem, clearItem } = useItemParam();
   const [expanded, setExpanded] = useState(false);
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const mobile = useMediaQuery("(max-width: 760px)");
   const [limit, more] = useLimit(JSON.stringify([query, type, collection, merged]), 60);
+
+  // The URL wins over nav state: deep links open without session history.
+  useEffect(() => {
+    if (!item || !data) return;
+    if (!data.vehicles.some((vehicle) => vehicle.id === item)) {
+      clearItem();
+      return;
+    }
+    setOpenId((current) => (current === item ? current : item));
+  }, [item, data, clearItem, setOpenId]);
 
   if (loading) return <LoadingState />;
   if (error) return <ErrorState onRetry={retry} />;
@@ -271,8 +283,15 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
     setCollection("all");
     setExpanded(false);
   };
-  const closeDetail = () => setOpenId(null);
-  const toggleOpen = (id: string) => setOpenId((current) => (current === id ? null : id));
+  const openItem = (id: string) => {
+    setOpenId(id);
+    setItem(id);
+  };
+  const closeItem = () => {
+    setOpenId(null);
+    clearItem();
+  };
+  const toggleOpen = (id: string) => (open?.id === id ? closeItem() : openItem(id));
 
   const showFeatured = query.trim() === "" && type === "all" && collection === "all" && !merged;
   const featuredCandidates = FEATURED_IDS.map((id) => data.vehicles.find((vehicle) => vehicle.id === id)).filter(
@@ -356,7 +375,7 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
 
         {featured && (
           <section className="vehicle-featured">
-            <button className="vehicle-featured-main" onClick={() => setOpenId(featured.id)}>
+            <button className="vehicle-featured-main" onClick={() => openItem(featured.id)}>
               <span className="media-wrap vehicle-featured-media">
                 <MediaImage className="media-img" src={vehicleImageSrc(featured)} fallback="暂无图片" loading="lazy" alt="" />
               </span>
@@ -451,20 +470,20 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
             vehicle={open}
             related={related}
             target={openTarget}
-            onClose={closeDetail}
-            onOpen={(id) => setOpenId(id)}
+            onClose={closeItem}
+            onOpen={openItem}
           />
         </aside>
       )}
 
       {open && mobile && (
-        <Sheet label={vehicleTitle(open)} onClose={closeDetail}>
+        <Sheet label={vehicleTitle(open)} onClose={closeItem}>
           <VehicleDetail
             vehicle={open}
             related={related}
             target={openTarget}
-            onClose={closeDetail}
-            onOpen={(id) => setOpenId(id)}
+            onClose={closeItem}
+            onOpen={openItem}
           />
         </Sheet>
       )}

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { ReactNode } from "react";
 import taxonomy from "../../scripts/spec/catalog-taxonomy.json";
 import { ErrorState, LoadingState } from "../components/AsyncState";
@@ -9,6 +9,7 @@ import { VcCredit } from "../components/VcCredit";
 import type { PlacesData } from "../data/types";
 import { WEAPON_TARGET, animalTarget } from "../lib/catalogMap";
 import { Chips, SignHeading, Paged, TabLayout, useLimit } from "../components/ui";
+import { useItemParam } from "../lib/deepLink";
 import { useNavState } from "../lib/navState";
 import { brandMatchesType, groupBrands } from "../lib/stores";
 import { showEn } from "../lib/places";
@@ -109,7 +110,27 @@ export function WeaponsTab() {
   const [query, setQuery] = useNavState("query", "");
   const [group, setGroup] = useNavState("group", "all");
   const [openId, setOpenId] = useNavState<string | null>("open", null);
+  const { item, setItem, clearItem } = useItemParam();
   const open = (data?.weapons ?? []).find((w) => w.id === openId) ?? null;
+  const openItem = (id: string) => {
+    setOpenId(id);
+    setItem(id);
+  };
+  const closeItem = () => {
+    setOpenId(null);
+    clearItem();
+  };
+
+  // The URL wins over nav state: deep links open without session history.
+  useEffect(() => {
+    if (!item || !data) return;
+    if (!data.weapons.some((w) => w.id === item)) {
+      clearItem();
+      return;
+    }
+    setOpenId((current) => (current === item ? current : item));
+  }, [item, data, clearItem, setOpenId]);
+
   const list = useMemo(
     () => (data?.weapons ?? []).filter((w) => (group === "all" || w.g === group) && matches(query, w.zh, w.en)),
     [data, group, query],
@@ -135,7 +156,7 @@ export function WeaponsTab() {
       }}
       detail={{
         label: "武器详情",
-        onClose: () => setOpenId(null),
+        onClose: closeItem,
         content: open && (
           <MediaDetail imgDir="weapons" item={open} desc={open.desc} zoomed>
             <Ratings r={open.r} labels={taxonomy.weapons.ratings} />
@@ -165,7 +186,7 @@ export function WeaponsTab() {
               item={w}
               imgDir="weapons"
               selected={open?.id === w.id}
-              onSelect={() => setOpenId(open?.id === w.id ? null : w.id)}
+              onSelect={() => (open?.id === w.id ? closeItem() : openItem(w.id))}
               zoomed
             />
           )}
@@ -181,9 +202,29 @@ export function AnimalsTab({ places }: { places: PlacesData | null }) {
   const [query, setQuery] = useNavState("query", "");
   const [group, setGroup] = useNavState("group", "all");
   const [openId, setOpenId] = useNavState<string | null>("open", null);
+  const { item, setItem, clearItem } = useItemParam();
   const open = (data?.animals ?? []).find((a) => a.id === openId) ?? null;
   const openTarget = open && places ? animalTarget(open, places) : null;
   const mapLabel = openTarget?.kind === "category" ? "查看钓鱼点" : undefined;
+  const openItem = (id: string) => {
+    setOpenId(id);
+    setItem(id);
+  };
+  const closeItem = () => {
+    setOpenId(null);
+    clearItem();
+  };
+
+  // The URL wins over nav state: deep links open without session history.
+  useEffect(() => {
+    if (!item || !data) return;
+    if (!data.animals.some((a) => a.id === item)) {
+      clearItem();
+      return;
+    }
+    setOpenId((current) => (current === item ? current : item));
+  }, [item, data, clearItem, setOpenId]);
+
   const list = useMemo(
     () => (data?.animals ?? []).filter((a) => (group === "all" || a.g === group) && matches(query, a.zh, a.en)),
     [data, group, query],
@@ -204,7 +245,7 @@ export function AnimalsTab({ places }: { places: PlacesData | null }) {
       }}
       detail={{
         label: "动物详情",
-        onClose: () => setOpenId(null),
+        onClose: closeItem,
         content: open && (
           <MediaDetail imgDir="animals" item={open} desc={open.desc}>
             {open.cls && <p className="muted">分类：{open.cls}</p>}
@@ -223,7 +264,7 @@ export function AnimalsTab({ places }: { places: PlacesData | null }) {
             item={a}
             imgDir="animals"
             selected={open?.id === a.id}
-            onSelect={() => setOpenId(open?.id === a.id ? null : a.id)}
+            onSelect={() => (open?.id === a.id ? closeItem() : openItem(a.id))}
           />
         )}
       </Paged>

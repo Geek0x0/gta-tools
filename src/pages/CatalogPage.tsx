@@ -18,6 +18,7 @@ import { catalogTabDataNeeds } from "../lib/catalogRoute";
 import { TATTOO_IMAGE_MISSING, localBarberSrc, localTattooSrc } from "../lib/catalogImages";
 import type { MapTarget } from "../lib/catalogMap";
 import { chipBackground, iconInk } from "../lib/color";
+import { useItemParam } from "../lib/deepLink";
 import { useNavState } from "../lib/navState";
 import { showEn } from "../lib/places";
 import { variantLabels } from "../lib/tattoo";
@@ -246,9 +247,29 @@ function ClothingTab({
   const [sort, setSort] = useNavState<Sort>("sort", "default");
   const [color, setColor] = useNavState("color", "all");
   const [openId, setOpenId] = useNavState<string | null>("open", null);
+  const { item, setItem, clearItem } = useItemParam();
   const open = items.find((it) => it.id === openId) ?? null;
   const openTarget = open && places && stores ? clothingTarget(open, places, stores) : null;
   const vc = useVcIndex();
+
+  const openItem = (id: string) => {
+    setOpenId(id);
+    setItem(id);
+  };
+  const closeItem = () => {
+    setOpenId(null);
+    clearItem();
+  };
+
+  // The URL wins over nav state: deep links open without session history.
+  useEffect(() => {
+    if (!item) return;
+    if (!items.some((it) => it.id === item)) {
+      clearItem();
+      return;
+    }
+    setOpenId((current) => (current === item ? current : item));
+  }, [item, items, clearItem, setOpenId]);
 
   const activeSec = fixed?.sec ?? (sec === "all" ? null : sec);
   const activeSub = fixed?.sub ?? (sub === "all" ? null : sub);
@@ -340,7 +361,7 @@ function ClothingTab({
       detail={{
         content: open && <ClothingDetail item={open} color={color} vc={vc} ownedSet={ownedSet} />,
         actions: open && <ClothingActions item={open} ownedSet={ownedSet} target={openTarget} />,
-        onClose: () => setOpenId(null),
+        onClose: closeItem,
         label: "服饰详情",
       }}
     >
@@ -364,7 +385,7 @@ function ClothingTab({
             <button
               key={it.id}
               className={`card card-v${open?.id === it.id ? " selected" : ""}`}
-              onClick={() => setOpenId(open?.id === it.id ? null : it.id)}
+              onClick={() => (open?.id === it.id ? closeItem() : openItem(it.id))}
             >
               <Visual src={src} fallbackSrc={local} sec={it.sec} sub={it.sub} col={vs[0]?.col?.[0]} sw={vs[0]?.sw} size="card" />
               <span className="card-body">
