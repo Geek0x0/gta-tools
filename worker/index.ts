@@ -54,11 +54,20 @@ export default {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
     let res: Response;
+    let text: string;
     try {
       res = await fetch(upstream.toString(), {
         headers: { Authorization: `Bearer ${env.VICE_CITY_API_KEY}`, Accept: "application/json" },
         signal: controller.signal,
       });
+      if (!res.ok) {
+        return errorResponse(res.status, "upstream_error", "Upstream request failed");
+      }
+      const contentType = res.headers.get("Content-Type") ?? "";
+      if (!contentType.toLowerCase().includes("application/json")) {
+        return errorResponse(502, "invalid_upstream", "Upstream returned invalid JSON");
+      }
+      text = await res.text();
     } catch {
       return errorResponse(
         controller.signal.aborted ? 504 : 502,
@@ -68,14 +77,6 @@ export default {
     } finally {
       clearTimeout(timeout);
     }
-    if (!res.ok) {
-      return errorResponse(res.status, "upstream_error", "Upstream request failed");
-    }
-    const contentType = res.headers.get("Content-Type") ?? "";
-    if (!contentType.toLowerCase().includes("application/json")) {
-      return errorResponse(502, "invalid_upstream", "Upstream returned invalid JSON");
-    }
-    const text = await res.text();
     if (!text.trim()) {
       return errorResponse(502, "invalid_upstream", "Upstream returned invalid JSON");
     }
@@ -91,7 +92,11 @@ export default {
         "Cache-Control": "public, max-age=86400",
       },
     });
-    ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    ctx.waitUntil(
+      cache.put(cacheKey, response.clone()).catch((error) => {
+        console.error("cache put failed", error);
+      }),
+    );
     return response;
   },
 } satisfies ExportedHandler<Env>;

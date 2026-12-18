@@ -7,6 +7,7 @@ const UPSTREAM = "https://vice.city/api/v1/clothing/?limit=200&offset=0";
 let store: Map<string, Response>;
 let fetchMock: ReturnType<typeof vi.fn>;
 let waitUntil: ReturnType<typeof vi.fn>;
+let putMock: ReturnType<typeof vi.fn>;
 
 function call(path: string, init: RequestInit = {}, key: string | null = KEY) {
   const ctx = { waitUntil } as unknown as ExecutionContext;
@@ -21,13 +22,14 @@ beforeEach(() => {
     headers: { "Content-Type": "application/json" },
   }));
   waitUntil = vi.fn();
+  putMock = vi.fn(async (req: Request, res: Response) => {
+    store.set(req.url, res);
+  });
   vi.stubGlobal("fetch", fetchMock);
   vi.stubGlobal("caches", {
     default: {
       match: async (req: Request) => store.get(req.url)?.clone(),
-      put: async (req: Request, res: Response) => {
-        store.set(req.url, res);
-      },
+      put: putMock,
     },
   });
 });
@@ -45,10 +47,15 @@ describe("vice.city proxy", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("rejects non-GET with 405", async () => {
+  it("rejects non-GET with structured 405", async () => {
     const res = await call("/api/vc/clothing/", { method: "POST" });
     expect(res.status).toBe(405);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect((await res.json()) as unknown).toEqual({
+      error: { code: "method_not_allowed", message: "Only GET is supported" },
+    });
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(waitUntil).not.toHaveBeenCalled();
   });
 
   it("returns 404 for unlisted paths", async () => {
@@ -128,6 +135,52 @@ describe("vice.city proxy", () => {
     await waitUntil.mock.calls[0][0];
     expect(store.has(UPSTREAM)).toBe(true);
     expect(await res.text()).toBe('{"data":[]}');
+  });
+
+  it("returns the response even when the cache write fails", async () => {
+    const error = new Error("cache full");
+    putMock.mockRejectedValueOnce(error);
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const res = await call("/api/vc/clothing/?limit=200&offset=0");
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe('{"data":[]}');
+      expect(waitUntil).toHaveBeenCalledTimes(1);
+      await expect(waitUntil.mock.calls[0][0]).resolves.toBeUndefined();
+      expect(errorSpy).toHaveBeenCalledWith("cache put failed", error);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("times out upstream body reads with 504 and no cache write", async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementationOnce(async (_url: string, init: RequestInit) => {
+        const signal = init.signal!;
+        return {
+          ok: true,
+          status: 200,
+          headers: new Headers({ "Content-Type": "application/json" }),
+          text: () => new Promise<string>((_resolve, reject) => {
+            const abort = () => reject(new DOMException("Aborted", "AbortError"));
+            if (signal.aborted) abort();
+            else signal.addEventListener("abort", abort);
+          }),
+        } as unknown as Response;
+      });
+      const promise = call("/api/vc/clothing/?limit=200&offset=0");
+      await vi.advanceTimersByTimeAsync(UPSTREAM_TIMEOUT_MS);
+      const res = await promise;
+      expect(res.status).toBe(504);
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+      expect((await res.json()) as unknown).toEqual({
+        error: { code: "upstream_timeout", message: "Upstream request timed out" },
+      });
+      expect(waitUntil).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("serves cache hits without calling upstream", async () => {
