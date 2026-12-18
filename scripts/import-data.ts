@@ -40,6 +40,7 @@ import { mergeSwatches } from "./lib/swatch.ts";
 import type { BarberSwatch, SwatchItem } from "./lib/swatch.ts";
 import { markerContent, markerPath } from "./lib/sourceMarkers.ts";
 import { buildTextDict } from "./lib/text.ts";
+import { importArgs, preflightImport } from "./lib/importPreflight.ts";
 import { buildWeapons } from "./lib/vehicles.ts";
 import type { RawEquipment, RawWeapon } from "./lib/vehicles.ts";
 import { readWeaponAcquisition } from "./lib/weaponAcquisition.ts";
@@ -479,226 +480,243 @@ async function writeAerialTiles(spec: { sha256: string }, load: () => Promise<Bu
   return written;
 }
 
-const shops = unzipSync(new Uint8Array(await cachedZip(ZIPS.shops)));
-const menus = unzipSync(new Uint8Array(await cachedZip(ZIPS.menus)));
-const animalFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.animals)), {
-  filter: (f) => f.name === "menu_animals.jsonl",
-});
-const animalImageCount = await writeImages(ZIPS.animalImages, () => cachedZip(ZIPS.animalImages), "animals");
-const weaponImageCount = await writeImages(ZIPS.weaponImages, () => cachedZip(ZIPS.weaponImages), "weapons");
-const aerialTileCount = await writeAerialTiles(ZIPS.aerial, () => cachedZip(ZIPS.aerial));
-const weaponFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.weapons)), { filter: (f) => f.name === "menu_weapons.jsonl" });
-const storyFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.story)), {
-  filter: (f) => f.name === "missions.jsonl" || f.name === "objectives.jsonl",
-});
-const mapShopFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.mapLayers)), { filter: (f) => f.name === "map_shops.jsonl" });
-const dict = buildTextDict(textPairs(await cachedZip(ZIPS.textEn)), textPairs(await cachedZip(ZIPS.textZh)));
+async function importAll(): Promise<void> {
+  const shops = unzipSync(new Uint8Array(await cachedZip(ZIPS.shops)));
+  const menus = unzipSync(new Uint8Array(await cachedZip(ZIPS.menus)));
+  const animalFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.animals)), {
+    filter: (f) => f.name === "menu_animals.jsonl",
+  });
+  const animalImageCount = await writeImages(ZIPS.animalImages, () => cachedZip(ZIPS.animalImages), "animals");
+  const weaponImageCount = await writeImages(ZIPS.weaponImages, () => cachedZip(ZIPS.weaponImages), "weapons");
+  const aerialTileCount = await writeAerialTiles(ZIPS.aerial, () => cachedZip(ZIPS.aerial));
+  const weaponFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.weapons)), { filter: (f) => f.name === "menu_weapons.jsonl" });
+  const storyFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.story)), {
+    filter: (f) => f.name === "missions.jsonl" || f.name === "objectives.jsonl",
+  });
+  const mapShopFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.mapLayers)), { filter: (f) => f.name === "map_shops.jsonl" });
+  const dict = buildTextDict(textPairs(await cachedZip(ZIPS.textEn)), textPairs(await cachedZip(ZIPS.textZh)));
 
-const placesSpec = await readSpec<PlacesSpec>("places-groups.json");
-const taxonomy = await readSpec<
-  CatalogTaxonomy & {
-    gangs: GangsSpec;
-    vehicles: { classZh: Record<string, string>; ratingKeys: string[] };
-    weapons: { ratingKeys: string[] };
-    stores: StoresSpec;
+  const placesSpec = await readSpec<PlacesSpec>("places-groups.json");
+  const taxonomy = await readSpec<
+    CatalogTaxonomy & {
+      gangs: GangsSpec;
+      vehicles: { classZh: Record<string, string>; ratingKeys: string[] };
+      weapons: { ratingKeys: string[] };
+      stores: StoresSpec;
+    }
+  >("catalog-taxonomy.json");
+
+  const snapshotSpec = JSON.parse(
+    await readFile(join(root, "scripts/spec/gtavimap-snapshot.json"), "utf8"),
+  ) as SnapshotArchive;
+  if (snapshotSpec.snapshot !== placesSpec.gtavimapSnapshot) {
+    throw new Error(`GTAVIMap snapshot mismatch: ${snapshotSpec.snapshot} != ${placesSpec.gtavimapSnapshot}`);
   }
->("catalog-taxonomy.json");
+  const snapshotFiles = readSnapshotArchive(
+    new Uint8Array(await readFile(join(root, snapshotSpec.archive))),
+    snapshotSpec.sha256,
+  );
+  const readGtavimap = async <T>(rel: string): Promise<T> => {
+    const data = snapshotFiles[rel];
+    if (!data) throw new Error(`Missing GTAVIMap snapshot file: ${rel}`);
+    return JSON.parse(new TextDecoder().decode(data)) as T;
+  };
+  const datasetList = await readGtavimap<{ datasets: { path: string }[] }>("data/datasets.json");
+  const datasets: RawDatasetCategory[][] = [];
+  for (const d of datasetList.datasets) datasets.push(await readGtavimap<RawDatasetCategory[]>(d.path));
+  const curatedVehicles = await readSpec<CuratedVehicleLocation[]>("vehicle-locations.json");
+  if (curatedVehicles.length) {
+    datasets.push([
+      {
+        key: "standout_vehicles",
+        group: "vehicles",
+        collectible: false,
+        markers: curatedVehicles.map((p) => ({
+          key: p.key,
+          x: p.x,
+          y: p.y,
+          name: p.name,
+          nameZh: p.nameZh,
+          desc: p.desc,
+        })),
+      },
+    ]);
+  }
+  const en = await readGtavimap<Locale>("locales/en.json");
+  const zh = await readGtavimap<Locale>("locales/zh-Hans.json");
 
-const snapshotSpec = JSON.parse(
-  await readFile(join(root, "scripts/spec/gtavimap-snapshot.json"), "utf8"),
-) as SnapshotArchive;
-if (snapshotSpec.snapshot !== placesSpec.gtavimapSnapshot) {
-  throw new Error(`GTAVIMap snapshot mismatch: ${snapshotSpec.snapshot} != ${placesSpec.gtavimapSnapshot}`);
+  const summary = JSON.parse((await cachedLeonida("map/summary.json")).toString("utf8")) as {
+    perCategory: { slug: string; name: string; group: string; file: string }[];
+  };
+  const landmarks: LandmarkCategory[] = [];
+  for (const c of summary.perCategory) {
+    if (c.group !== "Landmarks") continue;
+    const file = JSON.parse((await cachedLeonida(c.file)).toString("utf8")) as Pick<LandmarkCategory, "items">;
+    landmarks.push({ slug: c.slug, name: c.name, items: file.items });
+  }
+
+  const vehicleSnapshot = await readSpec<ViceAtlasSnapshot>("vice-atlas-cars.json");
+  const vehicles = buildViceAtlasVehicles(vehicleSnapshot);
+  const vehicleImageCount = await importViceAtlasPhotos(
+    vehicles,
+    join(root, "public/img/vehicles"),
+    cacheDir,
+  );
+  const places = buildPlaces({
+    datasets,
+    landmarks,
+    en,
+    zh,
+    spec: placesSpec,
+    dict,
+    vehicleNames: vehicles.vehicles.map((v) => v.en),
+  });
+  const catalog = buildCatalog({
+    clothingGroups: jsonl(shops, "catalog_clothing_groups.jsonl"),
+    clothing: jsonl(shops, "catalog_clothing.jsonl"),
+    barber: jsonl(shops, "catalog_barber.jsonl"),
+    tattoos: jsonl(shops, "catalog_tattoos.jsonl"),
+    taxonomy,
+  });
+  const viData = await cached(
+    `https://raw.githubusercontent.com/ragetools/vi-data/${VIDATA_COMMIT}/items.json`,
+    join(`vi-data-${VIDATA_COMMIT.slice(0, 8)}`, "items.json"),
+  );
+  if (createHash("sha256").update(viData).digest("hex") !== VIDATA_SHA256) throw new Error("sha256 mismatch for vi-data items.json");
+  const viSwatches = await cached(
+    `https://raw.githubusercontent.com/ragetools/vi-data/${VIDATA_COMMIT}/swatches.json`,
+    join(`vi-data-${VIDATA_COMMIT.slice(0, 8)}`, "swatches.json"),
+  );
+  if (createHash("sha256").update(viSwatches).digest("hex") !== VIDATA_SWATCHES_SHA256) throw new Error("sha256 mismatch for vi-data swatches.json");
+  mergeSwatches(
+    catalog,
+    (JSON.parse(viData.toString("utf8")) as { items: SwatchItem[] }).items,
+    (JSON.parse(viSwatches.toString("utf8")) as { swatches: BarberSwatch[] }).swatches,
+  );
+  const watchImagesSpec = await readSpec<Record<string, Record<string, string>>>("watch-images.json");
+  const watchImageCount = await writeWatchImages(
+    catalog.clothing.filter((c) => c.sub === "watches"),
+    watchImagesSpec,
+  );
+  const clothingImagesSpec = await readSpec<ClothingImageSpec>("clothing-images.json");
+  const clothingImageCount = await writeClothingImages(catalog.clothing, clothingImagesSpec);
+  const barberImagesSpec = await readSpec<Record<string, string>>("barber-images.json");
+  const barberImageCount = await writeBarberImages(catalog.barber, barberImagesSpec);
+  const tattooImagesSpec = await readSpec<Record<string, string>>("tattoo-images.json");
+  const tattooImageCount = await writeTattooImages(catalog.tattoos, tattooImagesSpec);
+  const gangs = buildGangs(jsonl<RawGangOp>(menus, "gang_operations.jsonl"), places.groups, places.points, taxonomy.gangs, dict);
+  const cheats = buildCheats(jsonl<RawCheat>(menus, "cheats.jsonl"), dict);
+  const animals = buildAnimals(jsonl<RawAnimal>(animalFiles, "menu_animals.jsonl"), dict);
+  const weaponAcquisition = await readWeaponAcquisition(root);
+
+  const weapons = buildWeapons(
+    jsonl<RawWeapon>(weaponFiles, "menu_weapons.jsonl"),
+    jsonl<RawEquipment>(menus, "equipment.jsonl"),
+    taxonomy.weapons,
+    dict,
+    weaponAcquisition,
+  );
+  const story = buildStory(
+    jsonl<RawStoryMission>(storyFiles, "missions.jsonl"),
+    jsonl<RawObjective>(storyFiles, "objectives.jsonl"),
+    jsonl<RawRecap>(menus, "story_recap.jsonl"),
+    dict,
+  );
+  const regionFile = await readGtavimap<{ markers: RawRegion[] }[]>("data/gtavi/regions.json");
+  const regions = buildRegions(regionFile[0].markers, dict);
+  const stores = buildStores(
+    jsonl<RawShop>(mapShopFiles, "map_shops.jsonl"),
+    places.groups,
+    places.points,
+    taxonomy.stores,
+    nearestAreaFinder(landmarks),
+    dict,
+  );
+
+  await writeJson("public/data/places.json", places);
+  await writeJson("public/data/catalog.json", catalog);
+  await writeJson("public/data/progress-index.json", buildProgressIndex(places, catalog));
+  await writeJson("public/data/gangs.json", gangs);
+  await writeJson("public/data/cheats.json", cheats);
+  await writeJson("public/data/animals.json", animals);
+  await writeJson("public/data/vehicles.json", vehicles);
+  await writeJson("public/data/weapons.json", weapons);
+  await writeJson("public/data/story.json", story);
+  await writeJson("public/data/regions.json", regions);
+  await writeJson("public/data/stores.json", stores);
+  await writeJson("public/data/search-index.json", buildSearchIndex({ places, catalog, vehicles, weapons, animals, cheats }));
+  await writeJson("scripts/spec/asset-manifest.json", await buildAssetManifest(join(root, "public")));
+
+  const P = places.points;
+  const withField = (f: keyof (typeof P)[number]) => P.filter((p) => f in p).length;
+  const watches = catalog.clothing.filter((c) => c.sub === "watches");
+  const ops = gangs.gangs.flatMap((g) => g.ops);
+  const report: [string, number][] = [
+    ["place groups", places.groups.length],
+    ["place categories", places.groups.reduce((n, g) => n + g.categories.length, 0)],
+    ["place points", P.length],
+    ["points gtavimap", P.filter((p) => p.s === "gtavimap").length],
+    ["points gtadb", P.filter((p) => p.s === "gtadb").length],
+    ["points with e", withField("e")],
+    ["points with a", withField("a")],
+    ["points with d", withField("d")],
+    ["points with h", withField("h")],
+    ["points with code", withField("code")],
+    ["points with cl", withField("cl")],
+    ["points with p", withField("p")],
+    ["points with tr", withField("tr")],
+    ["track categories", places.groups.reduce((n, g) => n + g.categories.filter((c) => c.track).length, 0)],
+    ["clothing items", catalog.clothing.length],
+    ["clothing variants", catalog.clothing.reduce((n, c) => n + c.v.length, 0)],
+    ["watch variants", watches.reduce((n, c) => n + c.v.length, 0)],
+    ["watch images", watchImageCount],
+    ["clothing images", clothingImageCount],
+    ["barber items", catalog.barber.length],
+    ["barber images", barberImageCount],
+    ["clothing variants with swatch", catalog.clothing.reduce((n, c) => n + c.v.filter((v) => v.sw).length, 0)],
+    ["barber items with swatch", catalog.barber.filter((b) => b.sw).length],
+    ["tattoo items", catalog.tattoos.length],
+    ["tattoo variants", catalog.tattoos.reduce((n, t) => n + t.v.length, 0)],
+    ["tattoo images", tattooImageCount],
+    ["gangs", gangs.gangs.length],
+    ["gang ops", ops.length],
+    ["ops with place", ops.filter((o) => o.place).length],
+    ["cheats", cheats.cheats.length],
+    ["animals", animals.animals.length],
+    ["animal images", animalImageCount],
+    ["vehicles", vehicles.vehicles.length],
+    ["vehicle types", vehicles.types.length],
+    ["vehicle collection types", vehicles.collectionTypes.length],
+    ["weapons", weapons.weapons.length],
+    ["weapons with ratings", weapons.weapons.filter((w) => w.r).length],
+    ["equipment", weapons.equipment.length],
+    ["chapters", story.chapters.length],
+    ["missions", story.chapters.reduce((n, c) => n + c.missions.length, 0)],
+    ["missions with objectives", story.chapters.reduce((n, c) => n + c.missions.filter((m) => m.obj).length, 0)],
+    ["regions", regions.regions.length],
+    ["stores", stores.stores.length],
+    ["stores with place", stores.stores.filter((s) => s.place).length],
+    ["store brands", new Set(stores.stores.map((s) => s.brand)).size],
+    ["variants with colour", catalog.clothing.reduce((n, c) => n + c.v.filter((v) => v.col).length, 0)],
+    ["vehicle images", vehicleImageCount],
+    ["weapon images", weaponImageCount],
+    ["aerial tiles", aerialTileCount],
+  ];
+  for (const [k, v] of report) console.log(`${k.padEnd(20)} ${v}`);
+  console.log(`ops without place: ${ops.filter((o) => !o.en || !o.place).map((o) => o.en).join(", ") || "-"}`);
 }
-const snapshotFiles = readSnapshotArchive(
-  new Uint8Array(await readFile(join(root, snapshotSpec.archive))),
-  snapshotSpec.sha256,
-);
-const readGtavimap = async <T>(rel: string): Promise<T> => {
-  const data = snapshotFiles[rel];
-  if (!data) throw new Error(`Missing GTAVIMap snapshot file: ${rel}`);
-  return JSON.parse(new TextDecoder().decode(data)) as T;
-};
-const datasetList = await readGtavimap<{ datasets: { path: string }[] }>("data/datasets.json");
-const datasets: RawDatasetCategory[][] = [];
-for (const d of datasetList.datasets) datasets.push(await readGtavimap<RawDatasetCategory[]>(d.path));
-const curatedVehicles = await readSpec<CuratedVehicleLocation[]>("vehicle-locations.json");
-if (curatedVehicles.length) {
-  datasets.push([
-    {
-      key: "standout_vehicles",
-      group: "vehicles",
-      collectible: false,
-      markers: curatedVehicles.map((p) => ({
-        key: p.key,
-        x: p.x,
-        y: p.y,
-        name: p.name,
-        nameZh: p.nameZh,
-        desc: p.desc,
-      })),
-    },
-  ]);
+
+const io = { log: console.log, error: console.error };
+const args = importArgs(process.argv.slice(2));
+if (args.help) {
+  io.log("usage: npm run data");
+  process.exitCode = 0;
+} else {
+  const missing = preflightImport(root);
+  if (missing.length > 0) {
+    for (const message of missing) io.error(message);
+    process.exitCode = 1;
+  } else {
+    await importAll();
+  }
 }
-const en = await readGtavimap<Locale>("locales/en.json");
-const zh = await readGtavimap<Locale>("locales/zh-Hans.json");
-
-const summary = JSON.parse((await cachedLeonida("map/summary.json")).toString("utf8")) as {
-  perCategory: { slug: string; name: string; group: string; file: string }[];
-};
-const landmarks: LandmarkCategory[] = [];
-for (const c of summary.perCategory) {
-  if (c.group !== "Landmarks") continue;
-  const file = JSON.parse((await cachedLeonida(c.file)).toString("utf8")) as Pick<LandmarkCategory, "items">;
-  landmarks.push({ slug: c.slug, name: c.name, items: file.items });
-}
-
-const vehicleSnapshot = await readSpec<ViceAtlasSnapshot>("vice-atlas-cars.json");
-const vehicles = buildViceAtlasVehicles(vehicleSnapshot);
-const vehicleImageCount = await importViceAtlasPhotos(
-  vehicles,
-  join(root, "public/img/vehicles"),
-  cacheDir,
-);
-const places = buildPlaces({
-  datasets,
-  landmarks,
-  en,
-  zh,
-  spec: placesSpec,
-  dict,
-  vehicleNames: vehicles.vehicles.map((v) => v.en),
-});
-const catalog = buildCatalog({
-  clothingGroups: jsonl(shops, "catalog_clothing_groups.jsonl"),
-  clothing: jsonl(shops, "catalog_clothing.jsonl"),
-  barber: jsonl(shops, "catalog_barber.jsonl"),
-  tattoos: jsonl(shops, "catalog_tattoos.jsonl"),
-  taxonomy,
-});
-const viData = await cached(
-  `https://raw.githubusercontent.com/ragetools/vi-data/${VIDATA_COMMIT}/items.json`,
-  join(`vi-data-${VIDATA_COMMIT.slice(0, 8)}`, "items.json"),
-);
-if (createHash("sha256").update(viData).digest("hex") !== VIDATA_SHA256) throw new Error("sha256 mismatch for vi-data items.json");
-const viSwatches = await cached(
-  `https://raw.githubusercontent.com/ragetools/vi-data/${VIDATA_COMMIT}/swatches.json`,
-  join(`vi-data-${VIDATA_COMMIT.slice(0, 8)}`, "swatches.json"),
-);
-if (createHash("sha256").update(viSwatches).digest("hex") !== VIDATA_SWATCHES_SHA256) throw new Error("sha256 mismatch for vi-data swatches.json");
-mergeSwatches(
-  catalog,
-  (JSON.parse(viData.toString("utf8")) as { items: SwatchItem[] }).items,
-  (JSON.parse(viSwatches.toString("utf8")) as { swatches: BarberSwatch[] }).swatches,
-);
-const watchImagesSpec = await readSpec<Record<string, Record<string, string>>>("watch-images.json");
-const watchImageCount = await writeWatchImages(
-  catalog.clothing.filter((c) => c.sub === "watches"),
-  watchImagesSpec,
-);
-const clothingImagesSpec = await readSpec<ClothingImageSpec>("clothing-images.json");
-const clothingImageCount = await writeClothingImages(catalog.clothing, clothingImagesSpec);
-const barberImagesSpec = await readSpec<Record<string, string>>("barber-images.json");
-const barberImageCount = await writeBarberImages(catalog.barber, barberImagesSpec);
-const tattooImagesSpec = await readSpec<Record<string, string>>("tattoo-images.json");
-const tattooImageCount = await writeTattooImages(catalog.tattoos, tattooImagesSpec);
-const gangs = buildGangs(jsonl<RawGangOp>(menus, "gang_operations.jsonl"), places.groups, places.points, taxonomy.gangs, dict);
-const cheats = buildCheats(jsonl<RawCheat>(menus, "cheats.jsonl"), dict);
-const animals = buildAnimals(jsonl<RawAnimal>(animalFiles, "menu_animals.jsonl"), dict);
-const weaponAcquisition = await readWeaponAcquisition(root);
-
-const weapons = buildWeapons(
-  jsonl<RawWeapon>(weaponFiles, "menu_weapons.jsonl"),
-  jsonl<RawEquipment>(menus, "equipment.jsonl"),
-  taxonomy.weapons,
-  dict,
-  weaponAcquisition,
-);
-const story = buildStory(
-  jsonl<RawStoryMission>(storyFiles, "missions.jsonl"),
-  jsonl<RawObjective>(storyFiles, "objectives.jsonl"),
-  jsonl<RawRecap>(menus, "story_recap.jsonl"),
-  dict,
-);
-const regionFile = await readGtavimap<{ markers: RawRegion[] }[]>("data/gtavi/regions.json");
-const regions = buildRegions(regionFile[0].markers, dict);
-const stores = buildStores(
-  jsonl<RawShop>(mapShopFiles, "map_shops.jsonl"),
-  places.groups,
-  places.points,
-  taxonomy.stores,
-  nearestAreaFinder(landmarks),
-  dict,
-);
-
-await writeJson("public/data/places.json", places);
-await writeJson("public/data/catalog.json", catalog);
-await writeJson("public/data/progress-index.json", buildProgressIndex(places, catalog));
-await writeJson("public/data/gangs.json", gangs);
-await writeJson("public/data/cheats.json", cheats);
-await writeJson("public/data/animals.json", animals);
-await writeJson("public/data/vehicles.json", vehicles);
-await writeJson("public/data/weapons.json", weapons);
-await writeJson("public/data/story.json", story);
-await writeJson("public/data/regions.json", regions);
-await writeJson("public/data/stores.json", stores);
-await writeJson("public/data/search-index.json", buildSearchIndex({ places, catalog, vehicles, weapons, animals, cheats }));
-await writeJson("scripts/spec/asset-manifest.json", await buildAssetManifest(join(root, "public")));
-
-const P = places.points;
-const withField = (f: keyof (typeof P)[number]) => P.filter((p) => f in p).length;
-const watches = catalog.clothing.filter((c) => c.sub === "watches");
-const ops = gangs.gangs.flatMap((g) => g.ops);
-const report: [string, number][] = [
-  ["place groups", places.groups.length],
-  ["place categories", places.groups.reduce((n, g) => n + g.categories.length, 0)],
-  ["place points", P.length],
-  ["points gtavimap", P.filter((p) => p.s === "gtavimap").length],
-  ["points gtadb", P.filter((p) => p.s === "gtadb").length],
-  ["points with e", withField("e")],
-  ["points with a", withField("a")],
-  ["points with d", withField("d")],
-  ["points with h", withField("h")],
-  ["points with code", withField("code")],
-  ["points with cl", withField("cl")],
-  ["points with p", withField("p")],
-  ["points with tr", withField("tr")],
-  ["track categories", places.groups.reduce((n, g) => n + g.categories.filter((c) => c.track).length, 0)],
-  ["clothing items", catalog.clothing.length],
-  ["clothing variants", catalog.clothing.reduce((n, c) => n + c.v.length, 0)],
-  ["watch variants", watches.reduce((n, c) => n + c.v.length, 0)],
-  ["watch images", watchImageCount],
-  ["clothing images", clothingImageCount],
-  ["barber items", catalog.barber.length],
-  ["barber images", barberImageCount],
-  ["clothing variants with swatch", catalog.clothing.reduce((n, c) => n + c.v.filter((v) => v.sw).length, 0)],
-  ["barber items with swatch", catalog.barber.filter((b) => b.sw).length],
-  ["tattoo items", catalog.tattoos.length],
-  ["tattoo variants", catalog.tattoos.reduce((n, t) => n + t.v.length, 0)],
-  ["tattoo images", tattooImageCount],
-  ["gangs", gangs.gangs.length],
-  ["gang ops", ops.length],
-  ["ops with place", ops.filter((o) => o.place).length],
-  ["cheats", cheats.cheats.length],
-  ["animals", animals.animals.length],
-  ["animal images", animalImageCount],
-  ["vehicles", vehicles.vehicles.length],
-  ["vehicle types", vehicles.types.length],
-  ["vehicle collection types", vehicles.collectionTypes.length],
-  ["weapons", weapons.weapons.length],
-  ["weapons with ratings", weapons.weapons.filter((w) => w.r).length],
-  ["equipment", weapons.equipment.length],
-  ["chapters", story.chapters.length],
-  ["missions", story.chapters.reduce((n, c) => n + c.missions.length, 0)],
-  ["missions with objectives", story.chapters.reduce((n, c) => n + c.missions.filter((m) => m.obj).length, 0)],
-  ["regions", regions.regions.length],
-  ["stores", stores.stores.length],
-  ["stores with place", stores.stores.filter((s) => s.place).length],
-  ["store brands", new Set(stores.stores.map((s) => s.brand)).size],
-  ["variants with colour", catalog.clothing.reduce((n, c) => n + c.v.filter((v) => v.col).length, 0)],
-  ["vehicle images", vehicleImageCount],
-  ["weapon images", weaponImageCount],
-  ["aerial tiles", aerialTileCount],
-];
-for (const [k, v] of report) console.log(`${k.padEnd(20)} ${v}`);
-console.log(`ops without place: ${ops.filter((o) => !o.en || !o.place).map((o) => o.en).join(", ") || "-"}`);
