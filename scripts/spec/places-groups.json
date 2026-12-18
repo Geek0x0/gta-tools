@@ -1,6 +1,6 @@
 {
   "gtavimapSnapshot": "2026-12-16",
-  "trackCategories": ["native_keypad_safes", "keypad_doors"],
+  "trackCategories": ["native_keypad_safes", "keypad_doors", "native_region_banks", "big_banks", "native_region_payday_loans"],
   "treasure": {
     "groups": ["collectible_cards"],
     "categories": ["native_stunt_jumps", "native_keypad_safes", "keypad_doors"]

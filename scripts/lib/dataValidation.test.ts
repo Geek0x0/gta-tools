@@ -20,7 +20,10 @@ describe("committed public/data", () => {
     const catalog = await read<CatalogData>("catalog");
     const index = await read<ProgressIndexData>("progress-index");
     expect(index).toEqual(buildProgressIndex(places, catalog));
-    expect(Object.values(index.trackable).flat()).toHaveLength(2890);
+    expect(Object.values(index.trackable).flat()).toHaveLength(2919);
+    expect(index.trackable["native_region_banks"]).toHaveLength(14);
+    expect(index.trackable["big_banks"]).toHaveLength(8);
+    expect(index.trackable["native_region_payday_loans"]).toHaveLength(7);
     const treasureIds = places.treasureCategories ?? [];
     const categories = new Map(places.groups.flatMap((g) => g.categories).map((c) => [c.id, c]));
     expect(new Set(treasureIds).size).toBe(treasureIds.length);
