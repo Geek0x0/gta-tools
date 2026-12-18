@@ -35,21 +35,27 @@ function expectOrder(workflow: string, needles: string[]): void {
 }
 
 describe("CI workflows", () => {
-  it("main deploy uses committed data and manifest-keyed asset cache", () => {
-    expect(ci).not.toMatch(/npm run data/);
-    expect(ci).not.toMatch(/git checkout -- public\/data/);
+  it("main deploy self-heals asset cache and verifies generated data", () => {
     expect(ci).toMatch(/actions\/cache\/restore@[0-9a-f]{40}/);
-    expect(ci).toContain("fail-on-cache-miss: true");
+    expect(ci).toContain("id: assets-cache");
+    expect(ci).toContain("fail-on-cache-miss: false");
     expect(ci).toContain("hashFiles('scripts/spec/asset-manifest.json')");
+    expect(ci).toContain("steps.assets-cache.outputs.cache-hit != 'true'");
+    expect(ci).toContain("npm run data");
+    expect(ci).toContain("git diff --exit-code -- public/data scripts/spec/asset-manifest.json");
+    expect(ci).toMatch(/actions\/cache\/save@[0-9a-f]{40}/);
     expect(ci).not.toContain("find public/img public/tiles-aerial -name .source -delete");
     expect(ci).not.toContain("Remove source markers from public assets");
     expect(ci).not.toMatch(/\.source/);
     expect(ci).toContain("npm run assets:verify -- --require-dist");
   });
 
-  it("main deploy guards and orders restore, build, verify, deploy", () => {
+  it("main deploy guards and orders restore, generate, verify data, save, build, verify, deploy", () => {
     for (const needle of [
       "Restore generated assets",
+      "Generate assets on cache miss",
+      "Verify generated data matches committed data",
+      "Save generated assets",
       "Verify static assets",
       "Deploy to Cloudflare Workers",
     ]) {
@@ -57,6 +63,9 @@ describe("CI workflows", () => {
     }
     expectOrder(ci, [
       "actions/cache/restore@",
+      "npm run data",
+      "git diff --exit-code -- public/data scripts/spec/asset-manifest.json",
+      "actions/cache/save@",
       "npm run build",
       "npm run assets:verify -- --require-dist",
       "npx cf deploy --prebuilt",

@@ -1,20 +1,25 @@
 # Data pipeline
 
 Main deploy consumes committed `public/data` and committed
-`scripts/spec/asset-manifest.json`; it never runs `npm run data`. Generated
-`public/img` and `public/tiles-aerial` are restored from Actions cache keyed by
-`gta-assets-${{ hashFiles('scripts/spec/asset-manifest.json') }}`. Source markers
-live under `.cache/source-markers` outside `public/`. The build runs
-`node scripts/clean-build.ts` after Vite to remove any `.dev.vars` or `.source`
-files from the Cloudflare Build Output (`.cloudflare/output/v1/workers/default`). A cache miss fails main deploy.
+`scripts/spec/asset-manifest.json`. Generated `public/img` and
+`public/tiles-aerial` are restored from Actions cache keyed by
+`gta-assets-${{ hashFiles('scripts/spec/asset-manifest.json') }}`. On a cache
+miss, main regenerates them with `npm run data`, then fails if the generated
+data or manifest differs from the committed files before saving the new cache.
+Source markers live under `.cache/source-markers` outside `public/`. The build
+runs `node scripts/clean-build.ts` after Vite to remove any `.dev.vars` or
+`.source` files from the Cloudflare Build Output
+(`.cloudflare/output/v1/workers/default`).
 
 ## Seeding and refreshing the cache
 
 Dispatch **Data Refresh** from `main` (Actions UI, or
 `gh workflow run data-refresh.yml --ref main`) before merging changes to
 `public/data` or `scripts/spec/asset-manifest.json`, and before the first
-rollout. Confirm the cache save step succeeds. If main deploy hits a cache miss,
-dispatch Data Refresh from `main` and re-run deploy.
+rollout. Confirm the cache save step succeeds. A main deploy cache miss is
+self-healing: CI regenerates the assets and verifies the committed data before
+saving the cache. If regeneration detects upstream drift, review the diff and
+open a PR with regenerated data and manifest.
 
 Data Refresh runs, in order:
 
