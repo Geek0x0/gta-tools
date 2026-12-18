@@ -21,6 +21,19 @@ function formatRange(done: number, target: number, unit: PlatinumUnit): string {
 
 function PlatinumRow({ req, state, manual }: { req: PlatinumRequirement; state: PlatinumRowState; manual: number | undefined }) {
   const en = showEn(req.zh, req.en);
+  const isAuto = Boolean(req.auto);
+  const input = (
+    <input
+      className="platinum-input"
+      type="number"
+      min={0}
+      max={req.target}
+      step={req.unit === "money" ? 1000 : 1}
+      aria-label={`${req.zh}手动进度`}
+      value={manual ?? ""}
+      onChange={(e) => setPlatinumManual(req.id, Number(e.target.value || 0), req.target)}
+    />
+  );
   return (
     <div className="row platinum-row" data-testid="platinum-row">
       <div className="grow platinum-main">
@@ -30,19 +43,26 @@ function PlatinumRow({ req, state, manual }: { req: PlatinumRequirement; state: 
         </div>
         {req.note && <div className="muted">{req.note}</div>}
         <Progress value={Math.min(state.done, req.target)} total={req.target} />
+        {isAuto && state.manual > 0 && (
+          <div className="muted">
+            含手动 {formatValue(state.manual, req.unit)}，当前 {formatRange(state.done, req.target, req.unit)}
+          </div>
+        )}
       </div>
-      <span className="num platinum-count">{formatRange(state.done, req.target, req.unit)}</span>
-      <span className="badge">{req.auto ? "自动" : "手动"}</span>
-      <input
-        className="platinum-input"
-        type="number"
-        min={0}
-        max={req.target}
-        step={req.unit === "money" ? 1000 : 1}
-        aria-label={`${req.zh}手动进度`}
-        value={manual ?? ""}
-        onChange={(e) => setPlatinumManual(req.id, Number(e.target.value || 0), req.target)}
-      />
+      <span className="num platinum-count">
+        {isAuto
+          ? `自动 ${formatValue(state.autoDone, req.unit)}/${formatValue(req.target, req.unit)}`
+          : formatRange(state.done, req.target, req.unit)}
+      </span>
+      <span className="badge">{isAuto ? "自动" : "手动"}</span>
+      {isAuto ? (
+        <details className="platinum-extra">
+          <summary className="muted">补充记录</summary>
+          {input}
+        </details>
+      ) : (
+        input
+      )}
     </div>
   );
 }
@@ -53,11 +73,18 @@ function Checklist({ places }: { places: PlacesData }) {
   const foundMap = useMemo(() => Object.fromEntries(found.map((k) => [k, true] as const)), [found]);
   const { rows, completed, total } = platinumProgress(places, index, foundMap, platinumManual);
   const stateById = new Map(rows.map((r) => [r.id, r]));
+  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
 
   return (
     <div className="page hub">
       <PageHeader title="白金 100%" sub={`${PLATINUM_TOTAL} 项完整清单`} />
       <HubHero value={`${completed}/${total}`} caption="已完成" progress={{ value: completed, total }} />
+      <div className="muted platinum-percent" data-testid="platinum-percent">
+        总体进度 {pct}%
+      </div>
+      <p className="muted platinum-note">
+        自动统计为参考，可展开“补充记录”手动覆盖；阈值以当前版本攻略为准。
+      </p>
       {Object.entries(PLATINUM_GROUPS).map(([groupId, label]) => (
         <section key={groupId}>
           <SignHeading>{label}</SignHeading>
@@ -80,9 +107,7 @@ function Checklist({ places }: { places: PlacesData }) {
             </Fragment>
           ))}
         </p>
-        <p className="muted">
-          阈值来自公开攻略，游戏补丁可能调整；手动记录仅保存在本地，可在更多页导出备份。
-        </p>
+        <p className="muted">手动记录仅保存在本地，可在更多页导出备份。</p>
       </section>
     </div>
   );

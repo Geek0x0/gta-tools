@@ -1462,6 +1462,27 @@ button {
   white-space: nowrap;
 }
 
+.platinum-percent {
+  margin-top: -4px;
+}
+
+.platinum-extra {
+  flex: none;
+  width: 7.5rem;
+  max-width: 100%;
+}
+
+.platinum-extra summary {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.platinum-extra .platinum-input {
+  margin-top: 6px;
+}
+
 .platinum-row .badge {
   flex: none;
 }

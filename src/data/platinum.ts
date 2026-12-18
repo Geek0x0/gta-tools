@@ -161,4 +161,4 @@ export const PLATINUM_REQUIREMENTS: PlatinumRequirement[] = [
   { id: "animals", group: "discovery", zh: "动物", en: "Animals", target: 100, unit: "count" },
 ];
 
-export const PLATINUM_TOTAL = 35;
+export const PLATINUM_TOTAL = PLATINUM_REQUIREMENTS.length;
