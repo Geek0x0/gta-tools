@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import taxonomy from "../../scripts/spec/catalog-taxonomy.json";
@@ -527,6 +527,10 @@ function BarberTab({ items }: { items: BarberItem[] }) {
   const [unowned, setUnowned] = useNavState("unowned", false);
   const [cat, setCat] = useNavState("cat", "hairstyle");
   const [sub, setSub] = useNavState("sub", "all");
+  const { item, clearItem } = useItemParam();
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const targetRef = useRef<HTMLDivElement | null>(null);
+  const locatedRef = useRef<string | null>(null);
 
   const inCat = useMemo(() => items.filter((it) => cat === "all" || it.cat === cat), [items, cat]);
   const showSubs = cat === "hairstyle" || cat === "makeup";
@@ -548,6 +552,42 @@ function BarberTab({ items }: { items: BarberItem[] }) {
   }, [inCat, cat, showSubs, sub, query, ch, unowned, ownedSet]);
   const catZh = new Map(taxonomy.barber.categories.map((c) => [c.id, c.zh]));
   const [limit, more] = useLimit(JSON.stringify([query, ch, unowned, cat, sub]));
+
+  // Barber has no detail UI: an ?item= deep link only locates and highlights the row.
+  const target = useMemo(() => (item ? (items.find((it) => it.id === item) ?? null) : null), [item, items]);
+  const targetVisible = !!target && list.some((it) => it.id === target.id);
+  useEffect(() => {
+    if (!item) {
+      locatedRef.current = null;
+      setHighlight((current) => (current === null ? current : null));
+      return;
+    }
+    if (!target) {
+      clearItem();
+      return;
+    }
+    if (locatedRef.current === item) return;
+    if (!targetVisible) {
+      if (query !== target.zh) setQuery(target.zh);
+      if (unowned) setUnowned(false);
+      if (cat !== "all") setCat("all");
+      if (sub !== "all") setSub("all");
+      if (ch !== "all") setCh("all");
+      return;
+    }
+    locatedRef.current = item;
+    setHighlight((current) => (current === item ? current : item));
+    const frame = requestAnimationFrame(() => {
+      if (typeof targetRef.current?.scrollIntoView === "function") targetRef.current.scrollIntoView({ block: "center" });
+    });
+    const timer = window.setTimeout(() => setHighlight((current) => (current === item ? null : current)), 2000);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [item, target, targetVisible, query, unowned, cat, sub, ch, setQuery, setUnowned, setCat, setSub, setCh, clearItem]);
+  const targetIndex = target ? list.findIndex((it) => it.id === target.id) : -1;
+  const visibleLimit = targetIndex >= limit ? targetIndex + 1 : limit;
 
   const groups: FilterGroup[] = [
     {
@@ -586,11 +626,15 @@ function BarberTab({ items }: { items: BarberItem[] }) {
         resultCount: list.length,
       }}
     >
-      <Paged items={list} limit={limit} onMore={more} className="rows">
+      <Paged items={list} limit={visibleLimit} onMore={more} className="rows">
         {(it) => (
           <Fragment key={it.id}>
             {cat === "all" && list.find((x) => x.cat === it.cat) === it && <SignLabel>{catZh.get(it.cat)}</SignLabel>}
-            <div className="row">
+            <div
+              className={`row${highlight === it.id ? " deep-link-target" : ""}`}
+              data-item-id={it.id}
+              ref={it.id === item ? targetRef : undefined}
+            >
               <LocalThumb
                 src={localBarberSrc(it)}
                 fallback={it.sw ? <i className="sw-chip" style={{ background: chipBackground(it.sw) }} /> : undefined}
@@ -618,6 +662,10 @@ function TattooTab({ items }: { items: TattooItem[] }) {
   const [query, setQuery] = useNavState("query", "");
   const [unowned, setUnowned] = useNavState("unowned", false);
   const [part, setPart] = useNavState("part", "all");
+  const { item, clearItem } = useItemParam();
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const targetRef = useRef<HTMLDivElement | null>(null);
+  const locatedRef = useRef<string | null>(null);
   const types: Record<string, string> = taxonomy.tattoos.types;
   const list = useMemo(
     () =>
@@ -631,6 +679,40 @@ function TattooTab({ items }: { items: TattooItem[] }) {
   );
   const [limit, more] = useLimit(JSON.stringify([query, unowned, part]));
 
+  // Tattoos have no detail UI: an ?item= deep link only locates and highlights the row.
+  const target = useMemo(() => (item ? (items.find((it) => it.id === item) ?? null) : null), [item, items]);
+  const targetVisible = !!target && list.some((it) => it.id === target.id);
+  useEffect(() => {
+    if (!item) {
+      locatedRef.current = null;
+      setHighlight((current) => (current === null ? current : null));
+      return;
+    }
+    if (!target) {
+      clearItem();
+      return;
+    }
+    if (locatedRef.current === item) return;
+    if (!targetVisible) {
+      if (query !== target.zh) setQuery(target.zh);
+      if (unowned) setUnowned(false);
+      if (part !== "all") setPart("all");
+      return;
+    }
+    locatedRef.current = item;
+    setHighlight((current) => (current === item ? current : item));
+    const frame = requestAnimationFrame(() => {
+      if (typeof targetRef.current?.scrollIntoView === "function") targetRef.current.scrollIntoView({ block: "center" });
+    });
+    const timer = window.setTimeout(() => setHighlight((current) => (current === item ? null : current)), 2000);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [item, target, targetVisible, query, unowned, part, setQuery, setUnowned, setPart, clearItem]);
+  const targetIndex = target ? list.findIndex((it) => it.id === target.id) : -1;
+  const visibleLimit = targetIndex >= limit ? targetIndex + 1 : limit;
+
   return (
     <TabLayout
       filters={{
@@ -643,9 +725,14 @@ function TattooTab({ items }: { items: TattooItem[] }) {
         resultCount: list.length,
       }}
     >
-      <Paged items={list} limit={limit} onMore={more} className="rows">
+      <Paged items={list} limit={visibleLimit} onMore={more} className="rows">
         {(it) => (
-          <div key={it.id} className="row tattoo-row">
+          <div
+            key={it.id}
+            className={`row tattoo-row${highlight === it.id ? " deep-link-target" : ""}`}
+            data-item-id={it.id}
+            ref={it.id === item ? targetRef : undefined}
+          >
             <LocalThumb src={tattooThumbSrc(it)} />
             <div className="grow">
               <div className="primary">{it.zh}</div>
