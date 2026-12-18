@@ -54,6 +54,11 @@ describe("treasure progress", () => {
     });
   });
 
+  it("recomputes done as found grows", () => {
+    expect(treasureProgress(places, index, []).done).toBe(0);
+    expect(treasureProgress(places, index, ["a"]).done).toBe(1);
+  });
+
   it("excludes non-treasure categories that have trackable points", () => {
     const withCards = {
       ...index,

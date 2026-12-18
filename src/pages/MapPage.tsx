@@ -11,6 +11,7 @@ import { loadPlaces, loadRegions, useAsync } from "../lib/data";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
 import { CloseButton, Code, ScrollRow, Sheet, Toggle, useMediaQuery } from "../components/ui";
+import { TreasureProgress } from "../components/TreasureProgress";
 import { clusterPoints } from "../lib/cluster";
 import { defaultCats, foundByCategory, showEn, usePlaceIndex } from "../lib/places";
 import { SAFES_CATEGORY } from "../lib/guide";
@@ -19,6 +20,7 @@ import type { PlaceIndex } from "../lib/places";
 import { buildRoute, nextRouteStop, routeLength } from "../lib/route";
 import { resolveMapCollection } from "../lib/mapCollection";
 import { mapSearchCandidates, searchPlaces } from "../lib/placeSearch";
+import { treasureProgress } from "../lib/treasure";
 import { setBase, setCats, setLabels, toggleFound, useProgress } from "../lib/store";
 import type { BaseMap } from "../lib/store";
 
@@ -804,6 +806,7 @@ function FilterPanel(props: {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Set<string>>(new Set());
   const foundCounts = useMemo(() => foundByCategory(found, index), [found, index]);
+  const treasure = useMemo(() => treasureProgress(places, index, found), [places, index, found]);
 
   const results = useMemo(
     () => searchPlaces(props.candidates, index, query),
@@ -857,6 +860,7 @@ function FilterPanel(props: {
               显示地名
             </Toggle>
           </div>
+          <TreasureProgress done={treasure.done} total={treasure.total} />
           <div className="panel-label between">
             <span>图层</span>
             <button className="text-btn" onClick={() => setCats([])}>
