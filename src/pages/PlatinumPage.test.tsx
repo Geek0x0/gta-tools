@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /// <reference types="node" />
 import { readFileSync } from "node:fs";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { reset } from "../lib/store";
@@ -57,7 +57,10 @@ it("shows overall percent, the reference note, and auto-row presentation", async
   expect(moneyInput.closest("details")).toBeNull();
 
   fireEvent.change(stuntsInput, { target: { value: "2" } });
-  expect(stuntsRow.textContent).toContain("当前 2/300");
+  await waitFor(() => {
+    const row = screen.getByLabelText("飞车特技手动进度").closest('[data-testid="platinum-row"]')!;
+    expect(row.textContent).toContain("当前 2/300");
+  });
 
   fireEvent.change(stuntsInput, { target: { value: "300" } });
   expect(await screen.findByText("1/35")).toBeTruthy();
