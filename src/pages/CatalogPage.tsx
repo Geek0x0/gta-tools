@@ -385,6 +385,8 @@ function ClothingTab({
       </Paged>
       <VcCredit
         vc={!!vc}
+        leonida
+        viData
         watch={activeSub === "watches" || activeSub === null}
         clothing={activeSub !== "watches"}
       />
@@ -580,7 +582,7 @@ function BarberTab({ items }: { items: BarberItem[] }) {
           </Fragment>
         )}
       </Paged>
-      <VcCredit vc={false} barber />
+      <VcCredit vc={false} leonida viData barber />
     </TabLayout>
   );
 }
@@ -641,7 +643,7 @@ function TattooTab({ items }: { items: TattooItem[] }) {
           </div>
         )}
       </Paged>
-      <VcCredit vc={false} tattoo />
+      <VcCredit vc={false} leonida viData tattoo />
     </TabLayout>
   );
 }

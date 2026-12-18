@@ -249,7 +249,7 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
           />
         )}
       </Paged>
-      {vcIndex && <VcCredit />}
+      <VcCredit leonida vc={!!vcIndex} />
     </TabLayout>
   );
 }
@@ -321,6 +321,7 @@ export function WeaponsTab() {
           )}
         </Paged>
       )}
+      <VcCredit leonida />
     </TabLayout>
   );
 }
@@ -376,6 +377,7 @@ export function AnimalsTab({ places }: { places: PlacesData | null }) {
           />
         )}
       </Paged>
+      <VcCredit leonida />
     </TabLayout>
   );
 }
@@ -453,6 +455,7 @@ export function StoresTab() {
           );
         })}
       </div>
+      <VcCredit leonida />
     </TabLayout>
   );
 }

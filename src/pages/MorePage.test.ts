@@ -85,6 +85,20 @@ describe("MorePage", () => {
     expect(html).toContain("重置进度");
   });
 
+  it("lists gta-6-map.com as a vehicle location source", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {},
+    });
+    reset();
+    dataMock.useAsync.mockReturnValue({ data: index, error: false, loading: false, retry: vi.fn() });
+
+    const html = renderToStaticMarkup(createElement(MorePage));
+
+    expect(html).toContain("gta-6-map.com");
+    expect(html).toContain('href="https://gta-6-map.com/"');
+  });
+
   it("maps import results to exact feedback copy", () => {
     expect(importFeedback({ ok: true })).toBe("导入成功");
     expect(importFeedback({ ok: false, reason: "invalid" })).toBe("文件格式不正确");

@@ -29,6 +29,7 @@ const SOURCES = (snapshot: string | undefined): [string, string, string][] => [
     "https://jeanropke.github.io/GTAVIMap/",
   ],
   ["vi-data (ragetools)", "服饰、发色、妆容和美甲的色块", "https://github.com/ragetools/vi-data"],
+  ["gta-6-map.com", "精选载具位置来源", "https://gta-6-map.com/"],
   ["GTA VI Landmarks Data (CC BY 4.0)", "地标数据，经 GTA6Help gta6-leonida-data 获取", "https://map.gtadb.org"],
   ["GTA6Help", "手表与服饰图片", "https://gta6help.com"],
   ["GTA Wardrobe", "发型、胡须、穿孔、牙套、纹身图片；手表和服饰缺失图片的部分补齐", "https://gtawardrobe.com"],

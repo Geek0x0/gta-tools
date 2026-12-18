@@ -2,23 +2,47 @@ import { Fragment } from "react";
 import type { ReactNode } from "react";
 
 export function VcCredit({
-  vc = true,
+  vc = false,
+  leonida = false,
+  viData = false,
   watch = false,
   clothing = false,
   barber = false,
   tattoo = false,
 }: {
   vc?: boolean;
+  leonida?: boolean;
+  viData?: boolean;
   watch?: boolean;
   clothing?: boolean;
   barber?: boolean;
   tattoo?: boolean;
 }) {
   const credits: ReactNode[] = [];
-  if (vc) {
+  if (leonida) {
     credits.push(
       <>
         Data from{" "}
+        <a href="https://leonidapedia.wiki/downloads/" target="_blank" rel="noreferrer">
+          LeonidaPedia
+        </a>
+      </>,
+    );
+  }
+  if (viData) {
+    credits.push(
+      <>
+        Colour swatches from{" "}
+        <a href="https://github.com/ragetools/vi-data" target="_blank" rel="noreferrer">
+          vi-data
+        </a>
+      </>,
+    );
+  }
+  if (vc) {
+    credits.push(
+      <>
+        Online images and character index from{" "}
         <a href="https://vice.city" target="_blank" rel="noreferrer">
           vice.city
         </a>
@@ -63,6 +87,7 @@ export function VcCredit({
       </>,
     );
   }
+  if (credits.length === 0) return null;
   return (
     <p className="muted credit">
       {credits.map((credit, i) => (
