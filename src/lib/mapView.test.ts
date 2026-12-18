@@ -9,10 +9,12 @@ describe("map view logic", () => {
     const p = point("p", "outside");
     expect(visiblePoints({ collection: { points: [p] }, routeCat: "route", enabled: new Set(), pointsByCat: new Map(), catMeta: new Map(), foundSet: new Set(), hideFound: true })).toEqual([{ p, color: "#888", trackable: false, found: false }]);
   });
-  it("route mode shows only that category and ignores hideFound", () => {
+  it("route mode shows only that category and applies hideFound", () => {
     const p = point("p", "route");
     const q = point("q", "other");
-    expect(visiblePoints({ collection: null, routeCat: "route", enabled: new Set(["other"]), pointsByCat: new Map([["route", [p]], ["other", [q]]]), catMeta: new Map(), foundSet: new Set(["p"]), hideFound: true }).map((x) => x.p)).toEqual([p]);
+    const args = { collection: null, routeCat: "route", enabled: new Set(["other"]), pointsByCat: new Map([["route", [p]], ["other", [q]]]), catMeta: new Map(), foundSet: new Set(["p"]), hideFound: true };
+    expect(visiblePoints(args).map((x) => x.p)).toEqual([]);
+    expect(visiblePoints({ ...args, hideFound: false }).map((x) => x.p)).toEqual([p]);
   });
   it("hideFound removes found points in normal mode", () => {
     const p = point("p", "a");

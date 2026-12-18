@@ -25,7 +25,7 @@ export function visiblePoints(args: {
     const color = meta?.color ?? "#888";
     for (const p of pointsByCat.get(cat) ?? []) {
       const found = foundSet.has(p.k);
-      if (found && hideFound && !routeCat) continue;
+      if (found && hideFound) continue;
       out.push({ p, color, trackable: !!(p.tr ?? meta?.track), found });
     }
   }
