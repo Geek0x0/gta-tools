@@ -4,6 +4,7 @@
 - `npm run build`: typecheck and build
 - `npm test`: run vitest
 - `npm run data`: download upstream data; regenerates `public/data`, `public/tiles-aerial` and `public/img`
+- `npm run bench`: regenerate the competitor gap report (no network)
 - `npm run deploy`: build and deploy with wrangler
 - After `npm run data` regenerates tiles-aerial or images, restart `npm run dev` (the dev server does not pick up re-created files under `public/`).
 
