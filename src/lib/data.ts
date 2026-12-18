@@ -88,19 +88,36 @@ export interface AsyncResult<T> {
 
 export function useAsync<T>(loader: (() => Promise<T>) | null): AsyncResult<T> {
   const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState<{ data: T | null; error: boolean; loading: boolean }>({
+  const [state, setState] = useState<{
+    loader: (() => Promise<T>) | null;
+    attempt: number;
+    data: T | null;
+    error: boolean;
+    loading: boolean;
+  }>({
+    loader,
+    attempt: 0,
     data: null,
     error: false,
     loading: loader !== null,
   });
 
+  if (state.loader !== loader || state.attempt !== attempt) {
+    setState({
+      loader,
+      attempt,
+      data: null,
+      error: false,
+      loading: loader !== null,
+    });
+  }
+
   useEffect(() => {
     if (!loader) return;
     let live = true;
-    setState((prev) => ({ data: prev.data, error: false, loading: true }));
     loader().then(
-      (data) => live && setState({ data, error: false, loading: false }),
-      () => live && setState({ data: null, error: true, loading: false }),
+      (data) => live && setState((prev) => ({ ...prev, data, error: false, loading: false })),
+      () => live && setState((prev) => ({ ...prev, data: null, error: true, loading: false })),
     );
     return () => {
       live = false;
@@ -109,5 +126,5 @@ export function useAsync<T>(loader: (() => Promise<T>) | null): AsyncResult<T> {
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   if (!loader) return { data: null, error: false, loading: false, retry };
-  return { ...state, retry };
+  return { data: state.data, error: state.error, loading: state.loading, retry };
 }
