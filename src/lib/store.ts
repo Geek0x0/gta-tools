@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { PLATINUM_REQUIREMENTS } from "../data/platinum";
 
 export type BaseMap = "map" | "night" | "aerial";
 
@@ -29,12 +30,29 @@ function unique(ids: string[]): string[] {
   return [...new Set(ids)];
 }
 
+const PLATINUM_TARGETS = new Map(PLATINUM_REQUIREMENTS.map((req) => [req.id, req.target]));
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  const proto = Object.getPrototypeOf(v);
+  return proto === Object.prototype || proto === null;
+}
+
+function isValidManualValue(n: unknown): n is number {
+  return typeof n === "number" && Number.isFinite(n) && n >= 0;
+}
+
 function parseManual(v: unknown, dropInvalid = false): Record<string, number> | null {
-  if (typeof v !== "object" || v === null || Array.isArray(v)) return null;
+  if (!isPlainObject(v)) return null;
+  const entries = Object.entries(v);
+  // validate every entry before dropping or clamping anything
+  if (!dropInvalid && entries.some(([, n]) => !isValidManualValue(n))) return null;
   const out: Record<string, number> = {};
-  for (const [id, n] of Object.entries(v)) {
-    if (typeof n === "number" && Number.isFinite(n) && n >= 0) out[id] = Math.floor(n);
-    else if (!dropInvalid) return null;
+  for (const [id, n] of entries) {
+    if (!isValidManualValue(n)) continue;
+    const target = PLATINUM_TARGETS.get(id);
+    if (target === undefined) continue;
+    out[id] = Math.min(Math.floor(n), Math.max(target, 0));
   }
   return out;
 }

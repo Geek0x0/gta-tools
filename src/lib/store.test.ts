@@ -97,6 +97,104 @@ describe("progress store", () => {
     expect(s.exportJson()).toEqual({ app: "gta-tools", version: 1, found: ["f1"], owned: ["o1"] });
   });
 
+  it("normalizes manual values on load: drops invalid/unknown and clamps over-target", async () => {
+    const data = stubMemoryStorage();
+    data.set(
+      "gta-tools:v1",
+      JSON.stringify({ platinumManual: { story: 9, stunts: 42.9, ghost: 5, bad: -1, worse: "1" } }),
+    );
+    vi.resetModules();
+    const s = await import("./store");
+    expect(s.exportJson()).toEqual({
+      app: "gta-tools",
+      version: 1,
+      found: [],
+      owned: [],
+      platinumManual: { story: 1, stunts: 42 },
+    });
+  });
+
+  it("clamps over-target manual values on import and export", () => {
+    expect(
+      importJson({
+        app: "gta-tools",
+        version: 1,
+        found: [],
+        owned: [],
+        platinumManual: { story: 999, stunts: 1e12 },
+      }),
+    ).toEqual({ ok: true });
+    expect(exportJson().platinumManual).toEqual({ story: 1, stunts: 300 });
+    expect(JSON.parse(localStorage.getItem("gta-tools:v1")!).platinumManual).toEqual({ story: 1, stunts: 300 });
+  });
+
+  it("drops unknown manual ids on import", () => {
+    expect(
+      importJson({
+        app: "gta-tools",
+        version: 1,
+        found: [],
+        owned: [],
+        platinumManual: { story: 1, ghost: 5 },
+      }),
+    ).toEqual({ ok: true });
+    expect(exportJson().platinumManual).toEqual({ story: 1 });
+  });
+
+  it("floors decimal manual values on import", () => {
+    expect(
+      importJson({
+        app: "gta-tools",
+        version: 1,
+        found: [],
+        owned: [],
+        platinumManual: { stunts: 42.9 },
+      }),
+    ).toEqual({ ok: true });
+    expect(exportJson().platinumManual).toEqual({ stunts: 42 });
+  });
+
+  it("rejects arrays and non-plain manual objects on import", () => {
+    const base = { app: "gta-tools", version: 1, found: [], owned: [] };
+    for (const platinumManual of [[], new Date(), Object.create({ x: 1 })]) {
+      expect(parseImport({ ...base, platinumManual })).toBeNull();
+    }
+  });
+
+  it("replace import overwrites existing manual values and merge keeps per-id max", () => {
+    importJson({
+      app: "gta-tools",
+      version: 1,
+      found: [],
+      owned: [],
+      platinumManual: { story: 1, stunts: 20 },
+    });
+    expect(
+      importJson({
+        app: "gta-tools",
+        version: 1,
+        found: [],
+        owned: [],
+        platinumManual: { stunts: 10 },
+      }),
+    ).toEqual({ ok: true });
+    expect(exportJson().platinumManual).toEqual({ stunts: 10 });
+
+    expect(
+      importJson(
+        {
+          app: "gta-tools",
+          version: 1,
+          found: [],
+          owned: [],
+          platinumManual: { story: 0, stunts: 15 },
+        },
+        "merge",
+      ),
+    ).toEqual({ ok: true });
+    expect(exportJson().platinumManual).toEqual({ story: 0, stunts: 15 });
+  });
+
   it("reports storage failures and clears them after a successful write", () => {
     const data = new Map<string, string>();
     vi.stubGlobal("localStorage", {
