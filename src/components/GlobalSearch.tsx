@@ -106,18 +106,13 @@ export function GlobalSearch() {
     if (!panel) return;
     const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
     if (items.length === 0) return;
-    const first = items[0];
-    const last = items[items.length - 1];
     const current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const inside = current ? panel.contains(current) : false;
+    const index = current ? items.indexOf(current) : -1;
+    event.preventDefault();
     if (event.shiftKey) {
-      if (!inside || current === first) {
-        event.preventDefault();
-        last.focus();
-      }
-    } else if (!inside || current === last) {
-      event.preventDefault();
-      first.focus();
+      items[index <= 0 ? items.length - 1 : index - 1].focus();
+    } else {
+      items[index === -1 || index === items.length - 1 ? 0 : index + 1].focus();
     }
   }, []);
 
@@ -135,15 +130,15 @@ export function GlobalSearch() {
         close();
         return;
       }
+      if (event.key === "Tab") {
+        trapTab(event);
+        return;
+      }
       const target = event.target as HTMLElement | null;
       const editable =
         !!target &&
         (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
       if (editable) return;
-      if (event.key === "Tab") {
-        trapTab(event);
-        return;
-      }
       if (event.key === "ArrowDown") {
         event.preventDefault();
         move(1);
@@ -172,17 +167,11 @@ export function GlobalSearch() {
     } else if (event.key === "Escape") {
       event.preventDefault();
       close();
-    } else if (event.key === "Tab") {
-      trapTab(event.nativeEvent);
     }
   };
 
   const onOverlayMouseDown = (event: ReactMouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) close();
-  };
-
-  const onPanelKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Tab") trapTab(event.nativeEvent);
   };
 
   const quickLinks = (
@@ -228,7 +217,7 @@ export function GlobalSearch() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="global-search-title"
-            onKeyDown={onPanelKeyDown}
+            tabIndex={-1}
           >
             <h2 id="global-search-title" className="visually-hidden">
               全局搜索

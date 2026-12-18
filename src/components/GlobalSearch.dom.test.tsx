@@ -155,6 +155,46 @@ describe("GlobalSearch", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
+  it("cycles Tab focus inside the dialog and wraps at both ends", async () => {
+    mockFetch();
+    renderPalette();
+    await openPalette();
+    const input = screen.getByRole("combobox");
+    const closeButton = screen.getByRole("button", { name: "关闭搜索" });
+    const lastQuickLink = await screen.findByRole("button", { name: "作弊码" });
+    expect(document.activeElement).toBe(input);
+
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect(document.activeElement).toBe(closeButton);
+
+    fireEvent.keyDown(closeButton, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(input);
+
+    lastQuickLink.focus();
+    fireEvent.keyDown(lastQuickLink, { key: "Tab" });
+    expect(document.activeElement).toBe(input);
+
+    fireEvent.keyDown(input, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(lastQuickLink);
+  });
+
+  it("moves focus from the bare panel with a single Tab step", async () => {
+    mockFetch();
+    renderPalette();
+    const dialog = await openPalette();
+    const input = screen.getByRole("combobox");
+    const lastQuickLink = await screen.findByRole("button", { name: "作弊码" });
+
+    dialog.focus();
+    expect(document.activeElement).toBe(dialog);
+    fireEvent.keyDown(dialog, { key: "Tab" });
+    expect(document.activeElement).toBe(input);
+
+    dialog.focus();
+    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(lastQuickLink);
+  });
+
   it("shows quick links for an empty query and navigates from them", async () => {
     mockFetch();
     renderPalette();
