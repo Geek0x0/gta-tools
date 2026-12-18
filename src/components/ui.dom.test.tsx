@@ -36,7 +36,8 @@ describe("shared UI", () => {
   it("toggles a checkbox through label click", () => {
     const onChange = vi.fn();
     render(<Toggle checked={false} onChange={onChange} label="已拥有" />);
-    fireEvent.click(screen.getByRole("checkbox", { name: "已拥有" }));
+    const checkbox = screen.getByRole("checkbox", { name: "已拥有" });
+    fireEvent.click(checkbox.closest("label")!);
     expect(onChange).toHaveBeenCalledWith(true);
   });
 
