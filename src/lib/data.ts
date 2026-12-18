@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type {
   AnimalsData,
   CatalogData,
   CheatsData,
   GangsData,
   PlacesData,
+  ProgressIndexData,
   RegionsData,
   StoresData,
   StoryData,
@@ -13,19 +14,56 @@ import type {
   WeaponsData,
 } from "../data/types";
 
+export const REQUEST_TIMEOUT_MS = 10_000;
+
+export async function fetchJson<T>(name: string, timeoutMs = REQUEST_TIMEOUT_MS): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`/data/${name}.json`, { signal: controller.signal });
+    if (!res.ok) throw new Error(`${name}: ${res.status}`);
+    return (await res.json()) as T;
+  } catch (err) {
+    if (controller.signal.aborted) throw new Error(`${name}: timeout`);
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const cache = new Map<string, Promise<unknown>>();
 
-function load<T>(name: string): Promise<T> {
+function load<T>(name: string, validate?: (raw: unknown) => T): Promise<T> {
   let p = cache.get(name) as Promise<T> | undefined;
   if (!p) {
-    p = fetch(`/data/${name}.json`).then((r) => {
-      if (!r.ok) throw new Error(`${name}: ${r.status}`);
-      return r.json() as Promise<T>;
-    });
+    p = fetchJson<unknown>(name).then((raw) => (validate ? validate(raw) : (raw as T)));
     p.catch(() => cache.delete(name));
     cache.set(name, p);
   }
   return p;
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function validateProgressIndex(raw: unknown): ProgressIndexData {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    throw new Error("progress-index: invalid shape");
+  }
+  const value = raw as Record<string, unknown>;
+  const trackable = value.trackable;
+  if (
+    typeof value.snapshot !== "string" ||
+    typeof trackable !== "object" ||
+    trackable === null ||
+    Array.isArray(trackable) ||
+    !Object.values(trackable).every(isStringArray) ||
+    !isStringArray(value.ownable)
+  ) {
+    throw new Error("progress-index: invalid shape");
+  }
+  return raw as ProgressIndexData;
 }
 
 export const loadPlaces = () => load<PlacesData>("places");
@@ -39,18 +77,37 @@ export const loadStory = () => load<StoryData>("story");
 export const loadStoryGuide = () => load<StoryGuideData>("story-guide");
 export const loadRegions = () => load<RegionsData>("regions");
 export const loadStores = () => load<StoresData>("stores");
+export const loadProgressIndex = () => load<ProgressIndexData>("progress-index", validateProgressIndex);
 
-export function useAsync<T>(loader: () => Promise<T>): { data: T | null; error: boolean } {
-  const [state, setState] = useState<{ data: T | null; error: boolean }>({ data: null, error: false });
+export interface AsyncResult<T> {
+  data: T | null;
+  error: boolean;
+  loading: boolean;
+  retry: () => void;
+}
+
+export function useAsync<T>(loader: (() => Promise<T>) | null): AsyncResult<T> {
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<{ data: T | null; error: boolean; loading: boolean }>({
+    data: null,
+    error: false,
+    loading: loader !== null,
+  });
+
   useEffect(() => {
+    if (!loader) return;
     let live = true;
+    setState((prev) => ({ data: prev.data, error: false, loading: true }));
     loader().then(
-      (data) => live && setState({ data, error: false }),
-      () => live && setState({ data: null, error: true }),
+      (data) => live && setState({ data, error: false, loading: false }),
+      () => live && setState({ data: null, error: true, loading: false }),
     );
     return () => {
       live = false;
     };
-  }, [loader]);
-  return state;
+  }, [loader, attempt]);
+
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  if (!loader) return { data: null, error: false, loading: false, retry };
+  return { ...state, retry };
 }
