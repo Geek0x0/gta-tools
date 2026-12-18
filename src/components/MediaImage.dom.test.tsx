@@ -26,6 +26,15 @@ describe("MediaImage DOM", () => {
     expect(placeholder.textContent).toBe("暂无图片");
   });
 
+  it("renders the placeholder for an empty src without waiting for an error", () => {
+    const { container } = render(<MediaImage src="" alt="载具" />);
+
+    expect(container.querySelector("img")).toBeNull();
+    const placeholder = screen.getByRole("img", { name: "载具" });
+    expect(placeholder.className).toBe("media-fallback");
+    expect(placeholder.textContent).toBe("暂无图片");
+  });
+
   it("renders a custom fallback node when provided", () => {
     const { container } = render(
       <MediaImage src="/img/primary.webp" fallback={<span className="custom-fallback">本地备用</span>} />,

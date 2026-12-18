@@ -24,18 +24,18 @@ export function MediaImage({
   }, [src]);
 
   const primaryFailed = failedSrc === src;
-  if (!primaryFailed) {
-    return <img className={className} src={src} loading={loading} alt={alt} onError={() => setFailedSrc(src)} />;
-  }
-  if (fallbackSrc && !fallbackFailed) {
+  if (!src || primaryFailed) {
+    if (fallbackSrc && !fallbackFailed) {
+      return (
+        <img className={className} src={fallbackSrc} loading={loading} alt={alt} onError={() => setFallbackFailed(true)} />
+      );
+    }
+    if (fallback) return <>{fallback}</>;
     return (
-      <img className={className} src={fallbackSrc} loading={loading} alt={alt} onError={() => setFallbackFailed(true)} />
+      <span className="media-fallback" role="img" aria-label={alt || "图片不可用"}>
+        暂无图片
+      </span>
     );
   }
-  if (fallback) return <>{fallback}</>;
-  return (
-    <span className="media-fallback" role="img" aria-label={alt || "图片不可用"}>
-      暂无图片
-    </span>
-  );
+  return <img className={className} src={src} loading={loading} alt={alt} onError={() => setFailedSrc(src)} />;
 }
