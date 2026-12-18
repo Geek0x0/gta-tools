@@ -20,6 +20,7 @@
     "assets:verify": "node scripts/verify-assets.ts",
     "guard:resources": "node scripts/check-resources.ts",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "types": "wrangler types"
   },
   "dependencies": {
@@ -39,6 +40,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "cf": "^1.1.0",
     "fflate": "^0.8.4",
     "jsdom": "^31.3.0",
