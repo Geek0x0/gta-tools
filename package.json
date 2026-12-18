@@ -3,11 +3,16 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "npm@11.21.3",
   "scripts": {
     "dev": "vite dev",
     "build": "tsc -b && vite build && node scripts/clean-build.ts",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
+    "smoke": "node scripts/smoke.ts",
     "data": "node scripts/import-data.ts",
     "assets:verify": "node scripts/verify-assets.ts",
     "test": "vitest run",

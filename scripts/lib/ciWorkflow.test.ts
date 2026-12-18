@@ -7,6 +7,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ci = readFileSync(resolve(root, ".github/workflows/ci.yml"), "utf8");
 const refresh = readFileSync(resolve(root, ".github/workflows/data-refresh.yml"), "utf8");
 const dataPipelineDoc = readFileSync(resolve(root, "docs/data-pipeline.md"), "utf8");
+const deployRunbook = readFileSync(resolve(root, "docs/deploy-runbook.md"), "utf8");
+const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as {
+  scripts?: Record<string, string>;
+  engines?: Record<string, string>;
+  packageManager?: string;
+};
 
 const MAIN_ONLY = "if: github.event_name == 'push' && github.ref == 'refs/heads/main'";
 
@@ -87,5 +93,37 @@ describe("CI workflows", () => {
     expect(dataPipelineDoc).toContain("gh workflow run data-refresh.yml --ref main");
     expect(dataPipelineDoc).toMatch(/seed/i);
     expect(dataPipelineDoc).toContain("cache");
+  });
+
+  it("main deploy runs smoke after deploy and rolls back on failure", () => {
+    const smokeStep = step(ci, "id: smoke");
+    expect(smokeStep).toContain(MAIN_ONLY);
+    expect(smokeStep).toContain("npm run smoke");
+    expect(smokeStep).toContain("SMOKE_BASE_URL: https://gta-tools.kody-shi.workers.dev");
+
+    const rollbackStep = step(ci, "npx wrangler rollback --yes");
+    expect(rollbackStep).toContain("if: steps.smoke.outcome == 'failure'");
+    expect(rollbackStep).toContain("CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}");
+    expect(rollbackStep).toContain("CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}");
+
+    expectOrder(ci, [
+      "npx wrangler deploy",
+      "id: smoke",
+      "npm run smoke",
+      "npx wrangler rollback --yes",
+    ]);
+  });
+
+  it("declares runtime metadata and smoke script", () => {
+    expect(pkg.scripts?.smoke).toBe("node scripts/smoke.ts");
+    expect(pkg.engines?.node).toBe(">=24 <25");
+    expect(pkg.packageManager).toBe("npm@11.21.3");
+  });
+
+  it("documents deploy runbook steps", () => {
+    expect(deployRunbook).toContain("gh workflow run data-refresh.yml --ref main");
+    expect(deployRunbook).toContain("npm run smoke");
+    expect(deployRunbook).toContain("npx wrangler rollback --yes");
+    expect(deployRunbook).toContain("https://gta-tools.kody-shi.workers.dev");
   });
 });
