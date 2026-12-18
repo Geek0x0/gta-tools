@@ -101,6 +101,8 @@ describe("checkResources", () => {
       file("public/data/vehicles.json", Math.round(2 * MIB)),
       file("scripts/spec/asset-manifest.json", Math.round(2 * MIB)),
       file("scripts/spec/gtavimap-2026-12-16.zip", Math.round(2 * MIB)),
+      // Frozen vice atlas source snapshot, 1,126,553 bytes on disk (> 1 MiB).
+      file("scripts/spec/vice-atlas-cars.json", 1_126_553),
       // Only tracked .svg, and it is allowlisted despite the blocked extension.
       file("public/favicon.svg", SMALL),
     ]);

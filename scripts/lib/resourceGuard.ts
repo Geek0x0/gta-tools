@@ -41,6 +41,7 @@ export const ALLOWED_PATHS = [
   "public/data/**/*.json",
   "scripts/spec/asset-manifest.json",
   "scripts/spec/gtavimap-2026-12-16.zip",
+  "scripts/spec/vice-atlas-cars.json",
   "public/favicon.svg",
 ] as const;
 
