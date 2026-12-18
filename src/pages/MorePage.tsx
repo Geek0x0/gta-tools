@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { PageHeader, SignHeading } from "../components/ui";
 import { loadProgressIndex, useAsync } from "../lib/data";
@@ -209,6 +210,17 @@ export function MorePage() {
               )}
             </div>
           </div>
+        </div>
+      </section>
+      <section className="section">
+        <SignHeading>攻略</SignHeading>
+        <div className="rows">
+          <Link to="/guide/weapons" className="row row-link">
+            <div className="grow">
+              <div className="primary">武器获取攻略</div>
+              <div className="muted">192 把武器 · 价格、解锁与位置</div>
+            </div>
+          </Link>
         </div>
       </section>
       <section className="section">

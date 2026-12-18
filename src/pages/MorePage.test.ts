@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { MemoryRouter } from "react-router";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ProgressIndexData } from "../data/types";
@@ -23,6 +24,10 @@ const index: ProgressIndexData = {
   ownable: ["o1", "o2"],
 };
 
+function renderPage(): string {
+  return renderToStaticMarkup(createElement(MemoryRouter, null, createElement(MorePage)));
+}
+
 afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllGlobals();
@@ -38,7 +43,7 @@ describe("MorePage", () => {
     importJson({ app: "gta-tools", version: 1, found: ["k1", "bad"], owned: ["o2", "bad"] });
     dataMock.useAsync.mockReturnValue({ data: index, error: false, loading: false, retry: vi.fn() });
 
-    const html = renderToStaticMarkup(createElement(MorePage));
+    const html = renderPage();
 
     expect(dataMock.useAsync).toHaveBeenCalledWith(dataMock.loadProgressIndex);
     expect(html).toContain("1/3");
@@ -57,7 +62,7 @@ describe("MorePage", () => {
     reset();
     dataMock.useAsync.mockReturnValue({ data: null, error: false, loading: true, retry: vi.fn() });
 
-    const html = renderToStaticMarkup(createElement(MorePage));
+    const html = renderPage();
 
     expect(html).toContain('role="status"');
     expect(html).toContain("加载中");
@@ -75,7 +80,7 @@ describe("MorePage", () => {
     reset();
     dataMock.useAsync.mockReturnValue({ data: null, error: true, loading: false, retry: vi.fn() });
 
-    const html = renderToStaticMarkup(createElement(MorePage));
+    const html = renderPage();
 
     expect(html).toContain('role="alert"');
     expect(html).toContain("数据加载失败");
@@ -93,7 +98,7 @@ describe("MorePage", () => {
     reset();
     dataMock.useAsync.mockReturnValue({ data: index, error: false, loading: false, retry: vi.fn() });
 
-    const html = renderToStaticMarkup(createElement(MorePage));
+    const html = renderPage();
 
     expect(html).toContain("gta-6-map.com");
     expect(html).toContain('href="https://gta-6-map.com/"');
@@ -107,7 +112,7 @@ describe("MorePage", () => {
     reset();
     dataMock.useAsync.mockReturnValue({ data: index, error: false, loading: false, retry: vi.fn() });
 
-    const html = renderToStaticMarkup(createElement(MorePage));
+    const html = renderPage();
 
     expect(html).toContain("在线补充图片与角色索引（服饰、载具、帮派；纹身、发型）");
     expect(html).not.toContain("服饰、载具、帮派数据");

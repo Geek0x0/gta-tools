@@ -3145,3 +3145,47 @@ svg.row-pin,
 .acq-price {
   white-space: nowrap;
 }
+
+/* weapon acquisition guide */
+
+.guide-weapon-row {
+  color: inherit;
+  text-decoration: none;
+}
+
+.guide-weapon-meta {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.guide-weapon-price {
+  flex: none;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.guide-weapon-row .badge.warn {
+  border-color: var(--sun);
+  color: var(--sun);
+}
+
+@media (max-width: 520px) {
+  .guide-weapon-row {
+    flex-wrap: wrap;
+  }
+
+  .guide-weapon-row .grow {
+    flex: 1 1 100%;
+  }
+
+  .guide-weapon-meta {
+    justify-content: flex-start;
+  }
+
+  .guide-weapon-price {
+    margin-left: auto;
+  }
+}
