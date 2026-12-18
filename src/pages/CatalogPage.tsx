@@ -12,6 +12,7 @@ import type { FilterGroup } from "../components/ui";
 import type { BarberItem, CatalogData, Character, ClothingItem, PlacesData, Store, TattooItem } from "../data/types";
 import { loadCatalog, loadPlaces, loadStores, useAsync } from "../lib/data";
 import { BARBER_TARGET, TATTOO_TARGET, clothingTarget } from "../lib/catalogMap";
+import { catalogTabDataNeeds } from "../lib/catalogRoute";
 import { TATTOO_IMAGE_MISSING, localBarberSrc, localTattooSrc } from "../lib/catalogImages";
 import type { MapTarget } from "../lib/catalogMap";
 import { chipBackground, iconInk } from "../lib/color";
@@ -61,8 +62,9 @@ export function CatalogPage() {
   const { tab } = useParams();
   const navigate = useNavigate();
   const { data, error } = useAsync(loadCatalog);
-  const { data: places } = useAsync(loadPlaces);
-  const { data: stores } = useAsync(loadStores);
+  const needs = catalogTabDataNeeds(tab ?? "");
+  const { data: places } = useAsync(needs.places ? loadPlaces : null);
+  const { data: stores } = useAsync(needs.stores ? loadStores : null);
   if (!tab || !TABS.some(([id]) => id === tab)) return <Navigate to="/catalog" replace />;
   const own = OWN_DATA_TABS.includes(tab);
 
