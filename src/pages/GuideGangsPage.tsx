@@ -65,7 +65,7 @@ export function GuideGangsPage() {
           </section>
         );
       })}
-      {vc && <VcCredit leonida />}
+      <VcCredit leonida vc={!!vc} />
     </div>
   );
 }
