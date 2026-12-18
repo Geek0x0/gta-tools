@@ -8,10 +8,14 @@ export function GuidePage() {
   const placesState = useAsync(loadPlaces);
   const cheatsState = useAsync(loadCheats);
   const storyState = useAsync(loadStory);
-  const states = [gangsState, placesState, cheatsState, storyState];
-  const failed = states.find((s) => s.error);
-  if (failed) return <ErrorState onRetry={failed.retry} />;
-  if (states.some((s) => s.loading)) return <LoadingState />;
+  const loaders = [
+    ["gangs", gangsState],
+    ["places", placesState],
+    ["cheats", cheatsState],
+    ["story", storyState],
+  ] as const;
+  const failed = loaders.filter(([, state]) => state.error);
+  const loading = loaders.some(([, state]) => state.loading);
   const gangs = gangsState.data;
   const places = placesState.data;
   const cheats = cheatsState.data;
@@ -54,6 +58,10 @@ export function GuidePage() {
   return (
     <div className="page hub">
       <PageHeader title="攻略" sub="帮派、抢劫、密码与作弊码" />
+      {loading && <LoadingState />}
+      {failed.map(([name, state]) => (
+        <ErrorState key={name} onRetry={state.retry} />
+      ))}
       <HubList>
         {rows.map((r, i) => (
           <HubRow key={r.to} to={r.to} index={i} title={r.title} sub={r.sub} value={count(r.n)} />

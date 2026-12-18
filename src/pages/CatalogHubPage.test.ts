@@ -57,4 +57,33 @@ describe("CatalogHubPage", () => {
     expect(html).toContain('>1<span class="hero-total">/2</span>');
     expect(html).toContain("width:50%");
   });
+
+  it("keeps the hub and independent rows when one loader fails", () => {
+    storeMock.useProgress.mockReturnValue({ found: [], owned: ["o2"] });
+    const retry = vi.fn();
+    dataMock.useAsync.mockImplementation((loader: unknown) => {
+      if (loader === dataMock.loadProgressIndex) {
+        return { data: index, error: false, loading: false, retry: vi.fn() };
+      }
+      if (loader === dataMock.loadCatalog) {
+        return { data: null, error: true, loading: false, retry };
+      }
+      if (loader === dataMock.loadVehicles) {
+        return { data: { vehicles: [{ id: "v1" }, { id: "v2" }] }, error: false, loading: false, retry: vi.fn() };
+      }
+      return { data: null, error: false, loading: false, retry: vi.fn() };
+    });
+
+    const html = renderToStaticMarkup(
+      createElement(MemoryRouter, null, createElement(CatalogHubPage)),
+    );
+
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("数据加载失败");
+    expect(html).toContain("重试");
+    expect(html).toContain("图鉴");
+    expect(html).toContain("服饰");
+    expect(html).toContain("载具");
+    expect(html).toContain('class="hub-value num">2</span>');
+  });
 });

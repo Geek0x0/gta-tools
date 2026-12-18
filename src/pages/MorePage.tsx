@@ -40,9 +40,6 @@ export function MorePage() {
     loadVcGangs().then((r) => setVcOk(r !== null));
   }, []);
 
-  if (loading) return <LoadingState />;
-  if (error) return <ErrorState onRetry={retry} />;
-
   function download(): void {
     const blob = new Blob([JSON.stringify(exportJson(), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -74,6 +71,8 @@ export function MorePage() {
       <PageHeader title="更多" />
       <section className="section">
         <SignHeading>进度</SignHeading>
+        {loading && <LoadingState />}
+        {error && <ErrorState onRetry={retry} />}
         <div className="rows">
           <div className="row">
             <div className="grow">

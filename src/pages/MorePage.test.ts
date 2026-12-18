@@ -49,6 +49,42 @@ describe("MorePage", () => {
     expect(html).toContain("快照日期 2026-12-16");
   });
 
+  it("keeps progress controls accessible while the progress index loads", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {},
+    });
+    reset();
+    dataMock.useAsync.mockReturnValue({ data: null, error: false, loading: true, retry: vi.fn() });
+
+    const html = renderToStaticMarkup(createElement(MorePage));
+
+    expect(html).toContain('role="status"');
+    expect(html).toContain("加载中");
+    expect(html).toContain("导出进度");
+    expect(html).toContain("导入进度");
+    expect(html).toContain("重置进度");
+    expect(html).toContain("数据来源");
+  });
+
+  it("keeps progress controls accessible when the progress index fails", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {},
+    });
+    reset();
+    dataMock.useAsync.mockReturnValue({ data: null, error: true, loading: false, retry: vi.fn() });
+
+    const html = renderToStaticMarkup(createElement(MorePage));
+
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("数据加载失败");
+    expect(html).toContain("重试");
+    expect(html).toContain("导出进度");
+    expect(html).toContain("导入进度");
+    expect(html).toContain("重置进度");
+  });
+
   it("maps import results to exact feedback copy", () => {
     expect(importFeedback({ ok: true })).toBe("导入成功");
     expect(importFeedback({ ok: false, reason: "invalid" })).toBe("文件格式不正确");

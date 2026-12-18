@@ -20,10 +20,16 @@ export function CatalogHubPage() {
   const weaponsState = useAsync(loadWeapons);
   const animalsState = useAsync(loadAnimals);
   const storesState = useAsync(loadStores);
-  const states = [indexState, catalogState, vehiclesState, weaponsState, animalsState, storesState];
-  const failed = states.find((s) => s.error);
-  if (failed) return <ErrorState onRetry={failed.retry} />;
-  if (states.some((s) => s.loading)) return <LoadingState />;
+  const loaders = [
+    ["progress-index", indexState],
+    ["catalog", catalogState],
+    ["vehicles", vehiclesState],
+    ["weapons", weaponsState],
+    ["animals", animalsState],
+    ["stores", storesState],
+  ] as const;
+  const failed = loaders.filter(([, state]) => state.error);
+  const loading = loaders.some(([, state]) => state.loading);
   const index = indexState.data;
   const catalog = catalogState.data;
   const vehicles = vehiclesState.data;
@@ -44,6 +50,10 @@ export function CatalogHubPage() {
   return (
     <div className="page hub">
       <PageHeader title="图鉴" sub="服饰、载具、武器与更多" />
+      {loading && <LoadingState />}
+      {failed.map(([name, state]) => (
+        <ErrorState key={name} onRetry={state.retry} />
+      ))}
       <HubHero
         value={
           <>
