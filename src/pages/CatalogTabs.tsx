@@ -6,6 +6,7 @@ import { Icon } from "../components/icons";
 import { MapTargetLink } from "../components/MapTargetLink";
 import { MediaImage } from "../components/MediaImage";
 import { VcCredit } from "../components/VcCredit";
+import { WeaponAcqBlock } from "../components/WeaponAcqBlock";
 import type { PlacesData } from "../data/types";
 import { WEAPON_TARGET, animalTarget } from "../lib/catalogMap";
 import { Chips, SignHeading, Paged, TabLayout, useLimit } from "../components/ui";
@@ -165,6 +166,7 @@ export function WeaponsTab() {
         content: open && (
           <MediaDetail imgDir="weapons" item={open} desc={open.desc} zoomed>
             <Ratings r={open.r} labels={taxonomy.weapons.ratings} />
+            <WeaponAcqBlock acq={open.acq} />
           </MediaDetail>
         ),
         actions: <MapTargetLink target={WEAPON_TARGET} label="查看武器商店" />,

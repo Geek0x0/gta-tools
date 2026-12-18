@@ -3102,3 +3102,46 @@ svg.row-pin,
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   border-radius: 8px;
 }
+
+/* weapon acquisition block */
+
+.acq-block {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.acq-heading {
+  margin: 0 0 8px;
+  font-size: var(--fs-3);
+}
+
+.acq-block .tags {
+  margin-bottom: 8px;
+}
+
+.acq-block .badge.warn {
+  border-color: var(--sun);
+  color: var(--sun);
+}
+
+.acq-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+}
+
+.acq-facts dt {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.acq-facts dd {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.acq-price {
+  white-space: nowrap;
+}
