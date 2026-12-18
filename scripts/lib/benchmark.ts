@@ -299,3 +299,42 @@ export function resolveOursCount(selector: OursSelector, counts: OursCounts): nu
       return counts.points;
   }
 }
+
+export interface BenchmarkRow {
+  toolId: string;
+  toolName: string;
+  metric: BenchmarkMetric;
+  ours: number;
+  delta: number | null;
+  candidates: { label: string; count: number }[];
+}
+
+function hasDelta(verdict: Verdict): boolean {
+  return verdict === "match" || verdict === "gap";
+}
+
+export function buildBenchmarkRows(spec: BenchmarkSpec, counts: OursCounts): BenchmarkRow[] {
+  const rows: BenchmarkRow[] = [];
+
+  for (const tool of spec.tools) {
+    for (const metric of tool.metrics) {
+      const ours = resolveOursCount(metric.ours, counts);
+      const delta = hasDelta(metric.verdict) ? ours - metric.competitor : null;
+      const candidates = (metric.candidates ?? []).map((candidate) => ({
+        label: candidate.label,
+        count: resolveOursCount(candidate.selector, counts),
+      }));
+
+      rows.push({
+        toolId: tool.id,
+        toolName: tool.name,
+        metric,
+        ours,
+        delta,
+        candidates,
+      });
+    }
+  }
+
+  return rows;
+}

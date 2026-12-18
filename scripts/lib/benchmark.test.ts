@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlacesData, ProgressIndexData } from "../../src/data/types.ts";
-import { parseBenchmarkSpec, resolveOursCount, summarizePlaces } from "./benchmark.ts";
+import { buildBenchmarkRows, parseBenchmarkSpec, resolveOursCount, summarizePlaces } from "./benchmark.ts";
 
 const tool = {
   id: "t", name: "T", evidence: ["https://example.com"],
@@ -75,5 +75,23 @@ describe("summarizePlaces and resolveOursCount", () => {
     const counts = summarizePlaces(places, progress);
     expect(() => resolveOursCount({ kind: "categories", ids: ["nope"] }, counts)).toThrow(/unknown category/);
     expect(() => resolveOursCount({ kind: "group", id: "nope" }, counts)).toThrow(/unknown group/);
+  });
+});
+
+describe("buildBenchmarkRows", () => {
+  it("computes delta only for match and gap verdicts", () => {
+    const spec = parseBenchmarkSpec({
+      collectedAt: "d", method: [], limits: [],
+      tools: [{ id: "t", name: "T", evidence: ["e"], metrics: [
+        { id: "m1", label: "差", competitor: 34, unit: "处", ours: { kind: "trackable" }, verdict: "gap", verdictNote: "n" },
+        { id: "m2", label: "不可复现", competitor: 407, unit: "处", ours: { kind: "trackable" }, verdict: "unreproducible", verdictNote: "n" },
+      ] }],
+      features: [], fieldGaps: [], remediations: [],
+    });
+    const rows = buildBenchmarkRows(spec, { snapshot: "d", categoryCounts: {}, groupCounts: {}, trackable: 373, points: 0 });
+    expect(rows[0].ours).toBe(373);
+    expect(rows[0].delta).toBe(339);
+    expect(rows[1].ours).toBe(373);
+    expect(rows[1].delta).toBeNull();
   });
 });
