@@ -10,11 +10,19 @@ export interface Progress {
   labels: boolean;
 }
 
+export type ImportResult = { ok: true } | { ok: false; reason: "invalid" | "storage" };
+
 const KEY = "gta-tools:v1";
 const listeners = new Set<() => void>();
+const storageListeners = new Set<() => void>();
+let storageError: string | null = null;
 
 function isStrings(v: unknown): v is string[] {
   return Array.isArray(v) && v.every((x) => typeof x === "string");
+}
+
+function unique(ids: string[]): string[] {
+  return [...new Set(ids)];
 }
 
 function load(): Progress {
@@ -23,9 +31,9 @@ function load(): Progress {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Progress> | null;
     if (!raw) return empty;
     return {
-      found: isStrings(raw.found) ? raw.found : [],
-      owned: isStrings(raw.owned) ? raw.owned : [],
-      cats: isStrings(raw.cats) ? raw.cats : null,
+      found: isStrings(raw.found) ? unique(raw.found) : [],
+      owned: isStrings(raw.owned) ? unique(raw.owned) : [],
+      cats: isStrings(raw.cats) ? unique(raw.cats) : null,
       base: raw.base === "aerial" || raw.base === "night" ? raw.base : "map",
       labels: raw.labels !== false,
     };
@@ -36,14 +44,19 @@ function load(): Progress {
 
 let state: Progress = load();
 
-function commit(next: Progress): void {
+function commit(next: Progress): boolean {
   state = next;
+  let ok = false;
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    // storage unavailable or full: keep in-memory state only
+    storageError = null;
+    ok = true;
+  } catch (err) {
+    storageError = err instanceof Error ? err.message : String(err);
   }
   listeners.forEach((l) => l());
+  storageListeners.forEach((l) => l());
+  return ok;
 }
 
 if (typeof window !== "undefined") {
@@ -59,46 +72,70 @@ function toggle(list: string[], id: string): string[] {
   return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 }
 
-export function toggleFound(key: string): void {
-  commit({ ...state, found: toggle(state.found, key) });
+export function toggleFound(key: string): boolean {
+  return commit({ ...state, found: toggle(state.found, key) });
 }
 
-export function toggleOwned(id: string): void {
-  commit({ ...state, owned: toggle(state.owned, id) });
+export function toggleOwned(id: string): boolean {
+  return commit({ ...state, owned: toggle(state.owned, id) });
 }
 
-export function setOwnedMany(ids: string[], on: boolean): void {
+export function setOwnedMany(ids: string[], on: boolean): boolean {
   const next = new Set(state.owned);
   if (on) for (const id of ids) next.add(id);
   else for (const id of ids) next.delete(id);
-  commit({ ...state, owned: [...next] });
+  return commit({ ...state, owned: [...next] });
 }
 
-export function setCats(cats: string[] | null): void {
-  commit({ ...state, cats });
+export function setCats(cats: string[] | null): boolean {
+  return commit({ ...state, cats });
 }
 
-export function setBase(base: BaseMap): void {
-  commit({ ...state, base });
+export function setBase(base: BaseMap): boolean {
+  return commit({ ...state, base });
 }
 
-export function setLabels(labels: boolean): void {
-  commit({ ...state, labels });
+export function setLabels(labels: boolean): boolean {
+  return commit({ ...state, labels });
 }
 
 export function exportJson(): { app: "gta-tools"; version: 1; found: string[]; owned: string[] } {
   return { app: "gta-tools", version: 1, found: state.found, owned: state.owned };
 }
 
-export function importJson(obj: unknown): boolean {
+export function importJson(obj: unknown): ImportResult {
   const o = obj as { app?: unknown; version?: unknown; found?: unknown; owned?: unknown } | null;
-  if (!o || o.app !== "gta-tools" || o.version !== 1 || !isStrings(o.found) || !isStrings(o.owned)) return false;
-  commit({ ...state, found: o.found, owned: o.owned });
-  return true;
+  if (!o || o.app !== "gta-tools" || o.version !== 1 || !isStrings(o.found) || !isStrings(o.owned)) {
+    return { ok: false, reason: "invalid" };
+  }
+  const ok = commit({ ...state, found: unique(o.found), owned: unique(o.owned) });
+  return ok ? { ok: true } : { ok: false, reason: "storage" };
 }
 
-export function reset(): void {
-  commit({ ...state, found: [], owned: [], cats: null });
+export function pruneProgress(validFound: ReadonlySet<string>, validOwned: ReadonlySet<string>): boolean {
+  return commit({
+    ...state,
+    found: state.found.filter((id) => validFound.has(id)),
+    owned: state.owned.filter((id) => validOwned.has(id)),
+  });
+}
+
+export function reset(): boolean {
+  return commit({ ...state, found: [], owned: [], cats: null });
+}
+
+export function getStorageError(): string | null {
+  return storageError;
+}
+
+export function useStorageError(): string | null {
+  return useSyncExternalStore(
+    (cb) => {
+      storageListeners.add(cb);
+      return () => storageListeners.delete(cb);
+    },
+    () => storageError,
+  );
 }
 
 export function useProgress(): Progress {
