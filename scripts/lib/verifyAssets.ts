@@ -6,6 +6,7 @@ import {
   validateAssetReferences,
 } from "./assetManifest.ts";
 import type { AssetManifest } from "./assetManifest.ts";
+import { BUILD_ASSETS_DIR } from "./buildOutput.ts";
 
 type ClothingImages = Record<string, Record<string, string | Record<string, string>>>;
 
@@ -87,16 +88,16 @@ export async function verifyAssets(
   errors.push(...(await validateAssetManifest(publicRoot, manifest)));
   errors.push(...(await validateAssetReferences(publicRoot, clothingImages)));
 
-  const distRoot = join(root, "dist/client");
+  const distRoot = join(root, BUILD_ASSETS_DIR);
   if (!(await pathExists(distRoot))) {
-    if (options.requireDist) errors.push("dist/client is missing");
+    if (options.requireDist) errors.push(`${BUILD_ASSETS_DIR} is missing`);
     return errors;
   }
 
   errors.push(...(await validateAssetManifest(distRoot, manifest)));
   errors.push(...(await validateAssetReferences(distRoot, clothingImages)));
   for (const marker of await findSourceMarkers(distRoot)) {
-    errors.push(`dist/client/${marker} contains .source marker`);
+    errors.push(`${BUILD_ASSETS_DIR}/${marker} contains .source marker`);
   }
   return errors;
 }

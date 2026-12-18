@@ -59,7 +59,7 @@ describe("CI workflows", () => {
       "actions/cache/restore@",
       "npm run build",
       "npm run assets:verify -- --require-dist",
-      "npx wrangler deploy",
+      "npx cf deploy --prebuilt",
     ]);
   });
 
@@ -111,7 +111,7 @@ describe("CI workflows", () => {
     expect(rollbackStep).toContain("CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}");
 
     expectOrder(ci, [
-      "npx wrangler deploy",
+      "npx cf deploy --prebuilt",
       "id: smoke",
       "npm run smoke",
       "npx wrangler rollback --yes",
