@@ -240,6 +240,68 @@ describe("vice.city proxy", () => {
     }
   });
 
+  it("adds nosniff to success, error, rate-limit, and cache-hit responses", async () => {
+    const headers = { "CF-Connecting-IP": "198.51.100.7" };
+    const ok = await call("/api/vc/clothing/?limit=200&offset=0", { headers });
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("X-Content-Type-Options")).toBe("nosniff");
+
+    const hit = await call("/api/vc/clothing/?limit=200&offset=0", { headers });
+    expect(hit.status).toBe(200);
+    expect(await hit.text()).toBe('{"data":[]}');
+    expect(hit.headers.get("X-Content-Type-Options")).toBe("nosniff");
+
+    const err = await call("/api/vc/clothing/", { method: "POST", headers });
+    expect(err.status).toBe(405);
+    expect(err.headers.get("X-Content-Type-Options")).toBe("nosniff");
+
+    const limitHeaders = { "CF-Connecting-IP": "198.51.100.8" };
+    for (let i = 0; i < 60; i++) {
+      expect((await call("/api/vc/vehicles/nosniff-slug/", { headers: limitHeaders })).status).toBe(200);
+    }
+    const limited = await call("/api/vc/vehicles/nosniff-slug/", { headers: limitHeaders });
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("X-Content-Type-Options")).toBe("nosniff");
+  });
+
+  it("rate limits vehicle detail requests per IP and resets after the window", async () => {
+    vi.useFakeTimers();
+    try {
+      const headers = { "CF-Connecting-IP": "203.0.113.10" };
+      const path = "/api/vc/vehicles/dundreary-arcturus-1993/";
+      for (let i = 0; i < 60; i++) {
+        expect((await call(path, { headers })).status, `request ${i + 1}`).toBe(200);
+      }
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      const limited = await call(path, { headers });
+      expect(limited.status).toBe(429);
+      expect(limited.headers.get("Cache-Control")).toBe("no-store");
+      expect(limited.headers.get("X-Content-Type-Options")).toBe("nosniff");
+      expect(Number(limited.headers.get("Retry-After"))).toBeGreaterThan(0);
+      expect((await limited.json()) as unknown).toEqual({
+        error: { code: "rate_limited", message: "Too many requests" },
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      vi.advanceTimersByTime(60_000);
+      expect((await call(path, { headers })).status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("allows a different IP after one IP is rate limited", async () => {
+    const blocked = { "CF-Connecting-IP": "203.0.113.20" };
+    const other = { "CF-Connecting-IP": "203.0.113.21" };
+    const path = "/api/vc/vehicles/dundreary-arcturus-1993/";
+    for (let i = 0; i < 60; i++) {
+      expect((await call(path, { headers: blocked })).status).toBe(200);
+    }
+    expect((await call(path, { headers: blocked })).status).toBe(429);
+    expect((await call(path, { headers: other })).status).toBe(200);
+  });
+
   it("returns structured 429 upstream errors without passing the upstream body through or caching", async () => {
     fetchMock.mockResolvedValueOnce(new Response('{"error":"slow down"}', { status: 429 }));
     const res = await call("/api/vc/gangs/?limit=200");
