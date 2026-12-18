@@ -32,9 +32,9 @@ SMOKE_BASE_URL=https://gta-tools.kody-shi.workers.dev npm run smoke
 
 The CLI prints `smoke ok` and exits 0 when `/` (HTML with `id="root"`),
 `/data/places.json` (non-empty `points` array), `/favicon.svg`, and
-`/api/vc/gangs/` (structured JSON object with `error` or `gangs`) pass. A
-structured Worker JSON error response is accepted, so an upstream outage does
-not trigger rollback.
+`/api/vc/gangs/` (structured JSON object with an `error` object, `data` array,
+or `gangs` array) pass. A structured Worker JSON error response is accepted, so
+an upstream outage does not trigger rollback.
 
 ## Rollback
 

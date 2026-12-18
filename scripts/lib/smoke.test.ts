@@ -51,7 +51,17 @@ describe("smokeChecks", () => {
     expect(errors).toEqual([]);
   });
 
-  it("accepts structured Worker success payload with gangs key", async () => {
+  it("accepts structured Worker success payload with data array", async () => {
+    const routes = healthyRoutes();
+    routes["/api/vc/gangs/"] = {
+      status: 200,
+      body: JSON.stringify({ data: [] }),
+    };
+    const errors = await smokeChecks(BASE, fakeFetch(routes));
+    expect(errors).toEqual([]);
+  });
+
+  it("accepts structured Worker success payload with gangs array key", async () => {
     const routes = healthyRoutes();
     routes["/api/vc/gangs/"] = {
       status: 200,
@@ -110,11 +120,31 @@ describe("smokeChecks", () => {
     expect(errors.some((error) => error.includes("/api/vc/gangs/"))).toBe(true);
   });
 
-  it("reports Worker JSON missing error and gangs keys", async () => {
+  it("reports Worker JSON missing structured error, data, and gangs keys", async () => {
     const routes = healthyRoutes();
     routes["/api/vc/gangs/"] = {
       status: 200,
       body: JSON.stringify({ unexpected: true }),
+    };
+    const errors = await smokeChecks(BASE, fakeFetch(routes));
+    expect(errors.some((error) => error.includes("/api/vc/gangs/"))).toBe(true);
+  });
+
+  it("reports Worker error key that is not a structured object", async () => {
+    const routes = healthyRoutes();
+    routes["/api/vc/gangs/"] = {
+      status: 503,
+      body: JSON.stringify({ error: "upstream unavailable" }),
+    };
+    const errors = await smokeChecks(BASE, fakeFetch(routes));
+    expect(errors.some((error) => error.includes("/api/vc/gangs/"))).toBe(true);
+  });
+
+  it("reports Worker data key that is not an array", async () => {
+    const routes = healthyRoutes();
+    routes["/api/vc/gangs/"] = {
+      status: 200,
+      body: JSON.stringify({ data: { unexpected: true } }),
     };
     const errors = await smokeChecks(BASE, fakeFetch(routes));
     expect(errors.some((error) => error.includes("/api/vc/gangs/"))).toBe(true);

@@ -4,6 +4,15 @@ function joinUrl(baseUrl: string, path: string): string {
   return `${baseUrl.replace(/\/+$/, "")}${path}`;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isStructuredWorkerPayload(body: unknown): boolean {
+  if (!isRecord(body)) return false;
+  return isRecord(body.error) || Array.isArray(body.data) || Array.isArray(body.gangs);
+}
+
 async function runCheck(
   baseUrl: string,
   path: string,
@@ -102,13 +111,8 @@ export async function smokeChecks(
         fail("response is not valid JSON");
         return;
       }
-      const structured =
-        typeof body === "object" &&
-        body !== null &&
-        !Array.isArray(body) &&
-        ("error" in body || "gangs" in body);
-      if (!structured) {
-        fail("expected JSON object with error or gangs key");
+      if (!isStructuredWorkerPayload(body)) {
+        fail("expected JSON object with structured error object, data array, or gangs array key");
       }
     },
   );
