@@ -11,6 +11,7 @@ import {
   pruneProgress,
   reset,
   setOwnedMany,
+  setPlatinumManual,
   toggleFound,
   toggleOwned,
   useProgress,
@@ -28,8 +29,37 @@ function stubMemoryStorage(data = new Map<string, string>()) {
 describe("progress store", () => {
   beforeEach(() => {
     stubMemoryStorage();
+    reset();
   });
   afterEach(() => vi.unstubAllGlobals());
+
+  it("persists and clamps platinum manual values", () => {
+    setPlatinumManual("story", 2, 1);
+    setPlatinumManual("stunts", Number.NaN, 300);
+    setPlatinumManual("stunts", 42.9, 300);
+    expect(exportJson().platinumManual).toEqual({ story: 1, stunts: 42 });
+    expect(JSON.parse(localStorage.getItem("gta-tools:v1")!).platinumManual).toEqual({ story: 1, stunts: 42 });
+  });
+
+  it("exports optional manual values and merges by per-id max", () => {
+    setPlatinumManual("story", 0, 1);
+    setPlatinumManual("stunts", 40, 300);
+    const exported = exportJson();
+    expect(exported.platinumManual).toEqual({ story: 0, stunts: 40 });
+    expect(importJson({ ...exported, platinumManual: { story: 1, stunts: 12 } }, "merge").ok).toBe(true);
+    expect(exportJson().platinumManual).toEqual({ story: 1, stunts: 40 });
+  });
+
+  it("accepts legacy exports without platinumManual and rejects bad values", () => {
+    expect(importJson({ app: "gta-tools", version: 1, found: [], owned: [] }, "replace").ok).toBe(true);
+    expect(exportJson().platinumManual).toBeUndefined();
+    expect(
+      parseImport({ app: "gta-tools", version: 1, found: [], owned: [], platinumManual: { a: -1 } }),
+    ).toBeNull();
+    expect(
+      parseImport({ app: "gta-tools", version: 1, found: [], owned: [], platinumManual: { a: "1" } }),
+    ).toBeNull();
+  });
 
   it("rejects invalid imports without changing state", () => {
     reset();
@@ -179,6 +209,7 @@ describe("progress import modes and backup status", () => {
       version: 1,
       found: ["a"],
       owned: ["o1"],
+      platinumManual: {},
     });
     const bad = [
       null,

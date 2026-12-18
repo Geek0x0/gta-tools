@@ -8,6 +8,7 @@ export interface Progress {
   cats: string[] | null;
   base: BaseMap;
   labels: boolean;
+  platinumManual: Record<string, number>;
 }
 
 export type ImportResult = { ok: true } | { ok: false; reason: "invalid" | "storage" };
@@ -28,8 +29,18 @@ function unique(ids: string[]): string[] {
   return [...new Set(ids)];
 }
 
+function parseManual(v: unknown, dropInvalid = false): Record<string, number> | null {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return null;
+  const out: Record<string, number> = {};
+  for (const [id, n] of Object.entries(v)) {
+    if (typeof n === "number" && Number.isFinite(n) && n >= 0) out[id] = Math.floor(n);
+    else if (!dropInvalid) return null;
+  }
+  return out;
+}
+
 function load(): Progress {
-  const empty: Progress = { found: [], owned: [], cats: null, base: "map", labels: true };
+  const empty: Progress = { found: [], owned: [], cats: null, base: "map", labels: true, platinumManual: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Progress> | null;
     if (!raw) return empty;
@@ -39,6 +50,7 @@ function load(): Progress {
       cats: isStrings(raw.cats) ? unique(raw.cats) : null,
       base: raw.base === "aerial" || raw.base === "night" ? raw.base : "map",
       labels: raw.labels !== false,
+      platinumManual: parseManual(raw.platinumManual, true) ?? {},
     };
   } catch {
     return empty;
@@ -102,18 +114,53 @@ export function setLabels(labels: boolean): boolean {
   return commit({ ...state, labels });
 }
 
-export function exportJson(): { app: "gta-tools"; version: 1; found: string[]; owned: string[] } {
-  return { app: "gta-tools", version: 1, found: state.found, owned: state.owned };
+export function setPlatinumManual(id: string, value: number, target: number): boolean {
+  const n = Number.isFinite(value) ? Math.floor(value) : 0;
+  const clamped = Math.min(Math.max(n, 0), Math.max(target, 0));
+  return commit({ ...state, platinumManual: { ...state.platinumManual, [id]: clamped } });
+}
+
+export function exportJson(): {
+  app: "gta-tools";
+  version: 1;
+  found: string[];
+  owned: string[];
+  platinumManual?: Record<string, number>;
+} {
+  const base = { app: "gta-tools" as const, version: 1 as const, found: state.found, owned: state.owned };
+  return Object.keys(state.platinumManual).length > 0
+    ? { ...base, platinumManual: state.platinumManual }
+    : base;
 }
 
 export function parseImport(
   obj: unknown,
-): { app: "gta-tools"; version: 1; found: string[]; owned: string[] } | null {
-  const o = obj as { app?: unknown; version?: unknown; found?: unknown; owned?: unknown } | null;
+): {
+  app: "gta-tools";
+  version: 1;
+  found: string[];
+  owned: string[];
+  platinumManual: Record<string, number>;
+} | null {
+  const o = obj as {
+    app?: unknown;
+    version?: unknown;
+    found?: unknown;
+    owned?: unknown;
+    platinumManual?: unknown;
+  } | null;
   if (!o || o.app !== "gta-tools" || o.version !== 1 || !isStrings(o.found) || !isStrings(o.owned)) {
     return null;
   }
-  return { app: "gta-tools", version: 1, found: unique(o.found), owned: unique(o.owned) };
+  const platinumManual = o.platinumManual === undefined ? {} : parseManual(o.platinumManual);
+  if (!platinumManual) return null;
+  return {
+    app: "gta-tools",
+    version: 1,
+    found: unique(o.found),
+    owned: unique(o.owned),
+    platinumManual,
+  };
 }
 
 export function importJson(obj: unknown, mode: ImportMode = "replace"): ImportResult {
@@ -121,7 +168,16 @@ export function importJson(obj: unknown, mode: ImportMode = "replace"): ImportRe
   if (!parsed) return { ok: false, reason: "invalid" };
   const found = mode === "merge" ? [...new Set([...state.found, ...parsed.found])] : parsed.found;
   const owned = mode === "merge" ? [...new Set([...state.owned, ...parsed.owned])] : parsed.owned;
-  const ok = commit({ ...state, found, owned });
+  const platinumManual: Record<string, number> = {};
+  if (mode === "merge") {
+    Object.assign(platinumManual, state.platinumManual);
+    for (const [id, value] of Object.entries(parsed.platinumManual)) {
+      platinumManual[id] = Math.max(state.platinumManual[id] ?? 0, value);
+    }
+  } else {
+    Object.assign(platinumManual, parsed.platinumManual);
+  }
+  const ok = commit({ ...state, found, owned, platinumManual });
   return ok ? { ok: true } : { ok: false, reason: "storage" };
 }
 
@@ -152,7 +208,7 @@ export function pruneProgress(validFound: ReadonlySet<string>, validOwned: Reado
 }
 
 export function reset(): boolean {
-  return commit({ ...state, found: [], owned: [], cats: null });
+  return commit({ ...state, found: [], owned: [], cats: null, platinumManual: {} });
 }
 
 export function getStorageError(): string | null {
