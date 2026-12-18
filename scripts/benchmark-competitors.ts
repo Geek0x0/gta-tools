@@ -1,12 +1,7 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeBenchmarkReport } from "./lib/benchmarkReport.ts";
-import { readBenchmarkSpec } from "./lib/benchmark.ts";
-import { readFileSync } from "node:fs";
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const result = writeBenchmarkReport(root);
 if (result.warning) console.error("warn: " + result.warning);
-const spec = readBenchmarkSpec(join(root, "scripts/spec/competitor-benchmarks.json"));
-const places = JSON.parse(readFileSync(join(root, "public/data/places.json"), "utf8")) as { snapshot: string };
-const progress = JSON.parse(readFileSync(join(root, "public/data/progress-index.json"), "utf8")) as { snapshot: string };
-console.log(`wrote ${result.path} (places ${places.snapshot}, progress ${progress.snapshot}, collected ${spec.collectedAt})`);
+console.log(`wrote ${result.path} (places ${result.placesSnapshot}, progress ${result.progressSnapshot}, collected ${result.collectedAt})`);
