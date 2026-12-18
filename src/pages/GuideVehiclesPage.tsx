@@ -39,8 +39,8 @@ export function GuideVehiclesPage() {
         <SearchInput value={query} onChange={setQuery} placeholder="搜车名、获取方式或地点" />
         <Chips value={group} onChange={setGroup} options={options} />
       </div>
-      <p className="count">显示 {shown} / {filtered.length}</p>
-      <Progress value={shown} total={filtered.length} />
+      <p className="count">显示 {shown} / {vehicles.length}</p>
+      <Progress value={shown} total={vehicles.length} />
       {filtered.length === 0 ? (
         <p className="empty">没有符合条件的车辆{query.trim() ? `：${query.trim()}` : ""}</p>
       ) : (

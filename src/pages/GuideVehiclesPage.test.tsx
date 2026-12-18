@@ -57,10 +57,12 @@ it("filters fixture vehicles by group and findTip search, and links to catalog",
   const search = await screen.findByPlaceholderText("搜车名、获取方式或地点");
   fireEvent.click(screen.getByRole("button", { name: "稀有 2" }));
   expect(screen.getAllByTestId("vehicle-guide-row")).toHaveLength(2);
+  expect(screen.getByText("显示 2 / 3")).toBeTruthy();
   fireEvent.change(search, { target: { value: "通风口" } });
 
   const rows = screen.getAllByTestId("vehicle-guide-row");
   expect(rows).toHaveLength(1);
+  expect(screen.getByText("显示 1 / 3")).toBeTruthy();
   expect(rows[0].textContent).toContain("从通风口进入");
   expect(rows[0].getAttribute("href")).toBe("/catalog/vehicles?item=tip-car");
 });
