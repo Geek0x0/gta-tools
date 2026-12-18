@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
 import { MapTargetLink } from "../components/MapTargetLink";
@@ -327,6 +328,9 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
           <Toggle checked={merged} onChange={setMerged}>
             合并特别版
           </Toggle>
+          <Link className="chip" to="/guide/vehicles">
+            获取指南
+          </Link>
         </header>
 
         <div className="vehicle-search-row">

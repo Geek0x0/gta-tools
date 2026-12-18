@@ -3260,6 +3260,32 @@ svg.row-pin,
   color: var(--sun);
 }
 
+/* vehicle acquisition guide */
+
+.vehicle-guide-row {
+  color: inherit;
+  text-decoration: none;
+}
+
+.vehicle-guide-content {
+  min-width: 0;
+}
+
+.vehicle-guide-text,
+.vehicle-guide-loc {
+  overflow-wrap: anywhere;
+}
+
+.vehicle-guide-badge {
+  flex: none;
+}
+
+@media (max-width: 520px) {
+  .vehicle-guide-row {
+    align-items: flex-start;
+  }
+}
+
 @media (max-width: 520px) {
   .guide-weapon-row {
     flex-wrap: wrap;
