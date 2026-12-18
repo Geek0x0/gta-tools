@@ -10,6 +10,7 @@ const dataMock = vi.hoisted(() => ({
   loadPlaces: vi.fn(),
   loadCheats: vi.fn(),
   loadStory: vi.fn(),
+  loadVehicles: vi.fn(),
 }));
 
 vi.mock("../lib/data", () => dataMock);
@@ -33,6 +34,9 @@ describe("GuidePage", () => {
           retry: vi.fn(),
         };
       }
+      if (loader === dataMock.loadVehicles) {
+        return { data: { vehicles: Array.from({ length: 594 }) }, error: false, loading: false, retry: vi.fn() };
+      }
       return { data: null, error: false, loading: false, retry: vi.fn() };
     });
 
@@ -47,6 +51,8 @@ describe("GuidePage", () => {
     expect(html).toContain("章节攻略");
     expect(html).toContain("帮派据点");
     expect(html).toContain("作弊码");
+    expect(html).toContain("车辆获取指南");
+    expect(html).toContain('class="hub-value num">594</span>');
     expect(html).toContain('class="hub-value num">2</span>');
   });
 

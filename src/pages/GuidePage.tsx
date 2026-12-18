@@ -1,6 +1,6 @@
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { HubList, HubRow, PageHeader } from "../components/ui";
-import { loadCheats, loadGangs, loadPlaces, loadStory, useAsync } from "../lib/data";
+import { loadCheats, loadGangs, loadPlaces, loadStory, loadVehicles, useAsync } from "../lib/data";
 import { ROBBERY_EXCLUDED } from "../lib/guide";
 
 export function GuidePage() {
@@ -8,11 +8,13 @@ export function GuidePage() {
   const placesState = useAsync(loadPlaces);
   const cheatsState = useAsync(loadCheats);
   const storyState = useAsync(loadStory);
+  const vehiclesState = useAsync(loadVehicles);
   const loaders = [
     ["gangs", gangsState],
     ["places", placesState],
     ["cheats", cheatsState],
     ["story", storyState],
+    ["vehicles", vehiclesState],
   ] as const;
   const failed = loaders.filter(([, state]) => state.error);
   const loading = loaders.some(([, state]) => state.loading);
@@ -60,6 +62,12 @@ export function GuidePage() {
       n: 192,
     },
     { to: "/guide/cheats", title: "作弊码", sub: "手机输入的方向键序列", n: cheats?.cheats.length },
+    {
+      to: "/guide/vehicles",
+      title: "车辆获取指南",
+      sub: "594 辆车 · 获取方式与位置",
+      n: vehiclesState.data?.vehicles.length,
+    },
   ];
   return (
     <div className="page hub">

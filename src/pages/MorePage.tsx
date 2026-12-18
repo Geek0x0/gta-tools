@@ -266,6 +266,21 @@ export function MorePage() {
               </div>
             </a>
           )}
+          {inRouter ? (
+            <Link to="/guide/vehicles" className="row row-link">
+              <div className="grow">
+                <div className="primary">车辆获取指南</div>
+                <div className="muted">594 辆车 · 获取方式与位置</div>
+              </div>
+            </Link>
+          ) : (
+            <a href="/guide/vehicles" className="row row-link">
+              <div className="grow">
+                <div className="primary">车辆获取指南</div>
+                <div className="muted">594 辆车 · 获取方式与位置</div>
+              </div>
+            </a>
+          )}
         </div>
       </section>
       <section className="section">
