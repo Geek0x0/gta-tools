@@ -43,6 +43,7 @@ export const ALLOWED_PATHS = [
   "scripts/spec/gtavimap-2026-12-16.zip",
   "scripts/spec/vice-atlas-cars.json",
   "public/favicon.svg",
+  "tests/e2e/__screenshots__/**/*.png",
 ] as const;
 
 function escapeRegExp(char: string): string {

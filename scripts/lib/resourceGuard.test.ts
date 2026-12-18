@@ -110,6 +110,16 @@ describe("checkResources", () => {
     expect(errors).toEqual([]);
   });
 
+  it("allows screenshot baselines only under the e2e screenshot directory", () => {
+    expect(checkResources([file("tests/e2e/__screenshots__/desktop/visual.spec.ts/route.png")])).toEqual([]);
+    expect(checkResources([file("tests/other/visual.png")])).toHaveLength(1);
+    expect(checkResources([file("public/img/visual.png")])).toHaveLength(1);
+  });
+
+  it("still blocks large non-baseline files", () => {
+    expect(checkResources([file("assets/archive.bin", LARGE_FILE_LIMIT + 1)])).toHaveLength(1);
+  });
+
   it("allows small files and blocks oversized arbitrary files", () => {
     expect(checkResources([file("README.md", SMALL)])).toEqual([]);
     expect(checkResources([file("assets/notes.bin", LARGE_FILE_LIMIT)])).toEqual([]);

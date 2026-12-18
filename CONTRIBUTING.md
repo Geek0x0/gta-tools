@@ -37,6 +37,7 @@ npm run build
 - 不要提交 `public/img`、`public/tiles-aerial`、PMTiles 归档等生成资源；它们在 `.gitignore` 中（gitignored / 不提交 / 不入库）。CI 从 Actions 缓存恢复，缓存键为已提交的 `scripts/spec/asset-manifest.json`。
 - 不要提交 `.source` 标记文件；源标记写入 `.cache/source-markers`，构建会从 `dist` 移除 `.dev.vars` 与 `.source`。
 - `public/data` 的 JSON、`scripts/spec` 下的固定 spec、清单与固定快照归档是 source-of-truth，按当前 P0-A2 设计继续提交；其余大体积/可再生产物不入库。
+- `tests/e2e/__screenshots__/**/*.png` 是测试 source-of-truth 的唯一图片例外，单文件不超过 1 MiB；仍永不提交 `public/img`、瓦片或 PMTiles。
 
 ### 提交守卫（pre-commit + CI）
 

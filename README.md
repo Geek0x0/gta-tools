@@ -57,6 +57,7 @@ npm run dev
 - **允许保留已提交的小体积数据**：`public/data` 的 JSON、`scripts/spec` 下的固定 spec/清单（含固定快照归档 `scripts/spec/gtavimap-2026-12-16.zip`）属于 source-of-truth，按当前 P0-A2 设计继续提交，便于复现与审查。
 - **生成流程**：`npm run data` 会写入生成资源与清单。CI 的 Data Refresh 工作流运行 `npm test`、`npm run data`、`npm run assets:verify`，上传产物并（仅 main）保存缓存；若 `public/data` 或清单相对上游漂移则失败并提示提 PR。
 - **提交守卫（代码化执行）**：`npm run guard:resources` 由 `scripts/lib/resourceGuard.ts` 实现：`public/img/`、`public/tiles-aerial/`、`dist/`、`.cache/` 前缀，PMTiles/图片/音视频/字体等二进制扩展名，以及任何严格大于 1 MiB 的单个文件都会被拒绝。白名单先于所有规则判断：`public/data/**/*.json`、`scripts/spec/asset-manifest.json`、`scripts/spec/gtavimap-2026-12-16.zip`、`public/favicon.svg`。启用本地 pre-commit 钩子：
+- `tests/e2e/__screenshots__/**/*.png` 是测试 source-of-truth 的唯一图片例外，单文件不超过 1 MiB；仍永不提交 `public/img`、瓦片或 PMTiles。
 
 ```sh
 git config core.hooksPath .githooks
