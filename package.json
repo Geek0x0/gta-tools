@@ -11,7 +11,7 @@
     "dev": "vite dev",
     "build": "tsc -b && vite build && node scripts/clean-build.ts",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && cf deploy --prebuilt",
     "smoke": "node scripts/smoke.ts",
     "data": "node scripts/import-data.ts",
     "assets:verify": "node scripts/verify-assets.ts",
@@ -27,7 +27,7 @@
     "react-router": "^7.18.7"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.1",
+    "@cloudflare/vite-plugin": "2.0.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/leaflet": "^1.9.23",
@@ -35,6 +35,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.1.0",
     "fflate": "^0.8.4",
     "jsdom": "^31.3.0",
     "sharp": "^0.35.6",

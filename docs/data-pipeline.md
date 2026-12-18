@@ -6,7 +6,7 @@ Main deploy consumes committed `public/data` and committed
 `gta-assets-${{ hashFiles('scripts/spec/asset-manifest.json') }}`. Source markers
 live under `.cache/source-markers` outside `public/`. The build runs
 `node scripts/clean-build.ts` after Vite to remove any `.dev.vars` or `.source`
-files from `dist`. A cache miss fails main deploy.
+files from the Cloudflare Build Output (`.cloudflare/output/v1/workers/default`). A cache miss fails main deploy.
 
 ## Seeding and refreshing the cache
 
@@ -39,5 +39,5 @@ npm run assets:verify -- --require-dist
 
 Local `npm run data` needs `.cache` and network access. Source markers are
 written under `.cache/source-markers`, not `public/`. `npm run build` removes
-any `.dev.vars` or `.source` files from `dist`; `.source` is excluded from the
-manifest and dist.
+any `.dev.vars` or `.source` files from the Cloudflare Build Output (`.cloudflare/output/v1/workers/default`); `.source` is excluded from the
+manifest and output.

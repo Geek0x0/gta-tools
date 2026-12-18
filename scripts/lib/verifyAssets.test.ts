@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildAssetManifest } from "./assetManifest.ts";
+import { BUILD_ASSETS_DIR } from "./buildOutput.ts";
 import { verifyAssets } from "./verifyAssets.ts";
 
 const roots: string[] = [];
@@ -42,8 +43,9 @@ async function makeFixture(): Promise<string> {
 }
 
 async function copyPublicToDist(root: string): Promise<void> {
-  await mkdir(join(root, "dist"), { recursive: true });
-  await cp(join(root, "public"), join(root, "dist/client"), { recursive: true });
+  const target = join(root, BUILD_ASSETS_DIR);
+  await mkdir(target, { recursive: true });
+  await cp(join(root, "public"), target, { recursive: true });
 }
 
 describe("verifyAssets", () => {
@@ -59,25 +61,27 @@ describe("verifyAssets", () => {
     ).toBe(true);
   });
 
-  it("requires and verifies dist/client when requested", async () => {
+  it("requires and verifies the built assets when requested", async () => {
     const root = await makeFixture();
-    expect(await verifyAssets(root, { requireDist: true })).toContain("dist/client is missing");
+    expect(await verifyAssets(root, { requireDist: true })).toContain(
+      `${BUILD_ASSETS_DIR} is missing`,
+    );
 
     await copyPublicToDist(root);
-    await put(root, "dist/client/img/vehicles/.source", "marker\n1\n");
+    await put(root, join(BUILD_ASSETS_DIR, "img/vehicles/.source"), "marker\n1\n");
     const errors = await verifyAssets(root, { requireDist: true });
-    expect(errors.some((e) => e.includes("dist/client/img/vehicles/.source"))).toBe(true);
+    expect(errors.some((e) => e.includes(`${BUILD_ASSETS_DIR}/img/vehicles/.source`))).toBe(true);
   });
 
-  it("fails when dist/client differs from the manifest", async () => {
+  it("fails when built assets differ from the manifest", async () => {
     const root = await makeFixture();
     await copyPublicToDist(root);
     await put(
       root,
-      "dist/client/data/vehicles.json",
+      join(BUILD_ASSETS_DIR, "data/vehicles.json"),
       JSON.stringify({ types: [], typeGroups: [], collectionTypes: [], vehicles: [] }),
     );
-    await put(root, "dist/client/img/vehicles/veh1.webp", Buffer.from("changed car"));
+    await put(root, join(BUILD_ASSETS_DIR, "img/vehicles/veh1.webp"), Buffer.from("changed car"));
     const errors = await verifyAssets(root, { requireDist: true });
     expect(errors.some((e) => e.includes("data/vehicles.json"))).toBe(true);
     expect(errors.some((e) => e.includes("img/vehicles"))).toBe(true);

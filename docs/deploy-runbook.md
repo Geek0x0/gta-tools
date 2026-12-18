@@ -17,7 +17,7 @@ manifest. A cache miss fails main deploy before build/deploy.
 
 CI restores the manifest-keyed asset cache, runs `npm run build` and
 `npm run assets:verify -- --require-dist`, then deploys with
-`npx wrangler deploy`. After deploy it runs the smoke check against
+`npx cf deploy --prebuilt`. After deploy it runs the smoke check against
 `https://gta-tools.kody-shi.workers.dev` with `SMOKE_BASE_URL` set. If smoke
 fails, CI runs `npx wrangler rollback --yes` automatically.
 
