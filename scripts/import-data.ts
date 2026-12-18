@@ -42,6 +42,7 @@ import { markerContent, markerPath } from "./lib/sourceMarkers.ts";
 import { buildTextDict } from "./lib/text.ts";
 import { buildWeapons } from "./lib/vehicles.ts";
 import type { RawEquipment, RawWeapon } from "./lib/vehicles.ts";
+import { readWeaponAcquisition } from "./lib/weaponAcquisition.ts";
 import {
   buildViceAtlasVehicles,
   importViceAtlasPhotos,
@@ -604,12 +605,14 @@ const tattooImageCount = await writeTattooImages(catalog.tattoos, tattooImagesSp
 const gangs = buildGangs(jsonl<RawGangOp>(menus, "gang_operations.jsonl"), places.groups, places.points, taxonomy.gangs, dict);
 const cheats = buildCheats(jsonl<RawCheat>(menus, "cheats.jsonl"), dict);
 const animals = buildAnimals(jsonl<RawAnimal>(animalFiles, "menu_animals.jsonl"), dict);
+const weaponAcquisition = await readWeaponAcquisition(root);
 
 const weapons = buildWeapons(
   jsonl<RawWeapon>(weaponFiles, "menu_weapons.jsonl"),
   jsonl<RawEquipment>(menus, "equipment.jsonl"),
   taxonomy.weapons,
   dict,
+  weaponAcquisition,
 );
 const story = buildStory(
   jsonl<RawStoryMission>(storyFiles, "missions.jsonl"),

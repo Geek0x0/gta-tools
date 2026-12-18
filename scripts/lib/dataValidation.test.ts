@@ -209,6 +209,18 @@ describe("committed public/data", () => {
     });
   });
 
+  it("every generated weapon has acquisition metadata", async () => {
+    const weapons = await read<WeaponsData>("weapons");
+    expect(weapons.weapons).toHaveLength(192);
+    for (const w of weapons.weapons) {
+      expect(w.acq, w.id).toBeTruthy();
+      expect(w.acq!.sources.length).toBeGreaterThan(0);
+      if (w.acq!.kind === "buy" && w.acq!.price !== null && !w.acq!.sources.some((s) => s.startsWith("https://"))) {
+        expect(w.acq!.sources).toContain("game:shop_items");
+      }
+    }
+  });
+
   it("does not add visible duplicate coordinate groups", async () => {
     const places = await read<PlacesData>("places");
     const hidden = new Set(places.groups.flatMap((g) => g.categories.filter((c) => c.hidden).map((c) => c.id)));
