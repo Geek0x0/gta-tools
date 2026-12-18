@@ -1,0 +1,2035 @@
+{
+  "snapshot": "2026-12-18",
+  "weapons": {
+    "weaponspec_pistol_civilian_default": {
+      "kind": "buy",
+      "price": 550,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_pistol_polymer_default": {
+      "kind": "buy",
+      "price": 975,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_pistol_service_default": {
+      "kind": "buy",
+      "price": 1050,
+      "unlock": "需要银行账户",
+      "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_pistol_military_default": {
+      "kind": "buy",
+      "price": 700,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_pistol_military_burst": {
+      "kind": "buy",
+      "price": 1550,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_pistol_polymer_auto": {
+      "kind": "buy",
+      "price": 2525,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_pistol_tactical_default": {
+      "kind": "buy",
+      "price": 2100,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_pistol_fiftycal_default": {
+      "kind": "buy",
+      "price": 3100,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Pistols 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_revolver_civilian_default": {
+      "kind": "buy",
+      "price": 1075,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Revolvers 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_revolver_magnum_default": {
+      "kind": "buy",
+      "price": 1800,
+      "unlock": "先购买2把其他武器",
+      "whereZh": "Ammu-Nation / Sidearms（Revolvers 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_revolver_compact_default": {
+      "kind": "buy",
+      "price": 600,
+      "unlock": "先购买4把其他武器",
+      "whereZh": "Ammu-Nation / Sidearms（Revolvers 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_revolver_heavy_default": {
+      "kind": "buy",
+      "price": 3000,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Revolvers 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_smg_compact_default": {
+      "kind": "buy",
+      "price": 2325,
+      "unlock": "先购买8把其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Submachine Guns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_smg_micro_default": {
+      "kind": "buy",
+      "price": 825,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Submachine Guns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_smg_machine_default": {
+      "kind": "buy",
+      "price": 1100,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Submachine Guns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_smg_tactical_default": {
+      "kind": "buy",
+      "price": 1350,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Sidearms（Submachine Guns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_smg_compact_short": {
+      "kind": "buy",
+      "price": 2600,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Submachine Guns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_smg_combatpdw_default": {
+      "kind": "buy",
+      "price": 1750,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Submachine Guns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_smg_heavy_default": {
+      "kind": "buy",
+      "price": 1200,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Submachine Guns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_smg_assault_default": {
+      "kind": "buy",
+      "price": 3350,
+      "unlock": "先购买13把其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Submachine Guns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_shotgun_double_default": {
+      "kind": "buy",
+      "price": 1425,
+      "unlock": "先购买其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_shotgun_pumpaction_default": {
+      "kind": "buy",
+      "price": 700,
+      "unlock": "完成第1章「Gear Up」",
+      "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_shotgun_semiauto_short": {
+      "kind": "buy",
+      "price": 2700,
+      "unlock": "先购买其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_shotgun_semiauto_default": {
+      "kind": "buy",
+      "price": 2300,
+      "unlock": "先购买其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_shotgun_pumpaction_short": {
+      "kind": "buy",
+      "price": 850,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_shotgun_sbs_default": {
+      "kind": "buy",
+      "price": 1150,
+      "unlock": "需要银行账户",
+      "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_shotgun_sbs_short": {
+      "kind": "buy",
+      "price": 1325,
+      "unlock": "需要银行账户",
+      "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_shotgun_double_short": {
+      "kind": "buy",
+      "price": 1625,
+      "unlock": "先购买其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_shotgun_assault_default": {
+      "kind": "buy",
+      "price": 3825,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_shotgun_combat_default": {
+      "kind": "buy",
+      "price": 2825,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_shotgun_auto_default": {
+      "kind": "buy",
+      "price": 3650,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Shotguns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_autorifle_assault_default": {
+      "kind": "buy",
+      "price": 1250,
+      "unlock": "先购买2把其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_autorifle_bullpup_default": {
+      "kind": "buy",
+      "price": 2450,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_autorifle_carbine_default": {
+      "kind": "buy",
+      "price": 1450,
+      "unlock": "需要银行账户",
+      "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_autorifle_assault_short": {
+      "kind": "buy",
+      "price": 1700,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_autorifle_special_default": {
+      "kind": "buy",
+      "price": 3700,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_autorifle_battle_default": {
+      "kind": "buy",
+      "price": 2875,
+      "unlock": "先购买2把其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Assault Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_tacrifle_sporting_default": {
+      "kind": "buy",
+      "price": 1100,
+      "unlock": "完成 Bret Vogel 的第一组狩猎委托",
+      "whereZh": "Ammu-Nation / Longarms（Small Game Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_tacrifle_marksman_default": {
+      "kind": "buy",
+      "price": 2375,
+      "unlock": "先购买4把其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Tactical Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_tacrifle_carbine_default": {
+      "kind": "buy",
+      "price": 900,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Tactical Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_tacrifle_hunting_default": {
+      "kind": "buy",
+      "price": 1400,
+      "unlock": "需要银行账户",
+      "whereZh": "Ammu-Nation / Longarms（Tactical Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_tacrifle_marksman_adv": {
+      "kind": "buy",
+      "price": 2550,
+      "unlock": "在所有射击场获得金牌",
+      "whereZh": "Ammu-Nation / Longarms（Tactical Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_sniper_service_default": {
+      "kind": "buy",
+      "price": 2950,
+      "unlock": "先购买8把其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Sniper Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_sniper_hunter_default": {
+      "kind": "buy",
+      "price": 1850,
+      "unlock": "先购买2把其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Sniper Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_sniper_hunter_adv": {
+      "kind": "buy",
+      "price": 2150,
+      "unlock": "完成 Bret Vogel 的第9个狩猎委托",
+      "whereZh": "Ammu-Nation / Longarms（Sniper Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_sniper_country_default": {
+      "kind": "buy",
+      "price": 950,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Sniper Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_sniper_heavy_default": {
+      "kind": "buy",
+      "price": 3975,
+      "unlock": "先购买13把其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Sniper Rifles 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_heavy_gpmg_default": {
+      "kind": "buy",
+      "price": 15250,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Machine Guns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_heavy_combatmg_default": {
+      "kind": "buy",
+      "price": 10000,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Machine Guns 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_launched_compactgl_default": {
+      "kind": "buy",
+      "price": 12000,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Longarms（Launchers 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_launched_grenade_default": {
+      "kind": "buy",
+      "price": 15500,
+      "unlock": "先购买其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Launchers 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_launched_rpg_default": {
+      "kind": "buy",
+      "price": 16000,
+      "unlock": "先购买其他武器",
+      "whereZh": "Ammu-Nation / Longarms（Launchers 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_melee_bat_default": {
+      "kind": "buy",
+      "price": 50,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation（Melee 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_melee_knuckle_default": {
+      "kind": "buy",
+      "price": 95,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Ammo & Equipment（Melee Weapons 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_melee_hammer_default": {
+      "kind": "base",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "基础武器：初始持有或敌人掉落。",
+      "sources": [
+        "https://gtafieldguide.com/guides/weapons",
+        "https://gtadojo.com/weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponspec_melee_golfclub_default": {
+      "kind": "buy",
+      "price": 50,
+      "unlock": "无",
+      "whereZh": "游戏商店目录有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_melee_knife_default": {
+      "kind": "buy",
+      "price": 125,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Ammo & Equipment（Melee Weapons 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_melee_machete_default": {
+      "kind": "buy",
+      "price": 50,
+      "unlock": "无",
+      "whereZh": "游戏商店目录有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_melee_pipewrench_default": {
+      "kind": "base",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "基础武器：初始持有或敌人掉落。",
+      "sources": [
+        "https://gtafieldguide.com/guides/weapons",
+        "https://gtadojo.com/weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponspec_melee_poolcue_default": {
+      "kind": "buy",
+      "price": 50,
+      "unlock": "无",
+      "whereZh": "游戏商店目录有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_melee_knife_switchblade": {
+      "kind": "buy",
+      "price": 290,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation / Ammo & Equipment（Melee Weapons 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_thrown_flashbang_default": {
+      "kind": "buy",
+      "price": 150,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation（Explosives 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_thrown_grenade_default": {
+      "kind": "buy",
+      "price": 140,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation（Explosives 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_thrown_molotov_default": {
+      "kind": "buy",
+      "price": 75,
+      "unlock": "无",
+      "whereZh": "Ammu-Nation（Explosives 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponspec_thrown_bomb_default": {
+      "kind": "buy",
+      "price": 185,
+      "unlock": "完成第3章「Credit Check」",
+      "whereZh": "Ammu-Nation（Explosives 货架）有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_pistol_civilian_shop_featured_01": {
+      "kind": "buy",
+      "price": 1160,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_pistol_civilian_character_lucia_prologue": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在小古巴 Payday Loans 商店以西的屋顶通风口内找到；需以 Lucia 拾取。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_civilian_excon_puzzbwsb_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "找到失事间谍船 WAiNK 扫描地点",
+      "whereZh": "在 Permit Keys 东南端小岛的失事间谍船内，打开船上的小木舱门找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_civilian_excon_discocp1_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在贝尔岬的滑翔伞坠毁现场找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_civilian_reward_3am_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在大洋海滩一间隐蔽的毒品实验室内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_fiftycal_character_gil_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "第3章「Safe Word」",
+      "whereZh": "第3章「Safe Word」中，在章节结束前打开练习保险箱取走；可错过。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated",
+      "missable": true
+    },
+    "weaponkit_pistol_fiftycal_excon_discopt1_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在盖尔霍恩公路以西、翡翠河对岸的小屋破门进入，沿地洞隧道走到尽头，在塌方遇难者旁找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_fiftycal_reward_puzzbew_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在巴尔塞罗黑色雄鹰商店以西的仓库内，输入密码 789987 打开北角办公室保险箱取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_military_shop_featured_01": {
+      "kind": "buy",
+      "price": 1470,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_pistol_military_burst_reward_guardia_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在小古巴的船坞从 Guardia 兄弟手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_military_reward_ccart_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在沃克斯曼岛 Chatfield Storage & Logistics 抢劫地点，进入办公楼后立即在门内取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_polymer_shop_featured_01": {
+      "kind": "buy",
+      "price": 2050,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_pistol_polymer_auto_excon_discomdd_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在安柏西亚一间汽车旅馆房间内，从神志不清的瘾君子手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_polymer_auto_ie_dump_01": {
+      "kind": "gift",
+      "price": null,
+      "unlock": "多次与 Dumpster Lawyer 见面并交换物品",
+      "whereZh": "多次与 Dumpster Lawyer 见面并交换毒品或珠宝后，由其赠送。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_polymer_excon_discodca_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在显化峡谷的铁轨旁、EJ 的遗体边找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_polymer_reward_ptt_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在南区社区中心从 PTT Youngin$ 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_polymer_reward_s4s_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在珍珠区 Sound4Sound 录音室抢劫地点的西南侧小储藏室内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_polymer_character_dwnply_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "第4章「Headliners」",
+      "whereZh": "第4章「Headliners」中留在俱乐部，进入后方房间取枪；可错过。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated",
+      "missable": true
+    },
+    "weaponkit_pistol_service_shop_featured_01": {
+      "kind": "buy",
+      "price": 2210,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_pistol_service_character_raul_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "完成第5章「Operation Savage Glory」",
+      "whereZh": "完成第5章「Operation Savage Glory」后，回到仓库区 Raul 的策划室上层，在 Raul 的眼镜旁找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_service_excon_puzzbwpb_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在鲨齿岛 Russo 总统的隐蔽地堡内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_service_excon_puzzmba2_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在鲁莫科斯郡一辆拖车内的失败毒品交易现场找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_service_excon_puzzmba2_02": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在鲁莫科斯郡偏远拖车内，从失败的毒品交易现场取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_service_excon_secreotrbf_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在墨卢一间破败小屋中找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_service_excon_dtmku_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "完成 Russo 总统彩蛋",
+      "whereZh": "在大松树地下政府设施内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_service_character_brian_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "完成全部剧情",
+      "whereZh": "完成全部剧情后，返回第1章「Unwanted Attention」取回被扣 Phoenix 的车库，在后方办公室桌上找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_pistol_service_character_monty_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "第3章「The Missing Link」",
+      "whereZh": "第3章「The Missing Link」中，在击倒 Monty 后、杀出重围前从该房间取得；若任务结束前未取，可到泳池边 Monty 的尸体旁找回；可错过。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated",
+      "missable": true
+    },
+    "weaponkit_pistol_tactical_shop_featured_01": {
+      "kind": "buy",
+      "price": 4410,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_pistol_tactical_excon_discoopvc_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在卡拉加水库西南角，沿散落行李潜入湖中，在一辆沉车旁找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_revolver_civilian_shop_featured_01": {
+      "kind": "buy",
+      "price": 2260,
+      "unlock": "需要《GTA VI》终极版",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_revolver_civilian_character_donnie_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "第1章「Don Gone」",
+      "whereZh": "第1章「Don Gone」中，在车辆被毁前从后备箱取出；可错过。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated",
+      "missable": true
+    },
+    "weaponkit_revolver_civilian_excon_secreotrcf_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在波南萨镇南侧山坡住宅旁的车库内，从 Martha 的 Vamos 后备箱找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_revolver_civilian_reward_fchapter_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在贝尔镇 Biker Hideout 抢劫地点，于酒吧北侧房间从 Final Chapter 成员手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_revolver_civilian_excon_puzzscp1d_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在罪恶城港的货运集装箱内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_revolver_compact_shop_featured_01": {
+      "kind": "buy",
+      "price": 1260,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_revolver_heavy_excon_discocs2_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在哈姆雷特西南方喉口沼泽的一间水边棚屋地板上找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_revolver_heavy_reward_kfish_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在棉嘴湖以北的 Sunrise RV Park，从 Kingfishers 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_revolver_magnum_shop_featured_01": {
+      "kind": "buy",
+      "price": 3780,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_revolver_magnum_excon_discosts_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在盖尔霍恩港的一张旧沙发内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_combatpdw_shop_featured_01": {
+      "kind": "buy",
+      "price": 3680,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_smg_combatpdw_ie_furpt_01": {
+      "kind": "gift",
+      "price": null,
+      "unlock": "「No Paws Clause」事件",
+      "whereZh": "「No Paws Clause」事件中帮助 furry 甩掉追捕后选择枪支而非现金；可错过。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated",
+      "missable": true
+    },
+    "weaponkit_smg_compact_excon_secrearo_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在鹈鹕谷深处的研究前哨、遗体旁找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_compact_ie_psmug_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在凯莉郡一处机场，从走私团伙手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_compact_reward_kolt_short_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在盖尔霍恩港 Draper Bay 的 La Cascara Motel 据点取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_compact_reward_guardia_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在巴尔塞罗的货运设施，从 Guardia 兄弟的据点取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_heavy_shop_featured_01": {
+      "kind": "buy",
+      "price": 2520,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_smg_heavy_excon_puzzys_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在 Bobcat Key 近海一艘漂流游艇下方的海底找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_heavy_cmp_indwg_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在北马里亚纳郡的大型大麻种植场找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_heavy_reward_kolt_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在盖尔霍恩港 June 仓库的 Kolt & Associates 据点取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_machine_shop_featured_01": {
+      "kind": "buy",
+      "price": 2310,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_smg_machine_reward_m7_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在东鲁莫科斯郡 Weed Grow 抢劫地点，于南区大型建筑的后方办公室从 M7 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_machine_excon_discoba_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "打开房车下的地堡舱门",
+      "whereZh": "在格里芬靶场西南、一辆房车下方的地堡军械库内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_micro_shop_featured_01": {
+      "kind": "buy",
+      "price": 1730,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_smg_micro_character_dimez_01": {
+      "kind": "mission",
+      "price": null,
+      "unlock": "第4章「Photo/Shoot」",
+      "whereZh": "完成第4章「Photo/Shoot」后自动获得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_micro_character_dimez_02": {
+      "kind": "mission",
+      "price": null,
+      "unlock": "第4章「Photo/Shoot」",
+      "whereZh": "完成第4章「Photo/Shoot」后自动获得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_micro_character_tyrone_01": {
+      "kind": "gift",
+      "price": null,
+      "unlock": "完成支线任务「Spin on This」",
+      "whereZh": "完成 Tyrone 的支线任务「Spin on This」后，再次到其公寓拜访并领取奖励。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_micro_reward_excon_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在大洋海滩一家汽车旅馆的凶案现场找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_micro_reward_s4s_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在珍珠区 La Perle Trap House 抢劫地点，于住宅东南侧卧室从 San4San 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_smg_tactical_shop_featured_01": {
+      "kind": "buy",
+      "price": 2840,
+      "unlock": "获得格里芬靶场全部18枚金牌",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_shotgun_auto_reward_fchapter_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在安柏西亚 Irons Building Supply 抢劫地点，于建筑一层北墙边从 Final Chapter 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_shotgun_assault_excon_discoklmg_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在兰托礁岛西北部一栋住宅楼上浴室门后找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_shotgun_assault_mission_dtchdt_01": {
+      "kind": "mission",
+      "price": null,
+      "unlock": "完成「Circles of Hell」挑战",
+      "whereZh": "在北凯莉郡以西山路旁的山地营地，坐上木制王座吃下供品并完成「Circles of Hell」挑战后获得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_shotgun_double_shop_featured_01": {
+      "kind": "buy",
+      "price": 2990,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_shotgun_double_short_cmp_cwash_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在安柏西亚 Hog Stars Garage 抢劫地点，于建筑中央吧台对面从 Final Chapter 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_shotgun_pumpaction_shop_featured_01": {
+      "kind": "buy",
+      "price": 1470,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_shotgun_pumpaction_short_shop_featured_01": {
+      "kind": "buy",
+      "price": 1790,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_shotgun_pumpaction_reward_kolt_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在盖尔霍恩港的保龄球馆，从 Kolt & Associates 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_shotgun_pumpaction_reward_law_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "卡普里警察绑架事件",
+      "whereZh": "卡普里警察绑架事件中，在离开前从打开的警车后备箱取枪；可错过。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated",
+      "missable": true
+    },
+    "weaponkit_shotgun_pumpaction_short_excon_discodaic_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在鲳鱼礁岛群一艘失事走私船旁找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_shotgun_pumpaction_short_reward_s4s_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在岩脊区一栋公寓楼内，从 San4San 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_shotgun_combat_shop_featured_01": {
+      "kind": "buy",
+      "price": 5930,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_shotgun_combat_cmp_grlab_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在大草泽沃森湾以北的 Mill Station 雷达站据点取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_shotgun_sbs_shop_featured_01": {
+      "kind": "buy",
+      "price": 2420,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_shotgun_sbs_short_shop_featured_01": {
+      "kind": "buy",
+      "price": 2780,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_shotgun_sbs_standard_excon_discomc_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在波南萨被泥石流掩埋的汽车内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_shotgun_sbs_short_ie_tortr_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "M7 店主随机事件",
+      "whereZh": "M7 店主随机事件期间进入哈姆雷特仓库，从两名 M7 成员手中取得；可错过。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated",
+      "missable": true
+    },
+    "weaponkit_shotgun_semiauto_shop_featured_01": {
+      "kind": "buy",
+      "price": 4830,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_shotgun_semiauto_short_reward_fchapter_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在贝尔镇附近，从 Final Chapter 的制毒据点取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_assault_shop_featured_01": {
+      "kind": "buy",
+      "price": 2630,
+      "unlock": "获得罗杰斯牧场全部24枚金牌",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_autorifle_assault_short_shop_featured_01": {
+      "kind": "buy",
+      "price": 3570,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_autorifle_assault_excon_discodps_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在丰饶礁岛群海底的一艘失事走私船旁找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_assault_reward_m7_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在哈姆雷特的废品场从 M7 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_assault_reward_s4s_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在珍珠区的车库从 San4San 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_assault_character_pete_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "Pilot Pete 的第一个支线任务",
+      "whereZh": "Pilot Pete 的第一个支线任务「The Last Mile: Passing the Torch」中，在取回飞机的机库后方找到；可错过。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated",
+      "missable": true
+    },
+    "weaponkit_autorifle_battle_reward_guardia_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在小古巴一栋旧建筑内，从 Guardia 兄弟手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_assault_reward_lpn_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在沃森湾 Palmer Fishing Warehouse 抢劫地点的中央建筑上层、保险箱旁从 La Polilla Negra 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_bullpup_shop_featured_01": {
+      "kind": "buy",
+      "price": 5150,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_autorifle_bullpup_cmp_drgkp_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在里亚托群岛的豪宅内，从黑帮头目手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_carbine_shop_featured_01": {
+      "kind": "buy",
+      "price": 3050,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_autorifle_carbine_character_raul_01": {
+      "kind": "mission",
+      "price": null,
+      "unlock": "第4章「Sunset」",
+      "whereZh": "第4章「Sunset」期间，在 Raul 船屋的枪械柜中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_carbine_character_raul_02": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "第4章「Sunset」",
+      "whereZh": "第4章「Sunset」期间，从 Raul 游艇 La Mano De La Suerte 的私人军械库取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_carbine_excon_discopsu_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在特科斯塔 Sunrise Motel 的车库内、卫生纸后方找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_carbine_excon_puzzbwsh_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "完成 Russo 总统彩蛋",
+      "whereZh": "在大松树一处地堡舱门内、木箱旁找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_carbine_reward_kolt_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在盖尔霍恩港 Brooks Boatworks 抢劫地点东侧二号办公室内，从 Kolt & Associates 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_carbine_reward_kolt_02": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在盖尔霍恩港北部 Stash House 抢劫地点，于住宅厨房内从 Kolt & Associates 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_carbine_reward_cmp_wpnex_02": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在巴尔塞罗仓库，从一伙军火走私者手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_autorifle_special_reward_lpn_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在沃森湾一栋偏僻住宅内，从 La Polilla Negra 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_heavy_gpmg_character_kordell_01": {
+      "kind": "mission",
+      "price": null,
+      "unlock": "第4章「VCIA Takedown」",
+      "whereZh": "第4章「VCIA Takedown」末尾，以 Jason 追击货车后防守 Andrea 时，从附近地面拾取；可错过。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated",
+      "missable": true
+    },
+    "weaponkit_heavy_gpmg_puzzscp3_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在罪恶城港东北部，用切割工具打开写着 SCOOP 的集装箱后找到；该区域有重兵守卫。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_sniper_country_shop_featured_01": {
+      "kind": "buy",
+      "price": 2000,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_sniper_country_css_mmgmp_01": {
+      "kind": "mission",
+      "price": null,
+      "unlock": "第2章「Help Kirk Find Mr Mangrove」",
+      "whereZh": "第2章夜间以 Lucia 完成「Help Kirk Find Mr Mangrove」后获得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_sniper_country_excon_discohs2_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在卡拉加水库以东树林中的小型狩猎平台下方找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_sniper_country_ie_ha_01": {
+      "kind": "gift",
+      "price": null,
+      "unlock": "将受伤猎人送医",
+      "whereZh": "在大草泽 Richardson 狩猎用品店以南触发公路事件，将受伤猎人送医后获得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_sniper_country_reward_kfish_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在哈姆雷特西南方喉口沼泽的 Manatee Motel，从 Kingfishers 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_sniper_hunter_shop_featured_01": {
+      "kind": "buy",
+      "price": 3890,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_sniper_hunter_adv_excon_secresdr3_01": {
+      "kind": "buy",
+      "price": 25,
+      "unlock": "看完罪恶海滩至华盛顿海滩的毒品交易彩蛋",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_sniper_hunter_adv_ie_gunnt_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "从一名枪械爱好者的住宅内取得；公开攻略尚未标注具体地址。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_sniper_hunter_excon_discocs2_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在马里亚纳郡大草泽的喉口沼泽中央，一间屋外堆满尸体、窗边挂着人的小屋内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_sniper_hunter_excon_secresdr2_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "看完罪恶海滩至华盛顿海滩的毒品交易彩蛋",
+      "whereZh": "看完罪恶海滩至华盛顿海滩的毒品交易彩蛋后，在华盛顿海滩附近一栋建筑的屋顶找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_sniper_hunter_mission_collehunt_01": {
+      "kind": "gift",
+      "price": null,
+      "unlock": "完成「Veteran Hunted」",
+      "whereZh": "完成 Bret Vogel 的首次狩猎委托「Veteran Hunted」后获得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_sniper_service_excon_secresdr4_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "看完罪恶海滩至华盛顿海滩的毒品交易彩蛋",
+      "whereZh": "看完罪恶海滩至华盛顿海滩的毒品交易彩蛋后，在华盛顿海滩 Northside Ave 最高建筑的直升机坪屋顶西北边缘找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_sniper_heavy_ie_murder_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "「Hyde Island Kidnapping」事件",
+      "whereZh": "「Hyde Island Kidnapping」事件中，从猎人遗体上取得；可错过。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated",
+      "missable": true
+    },
+    "weaponkit_tacrifle_carbine_shop_featured_01": {
+      "kind": "buy",
+      "price": 1890,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_tacrifle_marksman_adv_excon_puzzbew_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "可由 Lucia 操作叉车进入",
+      "whereZh": "在巴尔塞罗黑色雄鹰仓库的围栏区，以 Lucia 操作叉车进入后找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_tacrifle_sporting_excon_discotif_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在墨卢 Top Fun 无人机店西南方、布满射击靶的黄色废弃列车车厢后部找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_tacrifle_sporting_reward_kfish_01": {
+      "kind": "taken",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在大草泽 Fishing Shacks 抢劫地点的中央建筑内，从 Kingfishers 手中取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_tacrifle_hunting_shop_featured_01": {
+      "kind": "buy",
+      "price": 2940,
+      "unlock": "无",
+      "whereZh": "Variants 货架有售。",
+      "sources": [
+        "game:shop_items"
+      ],
+      "confidence": "game"
+    },
+    "weaponkit_tacrifle_hunting_excon_puzzscp2_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在米尔波特一个装满体育用品的货运集装箱内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_melee_bat_metal_excon_discodw_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在废弃迷你高尔夫球场的击球笼内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_melee_bat_character_baelux_01": {
+      "kind": "mission",
+      "price": null,
+      "unlock": "第3章「Cooties」",
+      "whereZh": "完成第3章「Cooties」后自动获得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_melee_bat_reward_candysuxx_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "完成第3章「Safe Word」",
+      "whereZh": "完成第3章「Safe Word」后，在孔雀家苑 Gil Reynolds 住宅车库后墙的球杆架旁找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_melee_knife_combat_excon_discohtot_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在贝尔岬与 Bobcat Key 之间西岸的半沉坦克舱内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_melee_knife_diver_discoapp2": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在翡翠泉下方的淹没洞穴深处找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_melee_knife_diver_excon_discosc_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在 Hyde Island 近海的海底找回。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_melee_knife_fixed_character_donnie_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "完成第1章「Swamped」",
+      "whereZh": "完成第1章「Swamped」后，回到大松树的屠宰场区域，在西北侧建筑内找到插在桌上的刀。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_melee_knife_fixed_excon_secrelm3_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "完成「Ghost Ship」彩蛋",
+      "whereZh": "完成 Little Hardin Island 的「Ghost Ship」彩蛋后，在附近海底取得。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    },
+    "weaponkit_melee_knife_fixed_ie_puzzthp_01": {
+      "kind": "found",
+      "price": null,
+      "unlock": "无",
+      "whereZh": "在塔拉罗科湖畔度假村一间上锁的房间内找到。",
+      "sources": [
+        "https://www.powerpyx.com/gta-6-all-weapon-variants-locations/",
+        "https://neoncoast.org/unique-weapons"
+      ],
+      "confidence": "curated"
+    }
+  }
+}

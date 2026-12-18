@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseWeaponAcquisition, readWeaponAcquisition, validateWeaponAcquisitionCoverage } from "./weaponAcquisition.ts";
 
@@ -74,4 +75,11 @@ it("treats __proto__ weapon id as an own key during coverage", () => {
 
 it("wraps read errors with the file path", async () => {
   await expect(readWeaponAcquisition("/nonexistent-root")).rejects.toThrow(/scripts\/spec\/weapons-acquisition\.json/);
+});
+
+it("covers exactly the 192 committed weapons with valid entries", () => {
+  const overlay = parseWeaponAcquisition(JSON.parse(readFileSync(new URL("../spec/weapons-acquisition.json", import.meta.url), "utf8")));
+  const data = JSON.parse(readFileSync(new URL("../../public/data/weapons.json", import.meta.url), "utf8")) as { weapons: { id: string }[] };
+  expect(data.weapons).toHaveLength(192);
+  validateWeaponAcquisitionCoverage(overlay, data.weapons.map((w) => w.id));
 });
