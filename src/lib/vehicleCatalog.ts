@@ -1,4 +1,4 @@
-import type { CollectionType, Vehicle } from "../data/types";
+import type { CollectionType, Vehicle } from "../data/types.ts";
 
 const COLLECTION_TYPES: CollectionType[] = ["all", "rare", "limited", "easter_egg", "gang", "street"];
 

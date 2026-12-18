@@ -1,12 +1,14 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import type {
   AnimalsData, CatalogData, CheatsData, GangsData, PlacesData, ProgressIndexData,
-  RegionsData, StoresData, StoryData, StoryGuideData, VehiclesData, WeaponsData,
+  RegionsData, SearchIndexData, StoresData, StoryData, StoryGuideData, VehiclesData, WeaponsData,
 } from "../../src/data/types.ts";
 import { buildProgressIndex } from "./progressIndex.ts";
+import { buildSearchIndex } from "./searchIndex.ts";
 
 const root = join(import.meta.dirname, "../..");
 const read = async <T>(name: string): Promise<T> =>
@@ -23,6 +25,21 @@ describe("committed public/data", () => {
     expect(new Set(index.ownable).size).toBe(index.ownable.length);
     const spec = JSON.parse(await readFile(join(root, "scripts/spec/places-groups.json"), "utf8")) as { gtavimapSnapshot: string };
     expect(places.snapshot).toBe(spec.gtavimapSnapshot);
+  });
+
+  it("keeps the committed search index in sync and within the size budget", async () => {
+    const search = await read<SearchIndexData>("search-index");
+    const built = buildSearchIndex({
+      places: await read<PlacesData>("places"),
+      catalog: await read<CatalogData>("catalog"),
+      vehicles: await read<VehiclesData>("vehicles"),
+      weapons: await read<WeaponsData>("weapons"),
+      animals: await read<AnimalsData>("animals"),
+      cheats: await read<CheatsData>("cheats"),
+    });
+    expect(search).toEqual(built);
+    expect(Buffer.byteLength(JSON.stringify(search))).toBeLessThanOrEqual(2_000_000);
+    expect(gzipSync(Buffer.from(JSON.stringify(search))).length).toBeLessThanOrEqual(400_000);
   });
 
   it("matches the committed asset manifest", async () => {
@@ -42,7 +59,7 @@ describe("committed public/data", () => {
     const dataFiles = (await readdir(join(root, "public/data")))
       .filter((name) => name.endsWith(".json"))
       .sort();
-    expect(dataFiles).toHaveLength(12);
+    expect(dataFiles).toHaveLength(13);
     expect(Object.keys(manifest.data).sort()).toEqual(dataFiles);
     for (const name of dataFiles) {
       const hash = createHash("sha256")

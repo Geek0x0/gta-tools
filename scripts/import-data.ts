@@ -29,6 +29,7 @@ import type { GangsSpec, RawGangOp } from "./lib/gangs.ts";
 import { buildPlaces, nearestAreaFinder } from "./lib/places.ts";
 import type { LandmarkCategory, Locale, PlacesSpec, RawDatasetCategory } from "./lib/places.ts";
 import { buildProgressIndex } from "./lib/progressIndex.ts";
+import { buildSearchIndex } from "./lib/searchIndex.ts";
 import { readSnapshotArchive } from "./lib/snapshot.ts";
 import type { SnapshotArchive } from "./lib/snapshot.ts";
 import { buildRegions, buildStory } from "./lib/story.ts";
@@ -638,6 +639,7 @@ await writeJson("public/data/weapons.json", weapons);
 await writeJson("public/data/story.json", story);
 await writeJson("public/data/regions.json", regions);
 await writeJson("public/data/stores.json", stores);
+await writeJson("public/data/search-index.json", buildSearchIndex({ places, catalog, vehicles, weapons, animals, cheats }));
 await writeJson("scripts/spec/asset-manifest.json", await buildAssetManifest(join(root, "public")));
 
 const P = places.points;

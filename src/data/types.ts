@@ -402,3 +402,14 @@ export interface ProgressIndexData {
   /** All ownable IDs: clothing variants, barber items, tattoo variants. */
   ownable: string[];
 }
+
+export type SearchDocType = "p" | "c" | "l" | "b" | "t" | "v" | "w" | "a" | "x";
+
+/** [type, name, en, group, route, aliases] */
+export type SearchDoc = [SearchDocType, string, string, string, string, string];
+
+export interface SearchIndexData {
+  version: 1;
+  snapshot: string;
+  docs: SearchDoc[];
+}
