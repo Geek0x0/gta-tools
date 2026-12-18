@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router";
+import { LoadingState } from "./components/AsyncState";
 import { Icon } from "./components/icons";
 import type { IconName } from "./components/icons";
 import { FirstRunTips } from "./components/FirstRunTips";
@@ -8,16 +9,22 @@ import { loadProgressIndex, useAsync } from "./lib/data";
 import { getSessionStorage, readNavState, writeNavState } from "./lib/navState";
 import { summarizeProgress } from "./lib/progress";
 import { useProgress, useStorageError } from "./lib/store";
-import { CatalogHubPage } from "./pages/CatalogHubPage";
-import { CatalogPage } from "./pages/CatalogPage";
-import { CollectPage } from "./pages/CollectPage";
-import { GuideCheatsPage } from "./pages/GuideCheatsPage";
-import { GuideGangsPage } from "./pages/GuideGangsPage";
-import { GuideStoryPage } from "./pages/GuideStoryPage";
-import { GuidePage } from "./pages/GuidePage";
-import { GuideCodesPage, GuideRobberiesPage } from "./pages/GuidePlacesPage";
-import { MapPage } from "./pages/MapPage";
-import { MorePage } from "./pages/MorePage";
+
+const MapPage = lazy(() => import("./pages/MapPage").then((m) => ({ default: m.MapPage })));
+const CatalogPage = lazy(() => import("./pages/CatalogPage").then((m) => ({ default: m.CatalogPage })));
+const CatalogHubPage = lazy(() => import("./pages/CatalogHubPage").then((m) => ({ default: m.CatalogHubPage })));
+const CollectPage = lazy(() => import("./pages/CollectPage").then((m) => ({ default: m.CollectPage })));
+const GuidePage = lazy(() => import("./pages/GuidePage").then((m) => ({ default: m.GuidePage })));
+const GuideStoryPage = lazy(() => import("./pages/GuideStoryPage").then((m) => ({ default: m.GuideStoryPage })));
+const GuideGangsPage = lazy(() => import("./pages/GuideGangsPage").then((m) => ({ default: m.GuideGangsPage })));
+const GuideCodesPage = lazy(() =>
+  import("./pages/GuidePlacesPage").then((m) => ({ default: m.GuideCodesPage })),
+);
+const GuideRobberiesPage = lazy(() =>
+  import("./pages/GuidePlacesPage").then((m) => ({ default: m.GuideRobberiesPage })),
+);
+const GuideCheatsPage = lazy(() => import("./pages/GuideCheatsPage").then((m) => ({ default: m.GuideCheatsPage })));
+const MorePage = lazy(() => import("./pages/MorePage").then((m) => ({ default: m.MorePage })));
 
 const NAV: [string, string, IconName][] = [
   ["/map", "地图", "map"],
@@ -127,23 +134,25 @@ export function App() {
       <StorageWarning />
       <FirstRunTips />
       <main className="main" ref={mainRef}>
-        <Routes>
-          <Route path="/" element={<Navigate to="/map" replace />} />
-          <Route path="/map" element={<MapPage />} />
-          <Route path="/collect" element={<CollectPage />} />
-          <Route path="/collect/:categoryId" element={<CollectPage />} />
-          <Route path="/guide" element={<GuidePage />} />
-          <Route path="/guide/story" element={<GuideStoryPage />} />
-          <Route path="/guide/gangs" element={<GuideGangsPage />} />
-          <Route path="/guide/robberies" element={<GuideRobberiesPage />} />
-          <Route path="/guide/codes" element={<GuideCodesPage />} />
-          <Route path="/guide/cheats" element={<GuideCheatsPage />} />
-          <Route path="/gangs" element={<Navigate to="/guide/gangs" replace />} />
-          <Route path="/catalog" element={<CatalogHubPage />} />
-          <Route path="/catalog/:tab" element={<CatalogPage />} />
-          <Route path="/more" element={<MorePage />} />
-          <Route path="*" element={<Navigate to="/map" replace />} />
-        </Routes>
+        <Suspense fallback={<LoadingState label="加载页面" />}>
+          <Routes>
+            <Route path="/" element={<Navigate to="/map" replace />} />
+            <Route path="/map" element={<MapPage />} />
+            <Route path="/collect" element={<CollectPage />} />
+            <Route path="/collect/:categoryId" element={<CollectPage />} />
+            <Route path="/guide" element={<GuidePage />} />
+            <Route path="/guide/story" element={<GuideStoryPage />} />
+            <Route path="/guide/gangs" element={<GuideGangsPage />} />
+            <Route path="/guide/robberies" element={<GuideRobberiesPage />} />
+            <Route path="/guide/codes" element={<GuideCodesPage />} />
+            <Route path="/guide/cheats" element={<GuideCheatsPage />} />
+            <Route path="/gangs" element={<Navigate to="/guide/gangs" replace />} />
+            <Route path="/catalog" element={<CatalogHubPage />} />
+            <Route path="/catalog/:tab" element={<CatalogPage />} />
+            <Route path="/more" element={<MorePage />} />
+            <Route path="*" element={<Navigate to="/map" replace />} />
+          </Routes>
+        </Suspense>
       </main>
     </div>
   );
