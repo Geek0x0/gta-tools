@@ -63,9 +63,10 @@ describe("GuideCodesPage", () => {
     expect(row.querySelector(".code")).toBeNull();
   });
 
-  it("shows no matching rows when filtering a fixture without that status", () => {
+  it("filters safes to entries without a code", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: "未设置密码" }));
+    expect(screen.getByText("无密码保险箱")).toBeTruthy();
     expect(screen.queryByText("明确密码保险箱")).toBeNull();
     expect(screen.queryByText("候选密码保险箱")).toBeNull();
     expect(screen.queryByText("游戏设定保险箱")).toBeNull();

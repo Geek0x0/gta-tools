@@ -66,13 +66,15 @@ describe("GuideStoryPage", () => {
     expect(screen.queryByText("第一章任务一")).toBeNull();
   });
 
-  it("expands guide items and reflects aria-expanded", () => {
+  it("expands mission objectives and reflects aria-expanded", () => {
     renderPage();
     expect(screen.getByText("第一条提示")).toBeTruthy();
     const button = screen.getAllByRole("button", { name: /任务目标/ })[0];
     expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByText("目标一")).toBeNull();
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("目标一")).toBeTruthy();
     expect(screen.getByText("提示内容一")).toBeTruthy();
   });
 
