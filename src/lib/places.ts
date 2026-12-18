@@ -19,7 +19,7 @@ export interface PlaceIndex {
 
 const indexes = new WeakMap<PlacesData, PlaceIndex>();
 
-function buildIndex(places: PlacesData): PlaceIndex {
+export function buildPlaceIndex(places: PlacesData): PlaceIndex {
   const pointByKey = new Map<string, PlacePoint>();
   const pointsByCat = new Map<string, PlacePoint[]>();
   const catMeta: PlaceIndex["catMeta"] = new Map();
@@ -47,7 +47,7 @@ export function usePlaceIndex(places: PlacesData): PlaceIndex {
   return useMemo(() => {
     let index = indexes.get(places);
     if (!index) {
-      index = buildIndex(places);
+      index = buildPlaceIndex(places);
       indexes.set(places, index);
     }
     return index;
