@@ -76,7 +76,11 @@ export default {
     const cache = caches.default;
     const cacheKey = new Request(upstream.toString(), { method: "GET" });
     const hit = await cache.match(cacheKey);
-    if (hit) return hit;
+    if (hit) {
+      const headers = new Headers(hit.headers);
+      headers.set("X-Content-Type-Options", "nosniff");
+      return new Response(hit.body, { status: hit.status, statusText: hit.statusText, headers });
+    }
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);

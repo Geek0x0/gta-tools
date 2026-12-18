@@ -302,6 +302,23 @@ describe("vice.city proxy", () => {
     expect((await call(path, { headers: other })).status).toBe(200);
   });
 
+  it("adds nosniff to legacy cache entries that lack the header", async () => {
+    store.set(
+      UPSTREAM,
+      new Response('{"data":[1]}', {
+        status: 200,
+        headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" },
+      }),
+    );
+    const res = await call("/api/vc/clothing/?limit=200&offset=0", { headers: { "CF-Connecting-IP": "198.51.100.9" } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("Content-Type")).toBe("application/json");
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=86400");
+    expect(await res.text()).toBe('{"data":[1]}');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("returns structured 429 upstream errors without passing the upstream body through or caching", async () => {
     fetchMock.mockResolvedValueOnce(new Response('{"error":"slow down"}', { status: 429 }));
     const res = await call("/api/vc/gangs/?limit=200");
