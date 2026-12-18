@@ -13,7 +13,7 @@ describe("vitest configuration", () => {
   });
 
   it("enforces coverage thresholds", () => {
-    for (const needle of ["provider: \"v8\"", "statements: 69", "branches: 66", "functions: 64", "lines: 71"]) {
+    for (const needle of ["provider: \"v8\"", "statements: 73", "branches: 72", "functions: 71", "lines: 76"]) {
       expect(src).toContain(needle);
     }
   });

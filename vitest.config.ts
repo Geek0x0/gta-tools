@@ -37,7 +37,7 @@ export default defineConfig({
       ],
       reportsDirectory: "coverage",
       reporter: ["text-summary", "json-summary", "html"],
-      thresholds: { statements: 69, branches: 66, functions: 64, lines: 71 },
+      thresholds: { statements: 73, branches: 72, functions: 71, lines: 76 },
     },
   },
 });

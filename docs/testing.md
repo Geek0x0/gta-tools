@@ -30,7 +30,7 @@ npm run test:visual
 
 ## Coverage thresholds
 
-`npm run test:coverage` enforces statements 69%, branches 66%, functions 64%, and lines 71%. Coverage includes `src/**`, `worker/**`, and `scripts/**`, excluding tests, declarations, `src/main.tsx`, `src/test/**`, and `scripts/spec/**`.
+`npm run test:coverage` measured statements 74.73%, branches 73.26%, functions 72.20%, and lines 77.43%. It enforces statements 73%, branches 72%, functions 71%, and lines 76% (measured coverage rounded down minus one percentage point). Coverage includes `src/**`, `worker/**`, and `scripts/**`, excluding tests, declarations, `src/main.tsx`, `src/test/**`, and `scripts/spec/**`.
 
 Thresholds are a ratchet: only raise them, following measured coverage rounded down minus one percentage point. Never lower a threshold; a proposed exception requires its reason in the PR description and an explicit policy update.
 
