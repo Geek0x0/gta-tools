@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { VehiclesData } from "../data/types";
+import type { PlacesData, VehiclesData } from "../data/types";
 import { VehiclesTab } from "./VehiclesTab";
 
 const dataMock = vi.hoisted(() => ({
@@ -72,10 +72,10 @@ function stubBrowserApis() {
   );
 }
 
-function renderTab() {
+function renderTab(places: PlacesData | null = null) {
   return render(
     <MemoryRouter>
-      <VehiclesTab places={null} />
+      <VehiclesTab places={places} />
     </MemoryRouter>,
   );
 }
@@ -174,5 +174,58 @@ describe("VehiclesTab source attribution", () => {
     expect(link.getAttribute("href")).toBe("https://vice-atlas-c9b.pages.dev/cars/");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+});
+
+describe("VehiclesTab search, details, and featured map target", () => {
+  it("shows 没有匹配的车型 for an unmatched search", () => {
+    const { container } = renderTab();
+    fireEvent.change(screen.getByPlaceholderText("搜车名、现实原型、车型、地点或获取条件"), {
+      target: { value: "no such vehicle" },
+    });
+
+    expect(within(container).getByText("没有匹配的车型")).toBeTruthy();
+  });
+
+  it("opens and closes the vehicle detail sheet on mobile", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((query: string) => ({
+        matches: query === "(max-width: 760px)",
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    const { container } = renderTab();
+    clickCard(container, "金纹炼狱魔");
+
+    expect(screen.getByRole("dialog", { name: "金纹炼狱魔" })).toBeTruthy();
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "关闭" }));
+    expect(screen.queryByRole("dialog", { name: "金纹炼狱魔" })).toBeNull();
+  });
+
+  it("links the featured vehicle to its map target", () => {
+    const places: PlacesData = {
+      snapshot: "2026-12-16",
+      groups: [],
+      points: [
+        {
+          k: "featured-car-point",
+          c: "standout_vehicles",
+          n: "Gold Rope Infernus",
+          e: "Gold Rope Infernus",
+          x: 0,
+          y: 0,
+          s: "gtavimap",
+        },
+      ],
+    };
+    const { container } = renderTab(places);
+    const featured = container.querySelector(".vehicle-featured") as HTMLElement;
+    fireEvent.click(within(featured).getByRole("button", { name: /金纹炼狱魔/ }));
+
+    expect(screen.getByRole("link", { name: "地图定位" }).getAttribute("href")).toBe(
+      "/map?place=featured-car-point",
+    );
   });
 });
