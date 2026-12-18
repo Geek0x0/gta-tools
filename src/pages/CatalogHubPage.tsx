@@ -1,3 +1,4 @@
+import { ErrorState, LoadingState } from "../components/AsyncState";
 import { HubHero, HubList, HubRow, PageHeader } from "../components/ui";
 import {
   loadAnimals,
@@ -13,12 +14,22 @@ import { useProgress } from "../lib/store";
 
 export function CatalogHubPage() {
   const { owned } = useProgress();
-  const { data: index } = useAsync(loadProgressIndex);
-  const { data: catalog } = useAsync(loadCatalog);
-  const { data: vehicles } = useAsync(loadVehicles);
-  const { data: weapons } = useAsync(loadWeapons);
-  const { data: animals } = useAsync(loadAnimals);
-  const { data: stores } = useAsync(loadStores);
+  const indexState = useAsync(loadProgressIndex);
+  const catalogState = useAsync(loadCatalog);
+  const vehiclesState = useAsync(loadVehicles);
+  const weaponsState = useAsync(loadWeapons);
+  const animalsState = useAsync(loadAnimals);
+  const storesState = useAsync(loadStores);
+  const states = [indexState, catalogState, vehiclesState, weaponsState, animalsState, storesState];
+  const failed = states.find((s) => s.error);
+  if (failed) return <ErrorState onRetry={failed.retry} />;
+  if (states.some((s) => s.loading)) return <LoadingState />;
+  const index = indexState.data;
+  const catalog = catalogState.data;
+  const vehicles = vehiclesState.data;
+  const weapons = weaponsState.data;
+  const animals = animalsState.data;
+  const stores = storesState.data;
   const summary = index ? summarizeProgress([], owned, index) : null;
   const rows: [string, string, string, number | undefined][] = [
     ["clothing", "服饰", "上装、下装、鞋类与配饰", catalog?.clothing.length],

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ErrorState, LoadingState } from "../components/AsyncState";
 import { PageHeader, SignHeading } from "../components/ui";
 import { loadProgressIndex, useAsync } from "../lib/data";
 import { summarizeProgress, validProgressSets } from "../lib/progress";
@@ -30,7 +31,7 @@ export function importFeedback(result: ImportResult): string {
 
 export function MorePage() {
   const { found, owned } = useProgress();
-  const { data: index } = useAsync(loadProgressIndex);
+  const { data: index, loading, error, retry } = useAsync(loadProgressIndex);
   const summary = index ? summarizeProgress(found, owned, index) : null;
   const fileRef = useRef<HTMLInputElement>(null);
   const [vcOk, setVcOk] = useState<boolean | null>(null);
@@ -38,6 +39,9 @@ export function MorePage() {
   useEffect(() => {
     loadVcGangs().then((r) => setVcOk(r !== null));
   }, []);
+
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState onRetry={retry} />;
 
   function download(): void {
     const blob = new Blob([JSON.stringify(exportJson(), null, 2)], { type: "application/json" });

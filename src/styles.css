@@ -125,6 +125,28 @@ button {
   color: var(--muted);
 }
 
+.async-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 24px;
+  color: var(--muted);
+}
+
+.async-error {
+  color: var(--danger);
+}
+
+.async-empty {
+  justify-content: center;
+}
+
+.error-boundary {
+  min-height: 100vh;
+  justify-content: center;
+}
+
 .count {
   margin: 12px 0 8px;
   color: var(--muted);
@@ -2341,6 +2363,10 @@ svg.row-pin,
   top: 56px;
   left: 12px;
   padding: 6px 12px;
+}
+
+.regions-error .async-state {
+  padding: 0;
 }
 
 .story-guide {

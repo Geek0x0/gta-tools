@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { ErrorState, LoadingState } from "../components/AsyncState";
 import { VcCredit } from "../components/VcCredit";
 import { MapRowLink, PageHeader, SignHeading } from "../components/ui";
 import { showEn } from "../lib/places";
@@ -8,13 +9,14 @@ import { findVcGang, loadVcGangs } from "../lib/vicecity";
 import type { VcGang } from "../lib/vicecity";
 
 export function GuideGangsPage() {
-  const { data, error } = useAsync(loadGangs);
+  const { data, loading, error, retry } = useAsync(loadGangs);
   const [vc, setVc] = useState<VcGang[] | null>(null);
   useEffect(() => {
     loadVcGangs().then(setVc);
   }, []);
-  if (error) return <p className="empty">数据加载失败</p>;
-  if (!data) return <p className="empty">加载中</p>;
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState onRetry={retry} />;
+  if (!data) return <LoadingState />;
 
   return (
     <div className="page">

@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate, useParams } from "react-router";
 import taxonomy from "../../scripts/spec/catalog-taxonomy.json";
 import clothingImagesSpec from "../../scripts/spec/clothing-images.json";
 import { VcCredit } from "../components/VcCredit";
+import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
 import type { IconName } from "../components/icons";
 import { MapTargetLink } from "../components/MapTargetLink";
@@ -61,12 +62,34 @@ const ALL = { id: "all", label: "全部" };
 export function CatalogPage() {
   const { tab } = useParams();
   const navigate = useNavigate();
-  const { data, error } = useAsync(loadCatalog);
+  const catalogState = useAsync(loadCatalog);
   const needs = catalogTabDataNeeds(tab ?? "");
-  const { data: places } = useAsync(needs.places ? loadPlaces : null);
-  const { data: stores } = useAsync(needs.stores ? loadStores : null);
+  const placesState = useAsync(needs.places ? loadPlaces : null);
+  const storesState = useAsync(needs.stores ? loadStores : null);
   if (!tab || !TABS.some(([id]) => id === tab)) return <Navigate to="/catalog" replace />;
   const own = OWN_DATA_TABS.includes(tab);
+  const catalog = catalogState.data;
+  const places = placesState.data;
+  const stores = storesState.data;
+  let body: ReactNode;
+  if (!own) {
+    if (catalogState.loading) body = <LoadingState />;
+    else if (catalogState.error) body = <ErrorState onRetry={catalogState.retry} />;
+    else if (needs.places && placesState.loading) body = <LoadingState />;
+    else if (needs.places && placesState.error) body = <ErrorState onRetry={placesState.retry} />;
+    else if (needs.stores && storesState.loading) body = <LoadingState />;
+    else if (needs.stores && storesState.error) body = <ErrorState onRetry={storesState.retry} />;
+    else if (!catalog) body = <LoadingState />;
+    else if (needs.places && !places) body = <LoadingState />;
+    else if (needs.stores && !stores) body = <LoadingState />;
+    else body = <TabBody key={tab} tab={tab} data={catalog} places={places} stores={stores?.stores ?? null} />;
+  } else if (needs.places && placesState.loading) body = <LoadingState />;
+  else if (needs.places && placesState.error) body = <ErrorState onRetry={placesState.retry} />;
+  else if (needs.places && !places) body = <LoadingState />;
+  else if (tab === "vehicles") body = <VehiclesTab places={places} />;
+  else if (tab === "weapons") body = <WeaponsTab />;
+  else if (tab === "animals") body = <AnimalsTab places={places} />;
+  else body = <StoresTab />;
 
   return (
     <div className="page wide">
@@ -75,15 +98,7 @@ export function CatalogPage() {
         图鉴
       </Link>
       <Tabs value={tab} onChange={(id) => navigate(`/catalog/${id}`)} options={TABS.map(([id, label]) => ({ id, label }))} />
-      {tab === "vehicles" && <VehiclesTab places={places} />}
-      {tab === "weapons" && <WeaponsTab />}
-      {tab === "animals" && <AnimalsTab places={places} />}
-      {tab === "stores" && <StoresTab />}
-      {!own && error && <p className="empty">数据加载失败</p>}
-      {!own && !data && !error && <p className="empty">加载中</p>}
-      {!own && data && (
-        <TabBody key={tab} tab={tab} data={data} places={places} stores={stores?.stores ?? null} />
-      )}
+      {body}
     </div>
   );
 }

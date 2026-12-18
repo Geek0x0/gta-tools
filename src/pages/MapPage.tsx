@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import type { PlacePoint, PlacesData } from "../data/types";
 import { ORIGIN_X, ORIGIN_Y, WORLD_SIZE_PER_PIXEL, landExtent, markerRadius, pmTileAddress } from "../lib/geo";
 import { loadPlaces, loadRegions, useAsync } from "../lib/data";
+import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
 import { CloseButton, Code, ScrollRow, Sheet, Toggle, useMediaQuery } from "../components/ui";
 import { clusterPoints } from "../lib/cluster";
@@ -121,9 +122,10 @@ function Attribution({ wide, hd }: { wide: boolean; hd: boolean }) {
 }
 
 export function MapPage() {
-  const { data: places, error } = useAsync(loadPlaces);
-  if (error) return <p className="empty">数据加载失败</p>;
-  if (!places) return <p className="empty">加载中</p>;
+  const { data: places, loading, error, retry } = useAsync(loadPlaces);
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState onRetry={retry} />;
+  if (!places) return <LoadingState />;
   return <MapView places={places} />;
 }
 
@@ -143,7 +145,7 @@ function MapView({ places }: { places: PlacesData }) {
   const catParam = params.get("cat");
   const navigate = useNavigate();
   const wide = useMediaQuery("(min-width: 900px)");
-  const { data: regions } = useAsync(loadRegions);
+  const { data: regions, error: regionsError, retry: regionsRetry } = useAsync(loadRegions);
   const index = usePlaceIndex(places);
   const { pointByKey, pointsByCat, catMeta } = index;
   const containerRef = useRef<HTMLDivElement>(null);
@@ -506,6 +508,11 @@ function MapView({ places }: { places: PlacesData }) {
       <div className={`map-wrap${routeCat || collection ? " with-strip" : ""}`}>
         <div ref={containerRef} className="map" style={{ background: BACKGROUNDS[base] }} />
         {hdFailed && stored !== "aerial" && <div className="fc map-notice">高清底图加载失败，已切换到卫星图</div>}
+        {regionsError && (
+          <div className="fc map-notice regions-error">
+            <ErrorState onRetry={regionsRetry} />
+          </div>
+        )}
         {!wide && <MapSearch points={searchPoints} index={index} onPick={focusPoint} />}
         <ScrollRow className="quick" role="group">
           {QUICK_LAYERS.map((q, i) => {

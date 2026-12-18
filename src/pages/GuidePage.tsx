@@ -1,12 +1,21 @@
+import { ErrorState, LoadingState } from "../components/AsyncState";
 import { HubList, HubRow, PageHeader } from "../components/ui";
 import { loadCheats, loadGangs, loadPlaces, loadStory, useAsync } from "../lib/data";
 import { ROBBERY_EXCLUDED } from "../lib/guide";
 
 export function GuidePage() {
-  const { data: gangs } = useAsync(loadGangs);
-  const { data: places } = useAsync(loadPlaces);
-  const { data: cheats } = useAsync(loadCheats);
-  const { data: story } = useAsync(loadStory);
+  const gangsState = useAsync(loadGangs);
+  const placesState = useAsync(loadPlaces);
+  const cheatsState = useAsync(loadCheats);
+  const storyState = useAsync(loadStory);
+  const states = [gangsState, placesState, cheatsState, storyState];
+  const failed = states.find((s) => s.error);
+  if (failed) return <ErrorState onRetry={failed.retry} />;
+  if (states.some((s) => s.loading)) return <LoadingState />;
+  const gangs = gangsState.data;
+  const places = placesState.data;
+  const cheats = cheatsState.data;
+  const story = storyState.data;
   const robberyCats = new Set(
     places?.groups
       .find((g) => g.id === "robberies")

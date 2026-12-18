@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
 import { PageHeader, SignHeading, Tabs } from "../components/ui";
 import { loadStory, loadStoryGuide, useAsync } from "../lib/data";
@@ -40,12 +41,15 @@ function Disclosure({
 }
 
 export function GuideStoryPage() {
-  const { data, error } = useAsync(loadStory);
-  const { data: guide } = useAsync(loadStoryGuide);
+  const storyState = useAsync(loadStory);
+  const guideState = useAsync(loadStoryGuide);
   const [chapter, setChapter] = useNavState("chapter", 1);
   const [open, setOpen] = useNavState<string[]>("open", []);
-  if (error) return <p className="empty">数据加载失败</p>;
-  if (!data) return <p className="empty">加载中</p>;
+  if (storyState.loading) return <LoadingState />;
+  if (storyState.error) return <ErrorState onRetry={storyState.retry} />;
+  const data = storyState.data;
+  if (!data) return <LoadingState />;
+  const guide = guideState.data;
 
   const toggle = (id: string) => setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
   const c = data.chapters.find((x) => x.n === chapter) ?? data.chapters[0];
@@ -57,6 +61,7 @@ export function GuideStoryPage() {
         返回攻略
       </Link>
       <PageHeader title="章节攻略" sub="标题、剧情概要和任务目标均为游戏内文本；目标按脚本顺序排列，可能与实际流程略有出入。" />
+      {guideState.error && <ErrorState onRetry={guideState.retry} />}
       <Tabs
         value={String(c.n)}
         onChange={(id) => setChapter(Number(id))}

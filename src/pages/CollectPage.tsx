@@ -1,5 +1,6 @@
 import { Fragment, useMemo } from "react";
 import { Link, useParams } from "react-router";
+import { EmptyState, ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
 import { Chips, Code, HubHero, HubList, HubRow, PageHeader, Progress, SignHeading, SignLabel, Toggle } from "../components/ui";
 import type { PlacePoint, PlacesData } from "../data/types";
@@ -9,10 +10,11 @@ import { foundByCategory, showEn, usePlaceIndex } from "../lib/places";
 import { toggleFound, useProgress } from "../lib/store";
 
 export function CollectPage() {
-  const { data: places, error } = useAsync(loadPlaces);
+  const { data: places, loading, error, retry } = useAsync(loadPlaces);
   const { categoryId } = useParams();
-  if (error) return <p className="empty">数据加载失败</p>;
-  if (!places) return <p className="empty">加载中</p>;
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState onRetry={retry} />;
+  if (!places) return <LoadingState />;
   return categoryId ? <CategoryList places={places} categoryId={categoryId} /> : <Overview places={places} />;
 }
 
@@ -118,7 +120,13 @@ function CategoryList({ places, categoryId }: { places: PlacesData; categoryId: 
             <PointRow p={p} index={i + 1} found={foundSet.has(p.k)} />
           </Fragment>
         ))}
-        {shown.length === 0 && <p className="muted pad">没有条目</p>}
+        {shown.length === 0 && (
+          <EmptyState
+            action={filter !== "all" ? { label: "清除筛选", onClick: () => setFilter("all") } : undefined}
+          >
+            没有条目
+          </EmptyState>
+        )}
       </div>
     </div>
   );

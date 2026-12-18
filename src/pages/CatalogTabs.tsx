@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import taxonomy from "../../scripts/spec/catalog-taxonomy.json";
+import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
 import { MapTargetLink } from "../components/MapTargetLink";
 import { VcCredit } from "../components/VcCredit";
@@ -154,7 +155,7 @@ function VehicleHero({ slug, fallback }: { slug: string; fallback: ReactNode }) 
 }
 
 export function VehiclesTab({ places }: { places: PlacesData | null }) {
-  const { data, error } = useAsync(loadVehicles);
+  const { data, loading, error, retry } = useAsync(loadVehicles);
   const [query, setQuery] = useNavState("query", "");
   const [group, setGroup] = useNavState("group", "all");
   const [cls, setCls] = useNavState("cls", "all");
@@ -177,8 +178,9 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
   useEffect(() => {
     loadVcVehicles().then((list) => setVcIndex(list ? buildVehicleIndex(list) : null));
   }, []);
-  if (error) return <p className="empty">数据加载失败</p>;
-  if (!data) return <p className="empty">加载中</p>;
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState onRetry={retry} />;
+  if (!data) return <LoadingState />;
 
   const groups: FilterGroup[] = [
     {
@@ -252,7 +254,7 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
 }
 
 export function WeaponsTab() {
-  const { data, error } = useAsync(loadWeapons);
+  const { data, loading, error, retry } = useAsync(loadWeapons);
   const [query, setQuery] = useNavState("query", "");
   const [group, setGroup] = useNavState("group", "all");
   const [openId, setOpenId] = useNavState<string | null>("open", null);
@@ -263,8 +265,9 @@ export function WeaponsTab() {
   );
   const equipment = useMemo(() => (data?.equipment ?? []).filter((e) => matches(query, e.zh, e.en)), [data, query]);
   const [limit, more] = useLimit(JSON.stringify([query, group]));
-  if (error) return <p className="empty">数据加载失败</p>;
-  if (!data) return <p className="empty">加载中</p>;
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState onRetry={retry} />;
+  if (!data) return <LoadingState />;
 
   return (
     <TabLayout
@@ -322,7 +325,7 @@ export function WeaponsTab() {
 }
 
 export function AnimalsTab({ places }: { places: PlacesData | null }) {
-  const { data, error } = useAsync(loadAnimals);
+  const { data, loading, error, retry } = useAsync(loadAnimals);
   const [query, setQuery] = useNavState("query", "");
   const [group, setGroup] = useNavState("group", "all");
   const [openId, setOpenId] = useNavState<string | null>("open", null);
@@ -334,8 +337,9 @@ export function AnimalsTab({ places }: { places: PlacesData | null }) {
     [data, group, query],
   );
   const [limit, more] = useLimit(JSON.stringify([query, group]));
-  if (error) return <p className="empty">数据加载失败</p>;
-  if (!data) return <p className="empty">加载中</p>;
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState onRetry={retry} />;
+  if (!data) return <LoadingState />;
 
   return (
     <TabLayout
@@ -376,7 +380,7 @@ export function AnimalsTab({ places }: { places: PlacesData | null }) {
 }
 
 export function StoresTab() {
-  const { data, error } = useAsync(loadStores);
+  const { data, loading, error, retry } = useAsync(loadStores);
   const [type, setType] = useNavState("type", "all");
   const [query, setQuery] = useNavState("query", "");
   const [openBrands, setOpenBrands] = useNavState<string[]>("open", []);
@@ -388,8 +392,9 @@ export function StoresTab() {
         (!q || [b.name, ...b.stores.flatMap((s) => [s.zh, s.en, s.a ?? ""])].some((t) => t.toLowerCase().includes(q))),
     );
   }, [data, type, query]);
-  if (error) return <p className="empty">数据加载失败</p>;
-  if (!data) return <p className="empty">加载中</p>;
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState onRetry={retry} />;
+  if (!data) return <LoadingState />;
 
   const toggle = (name: string) => setOpenBrands((o) => (o.includes(name) ? o.filter((n) => n !== name) : [...o, name]));
   return (

@@ -1,6 +1,7 @@
 import { Fragment, useMemo } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Chips, Code, MapRowLink, PageHeader, Paged, SignHeading, SignLabel, useLimit } from "../components/ui";
 import type { PlacePoint, PlacesData } from "../data/types";
 import { loadPlaces, useAsync } from "../lib/data";
@@ -10,9 +11,10 @@ import { showEn, usePlaceIndex } from "../lib/places";
 import { parseSafe } from "../lib/safe";
 
 function Shell({ title, sub, children }: { title: string; sub?: string; children: (places: PlacesData) => ReactNode }) {
-  const { data, error } = useAsync(loadPlaces);
-  if (error) return <p className="empty">数据加载失败</p>;
-  if (!data) return <p className="empty">加载中</p>;
+  const { data, loading, error, retry } = useAsync(loadPlaces);
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState onRetry={retry} />;
+  if (!data) return <LoadingState />;
   return (
     <div className="page">
       <Link to="/guide" className="back">
