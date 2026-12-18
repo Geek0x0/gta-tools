@@ -204,6 +204,9 @@ function MapView({ places }: { places: PlacesData }) {
     });
     L.control.zoom({ position: "bottomright", zoomInTitle: "放大", zoomOutTitle: "缩小" }).addTo(map);
     map.fitBounds(extentRef.current);
+    map.whenReady(() => {
+      el.dataset.mapReady = "1";
+    });
     map.createPane("labels").style.zIndex = "650";
     map.getPane("labels")!.style.pointerEvents = "none";
     map.on("click", () => setSelectedKey(null));
@@ -213,6 +216,7 @@ function MapView({ places }: { places: PlacesData }) {
     return () => {
       L.Util.cancelAnimFrame((renderer as unknown as { _redrawRequest?: number })._redrawRequest ?? 0);
       map.remove();
+      delete el.dataset.mapReady;
       mapRef.current = null;
     };
   }, []);
@@ -501,8 +505,8 @@ function MapView({ places }: { places: PlacesData }) {
           {BASE_LABELS.map(([b, label]) => (
             <button
               key={b}
-              className={stored === b ? "on" : ""}
-              aria-pressed={stored === b}
+              className={base === b ? "on" : ""}
+              aria-pressed={base === b}
               onClick={() => {
                 const kind = hdKindForBase(b);
                 if (kind) setHdFailed((failed) => ({ ...failed, [kind]: false }));
