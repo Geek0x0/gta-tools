@@ -1,4 +1,5 @@
-import { readdirSync, statSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -35,7 +36,42 @@ export function checkScreenshotBudget(root: string): string[] {
 }
 
 describe("screenshot baseline budget", () => {
-  it("requires generated baselines and enforces per-file and total budgets", () => {
+  it("requires generated baselines", () => {
+    const root = mkdtempSync(join(tmpdir(), "screenshot-budget-"));
+    try {
+      expect(checkScreenshotBudget(root).join("\n")).toContain("npm run test:visual:update");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a PNG larger than 1 MiB", () => {
+    const root = mkdtempSync(join(tmpdir(), "screenshot-budget-"));
+    const screenshots = join(root, "tests/e2e/__screenshots__/desktop");
+    mkdirSync(screenshots, { recursive: true });
+    try {
+      writeFileSync(join(screenshots, "too-large.png"), Buffer.alloc(1_048_577));
+      expect(checkScreenshotBudget(root).join("\n")).toContain("exceeds 1 MiB");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a total baseline size larger than 15 MiB", () => {
+    const root = mkdtempSync(join(tmpdir(), "screenshot-budget-"));
+    const screenshots = join(root, "tests/e2e/__screenshots__/desktop");
+    mkdirSync(screenshots, { recursive: true });
+    try {
+      for (let index = 0; index < 16; index += 1) {
+        writeFileSync(join(screenshots, `baseline-${index}.png`), Buffer.alloc(1_048_576));
+      }
+      expect(checkScreenshotBudget(root).join("\n")).toContain("exceeds 15 MiB");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("enforces budgets on generated repository baselines", () => {
     expect(checkScreenshotBudget(process.cwd())).toEqual([]);
   });
 });

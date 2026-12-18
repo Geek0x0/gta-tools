@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { firstTrackablePoint } from "./fixtures/data";
+import { firstTrackablePoint, firstVehicleId } from "./fixtures/data";
 import { waitForMap } from "./fixtures/map";
 import { seedProgress, stubTiles } from "./fixtures/tiles";
 
@@ -18,10 +18,18 @@ const routes = [
   ["more", "/more"],
 ] as const;
 
-async function stabilize(page: Page): Promise<void> {
+async function stabilize(page: Page, allowNetworkIdleTimeout = false): Promise<void> {
   await page.addStyleTag({ content: "*{animation:none!important;transition:none!important;caret-color:transparent!important}" });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
+  if (allowNetworkIdleTimeout) {
+    try {
+      await page.waitForLoadState("networkidle", { timeout: 5_000 });
+    } catch (error) {
+      if (!(error instanceof Error) || error.name !== "TimeoutError") throw error;
+    }
+  } else {
+    await page.waitForLoadState("networkidle");
+  }
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
 }
 
@@ -48,7 +56,7 @@ test.describe("@visual primary routes", () => {
     test(`@visual ${slug}`, async ({ page }) => {
       await prepare(page);
       await page.goto(path);
-      await stabilize(page);
+      await stabilize(page, path === "/more");
       if (path === "/map") await stabilizeMap(page);
       await expect(page).toHaveScreenshot(`${slug}.png`, { fullPage: true });
     });
@@ -77,8 +85,9 @@ test.describe("@visual primary routes", () => {
 
   test("@visual catalog detail", async ({ page }) => {
     await prepare(page);
-    await page.goto("/catalog/vehicles?item=v1");
+    await page.goto(`/catalog/vehicles?item=${encodeURIComponent(firstVehicleId())}`);
     await stabilize(page);
+    await expect(page.locator('.vehicle-tab[data-detail="true"]')).toBeVisible();
     await expect(page).toHaveScreenshot("catalog-detail.png", { fullPage: true });
   });
 });
