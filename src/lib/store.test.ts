@@ -3,8 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   exportJson,
+  getLastExport,
   getStorageError,
   importJson,
+  markExported,
+  parseImport,
   pruneProgress,
   reset,
   setOwnedMany,
@@ -161,5 +164,94 @@ describe("progress store cross-tab sync", () => {
     expect(s.exportJson().found).toEqual(["other"]);
     s.toggleFound("next");
     expect(JSON.parse(data.get("gta-tools:v1")!).found).toEqual(["other", "next"]);
+  });
+});
+
+describe("progress import modes and backup status", () => {
+  beforeEach(() => {
+    stubMemoryStorage();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("parseImport accepts valid payloads, dedupes, and rejects invalid shapes", () => {
+    expect(parseImport({ app: "gta-tools", version: 1, found: ["a", "a"], owned: ["o1", "o1"] })).toEqual({
+      app: "gta-tools",
+      version: 1,
+      found: ["a"],
+      owned: ["o1"],
+    });
+    const bad = [
+      null,
+      "x",
+      { app: "other", version: 1, found: [], owned: [] },
+      { app: "gta-tools", version: 2, found: [], owned: [] },
+      { app: "gta-tools", version: 1, found: [1], owned: [] },
+      { app: "gta-tools", version: 1, found: [] },
+    ];
+    for (const b of bad) expect(parseImport(b)).toBeNull();
+  });
+
+  it("merge import unions current and incoming arrays preserving first-seen order", () => {
+    reset();
+    importJson({ app: "gta-tools", version: 1, found: ["f0", "f1"], owned: ["o0"] });
+    expect(
+      importJson({ app: "gta-tools", version: 1, found: ["f1", "f2", "f2"], owned: ["o0", "o1"] }, "merge"),
+    ).toEqual({ ok: true });
+    expect(exportJson()).toEqual({
+      app: "gta-tools",
+      version: 1,
+      found: ["f0", "f1", "f2"],
+      owned: ["o0", "o1"],
+    });
+
+    expect(importJson({ app: "gta-tools", version: 1, found: ["f9"], owned: ["o9"] }, "replace")).toEqual({
+      ok: true,
+    });
+    expect(exportJson()).toEqual({ app: "gta-tools", version: 1, found: ["f9"], owned: ["o9"] });
+
+    importJson({ app: "gta-tools", version: 1, found: ["f0"], owned: ["o0"] }, "merge");
+    expect(importJson({ app: "gta-tools", version: 1, found: ["f3"], owned: ["o3"] })).toEqual({ ok: true });
+    expect(exportJson()).toEqual({ app: "gta-tools", version: 1, found: ["f3"], owned: ["o3"] });
+  });
+
+  it("merge import reports storage failure without claiming success", () => {
+    reset();
+    importJson({ app: "gta-tools", version: 1, found: ["f0"], owned: ["o0"] });
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("quota");
+      },
+    });
+    expect(
+      importJson({ app: "gta-tools", version: 1, found: ["f1"], owned: ["o1"] }, "merge"),
+    ).toEqual({ ok: false, reason: "storage" });
+    expect(getStorageError()).toContain("quota");
+    expect(exportJson()).toEqual({
+      app: "gta-tools",
+      version: 1,
+      found: ["f0", "f1"],
+      owned: ["o0", "o1"],
+    });
+  });
+
+  it("round-trips the last export timestamp and returns null on storage failure", () => {
+    const data = stubMemoryStorage();
+    expect(getLastExport()).toBeNull();
+    const ts = markExported();
+    expect(ts).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    expect(data.get("gta-tools:last-export")).toBe(ts);
+    expect(getLastExport()).toBe(ts);
+
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("denied");
+      },
+      setItem: () => {
+        throw new Error("quota");
+      },
+    });
+    expect(markExported()).toBeNull();
+    expect(getLastExport()).toBeNull();
   });
 });

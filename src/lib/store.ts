@@ -12,7 +12,10 @@ export interface Progress {
 
 export type ImportResult = { ok: true } | { ok: false; reason: "invalid" | "storage" };
 
+export type ImportMode = "replace" | "merge";
+
 const KEY = "gta-tools:v1";
+const LAST_EXPORT_KEY = "gta-tools:last-export";
 const listeners = new Set<() => void>();
 const storageListeners = new Set<() => void>();
 let storageError: string | null = null;
@@ -103,13 +106,41 @@ export function exportJson(): { app: "gta-tools"; version: 1; found: string[]; o
   return { app: "gta-tools", version: 1, found: state.found, owned: state.owned };
 }
 
-export function importJson(obj: unknown): ImportResult {
+export function parseImport(
+  obj: unknown,
+): { app: "gta-tools"; version: 1; found: string[]; owned: string[] } | null {
   const o = obj as { app?: unknown; version?: unknown; found?: unknown; owned?: unknown } | null;
   if (!o || o.app !== "gta-tools" || o.version !== 1 || !isStrings(o.found) || !isStrings(o.owned)) {
-    return { ok: false, reason: "invalid" };
+    return null;
   }
-  const ok = commit({ ...state, found: unique(o.found), owned: unique(o.owned) });
+  return { app: "gta-tools", version: 1, found: unique(o.found), owned: unique(o.owned) };
+}
+
+export function importJson(obj: unknown, mode: ImportMode = "replace"): ImportResult {
+  const parsed = parseImport(obj);
+  if (!parsed) return { ok: false, reason: "invalid" };
+  const found = mode === "merge" ? [...new Set([...state.found, ...parsed.found])] : parsed.found;
+  const owned = mode === "merge" ? [...new Set([...state.owned, ...parsed.owned])] : parsed.owned;
+  const ok = commit({ ...state, found, owned });
   return ok ? { ok: true } : { ok: false, reason: "storage" };
+}
+
+export function getLastExport(): string | null {
+  try {
+    return localStorage.getItem(LAST_EXPORT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function markExported(): string | null {
+  const timestamp = new Date().toISOString();
+  try {
+    localStorage.setItem(LAST_EXPORT_KEY, timestamp);
+    return timestamp;
+  } catch {
+    return null;
+  }
 }
 
 export function pruneProgress(validFound: ReadonlySet<string>, validOwned: ReadonlySet<string>): boolean {

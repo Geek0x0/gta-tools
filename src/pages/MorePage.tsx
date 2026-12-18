@@ -3,8 +3,18 @@ import { ErrorState, LoadingState } from "../components/AsyncState";
 import { PageHeader, SignHeading } from "../components/ui";
 import { loadProgressIndex, useAsync } from "../lib/data";
 import { summarizeProgress, validProgressSets } from "../lib/progress";
-import { exportJson, importJson, pruneProgress, reset, useProgress } from "../lib/store";
-import type { ImportResult } from "../lib/store";
+import {
+  exportJson,
+  getLastExport,
+  importJson,
+  markExported,
+  parseImport,
+  pruneProgress,
+  reset,
+  useProgress,
+  useStorageError,
+} from "../lib/store";
+import type { ImportMode, ImportResult } from "../lib/store";
 import { loadVcGangs } from "../lib/vicecity";
 
 const SOURCES = (snapshot: string | undefined): [string, string, string][] => [
@@ -29,12 +39,18 @@ export function importFeedback(result: ImportResult): string {
   return result.reason === "invalid" ? "文件格式不正确" : "导入成功，但本地存储不可用，刷新后会丢失";
 }
 
+type ParsedImport = NonNullable<ReturnType<typeof parseImport>>;
+
 export function MorePage() {
   const { found, owned } = useProgress();
+  const storageError = useStorageError();
   const { data: index, loading, error, retry } = useAsync(loadProgressIndex);
   const summary = index ? summarizeProgress(found, owned, index) : null;
   const fileRef = useRef<HTMLInputElement>(null);
   const [vcOk, setVcOk] = useState<boolean | null>(null);
+  const [lastExport, setLastExport] = useState<string | null>(() => getLastExport());
+  const [pendingImport, setPendingImport] = useState<ParsedImport | null>(null);
+  const hasProgress = found.length > 0 || owned.length > 0;
 
   useEffect(() => {
     loadVcGangs().then((r) => setVcOk(r !== null));
@@ -47,16 +63,34 @@ export function MorePage() {
     a.download = "gta-tools-progress.json";
     a.click();
     URL.revokeObjectURL(a.href);
+    const timestamp = markExported();
+    if (timestamp) setLastExport(timestamp);
   }
 
   async function upload(file: File | undefined): Promise<void> {
     if (!file) return;
     try {
-      alert(importFeedback(importJson(JSON.parse(await file.text()))));
+      const parsed = parseImport(JSON.parse(await file.text()));
+      if (!parsed) {
+        alert("文件格式不正确");
+        return;
+      }
+      setPendingImport(parsed);
     } catch {
       alert("文件格式不正确");
+    } finally {
+      if (fileRef.current) fileRef.current.value = "";
     }
-    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  function finishImport(mode: ImportMode): void {
+    if (!pendingImport) return;
+    alert(importFeedback(importJson(pendingImport, mode)));
+    setPendingImport(null);
+  }
+
+  function cancelImport(): void {
+    setPendingImport(null);
   }
 
   function prune(): void {
@@ -123,6 +157,17 @@ export function MorePage() {
               onChange={(e) => void upload(e.target.files?.[0])}
             />
           </div>
+          <div className="row">
+            <div className="grow">
+              <div>
+                存储位置：<span>{storageError ? "本地存储不可用" : "本地浏览器"}</span>
+              </div>
+              <div className="muted">{`上次导出：${lastExport ?? "尚未导出"}`}</div>
+              {hasProgress && !lastExport && (
+                <div className="muted">建议导出进度备份，以免本地数据丢失。</div>
+              )}
+            </div>
+          </div>
         </div>
       </section>
       <section className="section">
@@ -151,6 +196,36 @@ export function MorePage() {
       </section>
       <p className="muted">角色归属（Jason/Lucia）由物品标签推断，可能有误。</p>
       <p className="muted">非官方粉丝工具，与 Rockstar Games / Take-Two 无关。</p>
+      {pendingImport && (
+        <div className="backdrop" onClick={cancelImport}>
+          <div
+            className="sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="import-dialog-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sheet-head">
+              <h2 id="import-dialog-title">确认导入进度</h2>
+            </div>
+            <p>
+              导入文件包含 <span className="num">{pendingImport.found.length}</span> 个已找到点位、
+              <span className="num">{pendingImport.owned.length}</span> 件已拥有物品。
+            </p>
+            <div className="row-gap">
+              <button className="btn" onClick={() => finishImport("merge")}>
+                合并导入
+              </button>
+              <button className="btn" onClick={() => finishImport("replace")}>
+                覆盖导入
+              </button>
+              <button className="btn" onClick={cancelImport}>
+                取消
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
