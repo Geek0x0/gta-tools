@@ -17,24 +17,44 @@ import {
 } from "../lib/store";
 import type { ImportMode, ImportResult } from "../lib/store";
 import { loadVcGangs } from "../lib/vicecity";
+import { APP_COMMIT, APP_VERSION } from "../lib/version";
 
-const SOURCES = (snapshot: string | undefined): [string, string, string][] => [
+type Source = [name: string, what: string, url: string];
+
+const PRIMARY_SOURCES = (snapshot: string | undefined): Source[] => [
   [
     "LeonidaPedia",
-    "卫星图、商店图鉴、菜单数据、游戏文本、剧情文本、动物/载具/武器图片（游戏版本 1.0.2.1）",
+    "卫星图、图鉴、商店、菜单、文本与图片（游戏版本 1.0.2.1）",
     "https://leonidapedia.wiki/downloads/",
   ],
   [
     "GTAVIMap by jeanropke",
-    `点位数据与中文译名，快照日期 ${snapshot ?? "-"}；高清底图（日间/夜间，直接从其 CDN 加载）`,
+    `点位与中文译名，快照日期 ${snapshot ?? "-"}；高清底图（CDN）`,
     "https://jeanropke.github.io/GTAVIMap/",
   ],
-  ["vi-data (ragetools)", "服饰、发色、妆容和美甲的色块", "https://github.com/ragetools/vi-data"],
-  ["gta-6-map.com", "精选载具位置来源", "https://gta-6-map.com/"],
-  ["GTA VI Landmarks Data (CC BY 4.0)", "地标数据，经 GTA6Help gta6-leonida-data 获取", "https://map.gtadb.org"],
-  ["GTA6Help", "手表与服饰图片", "https://gta6help.com"],
-  ["GTA Wardrobe", "发型、胡须、穿孔、牙套、纹身图片；手表和服饰缺失图片的部分补齐", "https://gtawardrobe.com"],
 ];
+
+const SECONDARY_SOURCES: Source[] = [
+  ["vi-data (ragetools)", "服饰、发色、妆容、美甲色块", "https://github.com/ragetools/vi-data"],
+  ["gta-6-map.com", "精选载具点位", "https://gta-6-map.com/"],
+  ["GTA VI Landmarks Data (CC BY 4.0)", "地标数据（经 GTA6Help 获取）", "https://map.gtadb.org"],
+  ["GTA6Help", "手表与服饰图片", "https://gta6help.com"],
+  ["GTA Wardrobe", "发型、胡须、穿孔、牙套、纹身图片；补全手表与服饰缺图", "https://gtawardrobe.com"],
+];
+
+function SourceRow({ source }: { source: Source }) {
+  const [name, what, url] = source;
+  return (
+    <div className="row">
+      <div className="grow">
+        <a href={url} target="_blank" rel="noreferrer">
+          {name}
+        </a>
+        <div className="muted">{what}</div>
+      </div>
+    </div>
+  );
+}
 
 export function importFeedback(result: ImportResult): string {
   if (result.ok) return "导入成功";
@@ -231,29 +251,33 @@ export function MorePage() {
       <section className="section">
         <SignHeading>数据来源</SignHeading>
         <div className="rows">
-          {SOURCES(index?.snapshot).map(([name, what, url]) => (
-            <div key={url} className="row">
-              <div className="grow">
-                <a href={url} target="_blank" rel="noreferrer">
-                  {name}
-                </a>
-                <div className="muted">{what}</div>
-              </div>
-            </div>
+          {PRIMARY_SOURCES(index?.snapshot).map((source) => (
+            <SourceRow key={source[2]} source={source} />
           ))}
           <div className="row">
             <div className="grow">
               <a href="https://vice.city" target="_blank" rel="noreferrer">
                 vice.city API
               </a>
-              <div className="muted">在线补充图片与角色索引（服饰、载具、帮派；纹身、发型）</div>
+              <div className="muted">在线补充图片与角色索引</div>
             </div>
             <span>{vcOk === null ? "检测中" : vcOk ? "已连接" : "未配置 API key"}</span>
           </div>
+          <details className="source-more">
+            <summary>其他来源（{SECONDARY_SOURCES.length}）</summary>
+            <div className="rows">
+              {SECONDARY_SOURCES.map((source) => (
+                <SourceRow key={source[2]} source={source} />
+              ))}
+            </div>
+          </details>
         </div>
       </section>
       <p className="muted">角色归属（Jason/Lucia）由物品标签推断，可能有误。</p>
       <p className="muted">非官方粉丝工具，与 Rockstar Games / Take-Two 无关。</p>
+      <p className="muted fine">
+        版本 v{APP_VERSION} · 构建 {APP_COMMIT}
+      </p>
       {pendingImport && (
         <div className="backdrop" onClick={cancelImport}>
           <div

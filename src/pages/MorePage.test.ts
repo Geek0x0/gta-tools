@@ -47,6 +47,8 @@ describe("MorePage", () => {
     expect(html).toContain("失效物品");
     expect(html).toContain("清理失效进度");
     expect(html).toContain("快照日期 2026-12-16");
+    expect(html).toContain("游戏版本 1.0.2.1");
+    expect(html).toContain("版本 v0.1.0 · 构建 abc1234");
   });
 
   it("keeps progress controls accessible while the progress index loads", () => {
@@ -99,6 +101,25 @@ describe("MorePage", () => {
     expect(html).toContain('href="https://gta-6-map.com/"');
   });
 
+  it("collapses secondary sources behind a details toggle", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {},
+    });
+    reset();
+    dataMock.useAsync.mockReturnValue({ data: index, error: false, loading: false, retry: vi.fn() });
+
+    const html = renderToStaticMarkup(createElement(MorePage));
+
+    const detailsAt = html.indexOf('<details class="source-more">');
+    expect(detailsAt).toBeGreaterThan(-1);
+    expect(html).toContain("<summary>其他来源（5）</summary>");
+    expect(html.indexOf("https://leonidapedia.wiki/downloads/")).toBeLessThan(detailsAt);
+    expect(html.indexOf("https://jeanropke.github.io/GTAVIMap/")).toBeLessThan(detailsAt);
+    expect(html.indexOf("https://vice.city")).toBeLessThan(detailsAt);
+    expect(html.indexOf("https://gta6help.com")).toBeGreaterThan(detailsAt);
+  });
+
   it("describes vice.city as online supplemental images and character index only", () => {
     vi.stubGlobal("localStorage", {
       getItem: () => null,
@@ -109,7 +130,7 @@ describe("MorePage", () => {
 
     const html = renderToStaticMarkup(createElement(MorePage));
 
-    expect(html).toContain("在线补充图片与角色索引（服饰、载具、帮派；纹身、发型）");
+    expect(html).toContain("在线补充图片与角色索引");
     expect(html).not.toContain("服饰、载具、帮派数据");
   });
 
