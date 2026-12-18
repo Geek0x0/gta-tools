@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation, type InitialEntry } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CatalogData } from "../data/types";
@@ -73,6 +73,18 @@ function renderAt(initialEntries: string | InitialEntry[]) {
 
 function row(container: HTMLElement, id: string): HTMLElement | null {
   return container.querySelector<HTMLElement>(`[data-item-id="${id}"]`);
+}
+
+function manyBarberItems(count: number): CatalogData["barber"] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: `b${i}`,
+    en: `Hair ${i}`,
+    zh: `发型${i}`,
+    cat: "hairstyle",
+    sub: "standard",
+    p: 100 + i,
+    ch: "J" as const,
+  }));
 }
 
 beforeEach(() => {
@@ -153,5 +165,22 @@ describe("barber and tattoo deep links", () => {
     await screen.findByText("测试纹身");
     await waitFor(() => expect(screen.getByTestId("search").textContent).toBe(""));
     expect(container.querySelectorAll(".deep-link-target")).toHaveLength(0);
+  });
+
+  it("advances one load-more click past a deep-linked target beyond the first page", async () => {
+    dataMock.loadCatalog.mockResolvedValue({ ...catalog, barber: manyBarberItems(200) });
+    const { container } = renderAt("/catalog/barber?item=b100");
+    const rendered = () => container.querySelectorAll("[data-item-id]").length;
+
+    // The target sits past the default 60-row page, so pagination widens to 101.
+    await waitFor(() => expect(rendered()).toBe(101));
+    await waitFor(() => expect(row(container, "b100")?.classList.contains("deep-link-target")).toBe(true));
+
+    fireEvent.click(screen.getByRole("button", { name: "加载更多" }));
+
+    // One click must advance from the 101 visible rows to 161, not from the
+    // stored default of 60 (which would leave the click looking like a no-op).
+    await waitFor(() => expect(rendered()).toBe(161));
+    expect(screen.getByRole("button", { name: "加载更多" })).toBeTruthy();
   });
 });

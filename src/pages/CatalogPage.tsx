@@ -551,10 +551,11 @@ function BarberTab({ items }: { items: BarberItem[] }) {
     return out.map((it, i) => ({ it, i })).sort((a, b) => order.indexOf(a.it.cat) - order.indexOf(b.it.cat) || a.i - b.i).map((x) => x.it);
   }, [inCat, cat, showSubs, sub, query, ch, unowned, ownedSet]);
   const catZh = new Map(taxonomy.barber.categories.map((c) => [c.id, c.zh]));
-  const [limit, more] = useLimit(JSON.stringify([query, ch, unowned, cat, sub]));
 
   // Barber has no detail UI: an ?item= deep link only locates and highlights the row.
   const target = useMemo(() => (item ? (items.find((it) => it.id === item) ?? null) : null), [item, items]);
+  const targetIndex = target ? list.findIndex((it) => it.id === target.id) : -1;
+  const [limit, more] = useLimit(JSON.stringify([query, ch, unowned, cat, sub]), 60, targetIndex + 1);
   const targetVisible = !!target && list.some((it) => it.id === target.id);
   useEffect(() => {
     if (!item) {
@@ -586,8 +587,6 @@ function BarberTab({ items }: { items: BarberItem[] }) {
       window.clearTimeout(timer);
     };
   }, [item, target, targetVisible, query, unowned, cat, sub, ch, setQuery, setUnowned, setCat, setSub, setCh, clearItem]);
-  const targetIndex = target ? list.findIndex((it) => it.id === target.id) : -1;
-  const visibleLimit = targetIndex >= limit ? targetIndex + 1 : limit;
 
   const groups: FilterGroup[] = [
     {
@@ -626,7 +625,7 @@ function BarberTab({ items }: { items: BarberItem[] }) {
         resultCount: list.length,
       }}
     >
-      <Paged items={list} limit={visibleLimit} onMore={more} className="rows">
+      <Paged items={list} limit={limit} onMore={more} className="rows">
         {(it) => (
           <Fragment key={it.id}>
             {cat === "all" && list.find((x) => x.cat === it.cat) === it && <SignLabel>{catZh.get(it.cat)}</SignLabel>}
@@ -677,10 +676,10 @@ function TattooTab({ items }: { items: TattooItem[] }) {
       ),
     [items, part, query, unowned, ownedSet],
   );
-  const [limit, more] = useLimit(JSON.stringify([query, unowned, part]));
-
   // Tattoos have no detail UI: an ?item= deep link only locates and highlights the row.
   const target = useMemo(() => (item ? (items.find((it) => it.id === item) ?? null) : null), [item, items]);
+  const targetIndex = target ? list.findIndex((it) => it.id === target.id) : -1;
+  const [limit, more] = useLimit(JSON.stringify([query, unowned, part]), 60, targetIndex + 1);
   const targetVisible = !!target && list.some((it) => it.id === target.id);
   useEffect(() => {
     if (!item) {
@@ -710,8 +709,6 @@ function TattooTab({ items }: { items: TattooItem[] }) {
       window.clearTimeout(timer);
     };
   }, [item, target, targetVisible, query, unowned, part, setQuery, setUnowned, setPart, clearItem]);
-  const targetIndex = target ? list.findIndex((it) => it.id === target.id) : -1;
-  const visibleLimit = targetIndex >= limit ? targetIndex + 1 : limit;
 
   return (
     <TabLayout
@@ -725,7 +722,7 @@ function TattooTab({ items }: { items: TattooItem[] }) {
         resultCount: list.length,
       }}
     >
-      <Paged items={list} limit={visibleLimit} onMore={more} className="rows">
+      <Paged items={list} limit={limit} onMore={more} className="rows">
         {(it) => (
           <div
             key={it.id}

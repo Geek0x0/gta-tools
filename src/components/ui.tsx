@@ -254,9 +254,19 @@ export function Paged<T>({
   );
 }
 
-export function useLimit(resetKey: string, step = 60): [number, () => void] {
+export function useLimit(resetKey: string, step = 60, minimum = 0): [number, () => void] {
   const [state, setState] = useNavState("limit", { key: resetKey, limit: step });
-  const limit = state.key === resetKey ? state.limit : step;
+  const stored = state.key === resetKey ? state.limit : step;
+  const floor = Number.isFinite(minimum) ? Math.max(0, minimum) : 0;
+  const limit = Math.max(stored, floor);
+  // A caller can widen the visible page past the stored size (for example to
+  // reveal a deep-linked row). Persist that widened size so the next "load
+  // more" click advances from the rows already on screen instead of from a
+  // smaller stored value that would make the click look like a no-op.
+  useEffect(() => {
+    if (limit === stored) return;
+    setState({ key: resetKey, limit });
+  }, [limit, stored, resetKey, setState]);
   return [limit, () => setState({ key: resetKey, limit: limit + step })];
 }
 
