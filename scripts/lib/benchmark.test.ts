@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseBenchmarkSpec } from "./benchmark.ts";
+import type { PlacesData, ProgressIndexData } from "../../src/data/types.ts";
+import { parseBenchmarkSpec, resolveOursCount, summarizePlaces } from "./benchmark.ts";
 
 const tool = {
   id: "t", name: "T", evidence: ["https://example.com"],
@@ -44,5 +45,35 @@ describe("parseBenchmarkSpec", () => {
       collectedAt: "d", method: [], limits: [], tools: [tool],
       features: [feature, feature], fieldGaps: [], remediations: [],
     })).toThrow(/duplicate/i);
+  });
+});
+
+const places = {
+  snapshot: "2026-12-16",
+  groups: [
+    { id: "g1", categories: [{ id: "a", count: 3 }, { id: "b", count: 2 }] },
+    { id: "g2", categories: [{ id: "c", count: 5 }] },
+  ],
+  points: [{}, {}, {}, {}],
+} as unknown as PlacesData;
+const progress = { snapshot: "2026-12-16", trackable: { a: ["1", "2"], c: ["3"] }, ownable: [] } as unknown as ProgressIndexData;
+
+describe("summarizePlaces and resolveOursCount", () => {
+  it("summarizes category, group and trackable counts", () => {
+    const counts = summarizePlaces(places, progress);
+    expect(counts.categoryCounts.a).toBe(3);
+    expect(counts.groupCounts.g1).toBe(5);
+    expect(counts.trackable).toBe(3);
+    expect(counts.points).toBe(4);
+    expect(resolveOursCount({ kind: "categories", ids: ["a", "b"] }, counts)).toBe(5);
+    expect(resolveOursCount({ kind: "group", id: "g1" }, counts)).toBe(5);
+    expect(resolveOursCount({ kind: "trackable" }, counts)).toBe(3);
+    expect(resolveOursCount({ kind: "all" }, counts)).toBe(4);
+  });
+
+  it("throws for an unknown category or group", () => {
+    const counts = summarizePlaces(places, progress);
+    expect(() => resolveOursCount({ kind: "categories", ids: ["nope"] }, counts)).toThrow(/unknown category/);
+    expect(() => resolveOursCount({ kind: "group", id: "nope" }, counts)).toThrow(/unknown group/);
   });
 });

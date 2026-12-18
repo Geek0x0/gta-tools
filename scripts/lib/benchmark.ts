@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import type { PlacesData, ProgressIndexData } from "../../src/data/types.ts";
 
 export type Verdict = "match" | "gap" | "different-scope" | "unreproducible";
 
@@ -242,4 +243,59 @@ export function parseBenchmarkSpec(raw: unknown): BenchmarkSpec {
 export function readBenchmarkSpec(path: string): BenchmarkSpec {
   const raw = JSON.parse(readFileSync(path, "utf8")) as unknown;
   return parseBenchmarkSpec(raw);
+}
+
+export interface OursCounts {
+  snapshot: string;
+  categoryCounts: Record<string, number>;
+  groupCounts: Record<string, number>;
+  trackable: number;
+  points: number;
+}
+
+export function summarizePlaces(places: PlacesData, progress: ProgressIndexData): OursCounts {
+  const categoryCounts: Record<string, number> = {};
+  const groupCounts: Record<string, number> = {};
+
+  for (const group of places.groups) {
+    let groupTotal = 0;
+    for (const category of group.categories) {
+      categoryCounts[category.id] = (categoryCounts[category.id] ?? 0) + category.count;
+      groupTotal += category.count;
+    }
+    groupCounts[group.id] = groupTotal;
+  }
+
+  const trackable = Object.values(progress.trackable).reduce((n, keys) => n + keys.length, 0);
+
+  return {
+    snapshot: places.snapshot,
+    categoryCounts,
+    groupCounts,
+    trackable,
+    points: places.points.length,
+  };
+}
+
+export function resolveOursCount(selector: OursSelector, counts: OursCounts): number {
+  switch (selector.kind) {
+    case "categories": {
+      let total = 0;
+      for (const id of selector.ids) {
+        const count = counts.categoryCounts[id];
+        if (count === undefined) throw new Error(`unknown category ${JSON.stringify(id)}`);
+        total += count;
+      }
+      return total;
+    }
+    case "group": {
+      const count = counts.groupCounts[selector.id];
+      if (count === undefined) throw new Error(`unknown group ${JSON.stringify(selector.id)}`);
+      return count;
+    }
+    case "trackable":
+      return counts.trackable;
+    case "all":
+      return counts.points;
+  }
 }
