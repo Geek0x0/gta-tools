@@ -127,6 +127,37 @@ describe("MorePage import dialog", () => {
     expect(alertMock).not.toHaveBeenCalled();
   });
 
+  it("focuses the first dialog button when the import dialog opens and keeps Tab inside", async () => {
+    renderPage();
+
+    uploadJson(JSON.stringify({ app: "gta-tools", version: 1, found: ["f1"], owned: ["o1"] }));
+    const dialog = await screen.findByRole("dialog", { name: "确认导入进度" });
+    const merge = within(dialog).getByRole("button", { name: "合并导入" });
+    const cancel = within(dialog).getByRole("button", { name: "取消" });
+
+    await waitFor(() => expect(document.activeElement).toBe(merge));
+
+    cancel.focus();
+    fireEvent.keyDown(cancel, { key: "Tab" });
+    expect(document.activeElement).toBe(merge);
+  });
+
+  it("closes on Escape without changes and restores focus to the import button", async () => {
+    importJson({ app: "gta-tools", version: 1, found: ["f0"], owned: ["o0"] });
+    renderPage();
+    const importButton = screen.getByRole("button", { name: "导入进度" });
+
+    uploadJson(JSON.stringify({ app: "gta-tools", version: 1, found: ["f1"], owned: ["o1"] }));
+    await screen.findByRole("dialog", { name: "确认导入进度" });
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(exportJson()).toEqual({ app: "gta-tools", version: 1, found: ["f0"], owned: ["o0"] });
+    expect(alertMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement).toBe(importButton));
+  });
+
   it("alerts 文件格式不正确 for invalid JSON or payload shape and does not open the dialog", async () => {
     renderPage();
 

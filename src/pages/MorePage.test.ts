@@ -99,6 +99,20 @@ describe("MorePage", () => {
     expect(html).toContain('href="https://gta-6-map.com/"');
   });
 
+  it("describes vice.city as online supplemental images and character index only", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {},
+    });
+    reset();
+    dataMock.useAsync.mockReturnValue({ data: index, error: false, loading: false, retry: vi.fn() });
+
+    const html = renderToStaticMarkup(createElement(MorePage));
+
+    expect(html).toContain("在线补充图片与角色索引（服饰、载具、帮派；纹身、发型）");
+    expect(html).not.toContain("服饰、载具、帮派数据");
+  });
+
   it("maps import results to exact feedback copy", () => {
     expect(importFeedback({ ok: true })).toBe("导入成功");
     expect(importFeedback({ ok: false, reason: "invalid" })).toBe("文件格式不正确");

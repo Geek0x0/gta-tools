@@ -48,6 +48,8 @@ export function MorePage() {
   const { data: index, loading, error, retry } = useAsync(loadProgressIndex);
   const summary = index ? summarizeProgress(found, owned, index) : null;
   const fileRef = useRef<HTMLInputElement>(null);
+  const importBtnRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [vcOk, setVcOk] = useState<boolean | null>(null);
   const [lastExport, setLastExport] = useState<string | null>(() => getLastExport());
   const [pendingImport, setPendingImport] = useState<ParsedImport | null>(null);
@@ -56,6 +58,44 @@ export function MorePage() {
   useEffect(() => {
     loadVcGangs().then((r) => setVcOk(r !== null));
   }, []);
+
+  useEffect(() => {
+    if (!pendingImport) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const dialogEl = dialog;
+    const buttons = () => Array.from(dialogEl.querySelectorAll<HTMLButtonElement>("button:not([disabled])"));
+    buttons()[0]?.focus();
+
+    function onKeyDown(e: KeyboardEvent): void {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setPendingImport(null);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = buttons();
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !dialogEl.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialogEl.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      importBtnRef.current?.focus();
+    };
+  }, [pendingImport]);
 
   function download(): void {
     const blob = new Blob([JSON.stringify(exportJson(), null, 2)], { type: "application/json" });
@@ -133,7 +173,7 @@ export function MorePage() {
               <button className="btn" onClick={download}>
                 导出进度
               </button>
-              <button className="btn" onClick={() => fileRef.current?.click()}>
+              <button ref={importBtnRef} className="btn" onClick={() => fileRef.current?.click()}>
                 导入进度
               </button>
               {summary && summary.unknownFound + summary.unknownOwned > 0 && (
@@ -189,7 +229,7 @@ export function MorePage() {
               <a href="https://vice.city" target="_blank" rel="noreferrer">
                 vice.city API
               </a>
-              <div className="muted">服饰、载具、帮派数据；纹身、发型补充图片</div>
+              <div className="muted">在线补充图片与角色索引（服饰、载具、帮派；纹身、发型）</div>
             </div>
             <span>{vcOk === null ? "检测中" : vcOk ? "已连接" : "未配置 API key"}</span>
           </div>
@@ -200,6 +240,7 @@ export function MorePage() {
       {pendingImport && (
         <div className="backdrop" onClick={cancelImport}>
           <div
+            ref={dialogRef}
             className="sheet"
             role="dialog"
             aria-modal="true"
