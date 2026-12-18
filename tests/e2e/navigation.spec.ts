@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { expectNoOverflow } from "./fixtures/layout";
 import { stubTiles, seedProgress } from "./fixtures/tiles";
 
 const routes = [
@@ -16,16 +17,6 @@ const routes = [
   "/catalog/vehicles",
   "/more",
 ];
-
-async function expectNoOverflow(page: Page): Promise<void> {
-  const dimensions = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(dimensions.scrollWidth, `horizontal overflow: ${dimensions.scrollWidth} > ${dimensions.clientWidth}`).toBeLessThanOrEqual(
-    dimensions.clientWidth,
-  );
-}
 
 for (const path of routes) {
   test(`${path} renders`, async ({ page }) => {
