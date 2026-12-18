@@ -38,6 +38,13 @@ const fixture: VehiclesData = {
       reg: [34750],
       chan: "出售",
       tracker: "高级追踪器",
+      quotes: [
+        {
+          p: "Reddit",
+          t: "这辆车没有追踪器，可以直接登记。",
+          u: "https://example.com/quote",
+        },
+      ],
     },
     {
       id: "offroad-car",
@@ -116,6 +123,19 @@ describe("VehiclesTab detail", () => {
 
     const detail = container.querySelector(".vehicle-detail") as HTMLElement;
     expect(within(detail).queryByRole("heading", { name: "报价" })).toBeNull();
+  });
+
+  it("renders structured source quotes as text with their source link", () => {
+    const { container } = renderTab();
+
+    clickCard(container, "金纹炼狱魔");
+
+    const detail = container.querySelector(".vehicle-detail") as HTMLElement;
+    const panel = within(detail);
+    expect(panel.getByRole("heading", { name: "引述" })).toBeTruthy();
+    expect(panel.getByText("这辆车没有追踪器，可以直接登记。")).toBeTruthy();
+    const link = panel.getByRole("link", { name: "Reddit" });
+    expect(link.getAttribute("href")).toBe("https://example.com/quote");
   });
 });
 

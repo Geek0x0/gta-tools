@@ -191,9 +191,25 @@ function VehicleDetail({
       {vehicle.quotes && vehicle.quotes.length > 0 && (
         <section className="vehicle-detail-section">
           <h3>引述</h3>
-          {vehicle.quotes.map((quote, index) => (
-            <blockquote key={index}>{quote}</blockquote>
-          ))}
+          {vehicle.quotes.map((quote, index) => {
+            const quoteUrl = safeExternalUrl(quote.u);
+            return (
+              <blockquote key={index}>
+                <p>{quote.t}</p>
+                {(quote.p || quoteUrl) && (
+                  <footer className="vehicle-quote-source">
+                    {quoteUrl ? (
+                      <a href={quoteUrl} target="_blank" rel="noopener noreferrer">
+                        {quote.p ?? "来源"}
+                      </a>
+                    ) : (
+                      quote.p
+                    )}
+                  </footer>
+                )}
+              </blockquote>
+            );
+          })}
         </section>
       )}
       {vehicle.source && (

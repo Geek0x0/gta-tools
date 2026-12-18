@@ -199,6 +199,15 @@ export interface CollectionTypeOption {
   label: string;
 }
 
+export interface VehicleQuote {
+  /** Source label, e.g. "Reddit" or "B站". */
+  p?: string;
+  /** Quote text. */
+  t: string;
+  /** Optional source URL. */
+  u?: string;
+}
+
 export interface Vehicle {
   id: string;
   en: string;
@@ -234,7 +243,7 @@ export interface Vehicle {
   rec?: string;
   egg?: string;
   findTip?: { title?: string; steps?: string[]; url?: string; mapUrl?: string };
-  quotes?: string[];
+  quotes?: VehicleQuote[];
   source?: string;
   mapSource?: string;
   drivetrain?: string;
