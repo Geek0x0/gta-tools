@@ -95,7 +95,7 @@ describe("shared UI", () => {
     wide.unmount();
 
     stubMatchMedia(1000);
-    const narrow = render(<MemoryRouter><TabLayout detail={detail}><p>结果</p></TabLayout></MemoryRouter>);
+    render(<MemoryRouter><TabLayout detail={detail}><p>结果</p></TabLayout></MemoryRouter>);
     expect(screen.getByRole("dialog", { name: "详情" })).toBeTruthy();
   });
 });
