@@ -15,3 +15,6 @@ cookies.json
 .env*
 !.env.example
 .cloudflare/
+test-results/
+playwright-report/
+blob-report/
