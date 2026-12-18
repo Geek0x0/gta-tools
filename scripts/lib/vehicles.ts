@@ -1,20 +1,10 @@
-import type { Equipment, Vehicle, VehiclesData, Weapon, WeaponsData } from "../../src/data/types.ts";
+import type { Equipment, Weapon, WeaponsData } from "../../src/data/types.ts";
 import { r1 } from "./places.ts";
 import type { TextDict } from "./text.ts";
 
 interface Labels {
   name?: string;
   description?: string;
-}
-
-export interface RawVehicle {
-  id: string;
-  name: string;
-  description: string;
-  group: string;
-  class: string;
-  labels?: Labels | null;
-  ratings?: Record<string, number> | null;
 }
 
 export interface RawWeapon {
@@ -40,30 +30,6 @@ export function ratings(r: { ratings?: Record<string, number> | null }, keys: st
     if (!Object.hasOwn(rt, k)) throw new Error(`missing rating ${k}`);
     return r1(rt[k]);
   });
-}
-
-export function buildVehicles(
-  rows: RawVehicle[],
-  spec: { classZh: Record<string, string>; ratingKeys: string[] },
-  dict: TextDict,
-): VehiclesData {
-  const classes: Record<string, string> = {};
-  const vehicles = rows.map((r): Vehicle => {
-    const labels = r.labels || {};
-    if (!Object.hasOwn(classes, r.class)) {
-      classes[r.class] = dict.enToZh(r.class) || spec.classZh[r.class] || r.class;
-    }
-    return {
-      id: r.id,
-      en: r.name,
-      zh: dict.zhByLabel(labels.name) || r.name,
-      desc: dict.zhByLabel(labels.description) || r.description,
-      g: r.group,
-      c: r.class,
-      r: ratings(r, spec.ratingKeys),
-    };
-  });
-  return { classes, vehicles };
 }
 
 export function buildWeapons(

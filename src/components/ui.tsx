@@ -13,6 +13,7 @@ export function useMediaQuery(query: string): boolean {
       return () => mq.removeEventListener("change", cb);
     },
     () => window.matchMedia(query).matches,
+    () => false,
   );
 }
 
@@ -340,14 +341,22 @@ export interface FiltersProps {
   resultCount: number;
 }
 
-export function SearchInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function SearchInput({
+  value,
+  onChange,
+  placeholder = "搜索中文或英文名称",
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+}) {
   return (
     <div className="search">
       <Icon name="search" size={20} className="search-icon" />
       <input
         className="input"
         type="search"
-        placeholder="搜索中文或英文名称"
+        placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />

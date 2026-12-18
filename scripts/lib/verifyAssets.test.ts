@@ -21,7 +21,11 @@ async function makeFixture(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "gta-verify-assets-"));
   roots.push(root);
   await put(root, "public/data/places.json", JSON.stringify({ snapshot: "2026-12-16" }));
-  await put(root, "public/data/vehicles.json", JSON.stringify({ classes: {}, vehicles: [{ id: "veh1" }] }));
+  await put(
+    root,
+    "public/data/vehicles.json",
+    JSON.stringify({ types: [], typeGroups: [], collectionTypes: [], vehicles: [{ id: "veh1", pic: "veh1.webp" }] }),
+  );
   await put(root, "public/data/weapons.json", JSON.stringify({ weapons: [], equipment: [] }));
   await put(root, "public/data/animals.json", JSON.stringify({ animals: [] }));
   await put(
@@ -50,6 +54,9 @@ describe("verifyAssets", () => {
     await rm(join(root, "public/img/vehicles/veh1.webp"));
     const errors = await verifyAssets(root);
     expect(errors.some((e) => e.includes("img/"))).toBe(true);
+    expect(
+      errors.some((e) => e.includes("img/vehicles/veh1.webp: missing (referenced by data/vehicles.json)")),
+    ).toBe(true);
   });
 
   it("requires and verifies dist/client when requested", async () => {
@@ -65,7 +72,11 @@ describe("verifyAssets", () => {
   it("fails when dist/client differs from the manifest", async () => {
     const root = await makeFixture();
     await copyPublicToDist(root);
-    await put(root, "dist/client/data/vehicles.json", JSON.stringify({ classes: {}, vehicles: [] }));
+    await put(
+      root,
+      "dist/client/data/vehicles.json",
+      JSON.stringify({ types: [], typeGroups: [], collectionTypes: [], vehicles: [] }),
+    );
     await put(root, "dist/client/img/vehicles/veh1.webp", Buffer.from("changed car"));
     const errors = await verifyAssets(root, { requireDist: true });
     expect(errors.some((e) => e.includes("data/vehicles.json"))).toBe(true);

@@ -58,7 +58,7 @@ describe("committed public/data", () => {
       barber: 312,
       clothing: 442,
       tattoos: 790,
-      vehicles: 543,
+      vehicles: 585,
       watches: 66,
       weapons: 192,
     });
@@ -128,6 +128,53 @@ describe("committed public/data", () => {
     expect(new Set(cheats.cheats.map((c) => c.id)).size).toBe(cheats.cheats.length);
     const regions = await read<RegionsData>("regions");
     expect(regions.regions.length).toBeGreaterThan(0);
+  });
+
+  it("validates vehicle catalog counts and photo references", async () => {
+    const vehicles = await read<VehiclesData>("vehicles");
+    expect(vehicles.vehicles).toHaveLength(594);
+    expect(new Set(vehicles.vehicles.map((v) => v.id)).size).toBe(vehicles.vehicles.length);
+    expect({
+      rare: vehicles.vehicles.filter((v) => v.cat === "rare").length,
+      limited: vehicles.vehicles.filter((v) => v.cat === "limited").length,
+      easter_egg: vehicles.vehicles.filter((v) => v.cat === "easter_egg").length,
+      gang: vehicles.vehicles.filter((v) => v.cat === "gang").length,
+      street: vehicles.vehicles.filter((v) => v.cat === "street" || v.alsoBase === true).length,
+    }).toEqual({ rare: 212, limited: 41, easter_egg: 44, gang: 21, street: 279 });
+    expect(vehicles.vehicles.filter((v) => v.alsoBase).map((v) => v.id).sort()).toEqual([
+      "mercanblast", "rumpo", "swampblaster",
+    ]);
+    expect(vehicles.types).toHaveLength(19);
+    expect(vehicles.vehicles.filter((v) => v.pic).length).toBe(593);
+    expect(vehicles.vehicles.find((v) => v.id === "street-surfer")?.pic).toBeUndefined();
+
+    const perType: Record<string, number> = {};
+    for (const vehicle of vehicles.vehicles) {
+      for (const type of vehicle.types) {
+        perType[type] = (perType[type] ?? 0) + 1;
+      }
+    }
+    expect(perType).toEqual({
+      超跑: 35,
+      跑车: 26,
+      轿跑: 48,
+      肌肉车: 75,
+      轿车: 45,
+      SUV: 43,
+      越野: 17,
+      皮卡: 44,
+      厢式车: 25,
+      房车: 6,
+      卡车: 12,
+      运输车: 6,
+      作业车: 29,
+      应急车: 7,
+      军用: 8,
+      摩托: 73,
+      自行车: 13,
+      水上: 49,
+      飞行: 33,
+    });
   });
 
   it("does not add visible duplicate coordinate groups", async () => {

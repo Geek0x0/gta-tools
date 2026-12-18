@@ -186,24 +186,89 @@ export interface Animal {
   size?: string;
 }
 
-export interface VehiclesData {
-  /** Class id (English, as the game groups vehicles) -> Chinese label. */
-  classes: Record<string, string>;
-  vehicles: Vehicle[];
+export type CollectionType = "all" | "rare" | "limited" | "easter_egg" | "gang" | "street";
+export type VehicleCategory = Exclude<CollectionType, "all">;
+
+export interface VehicleTypeGroup {
+  label: string;
+  types: string[];
+}
+
+export interface CollectionTypeOption {
+  id: CollectionType;
+  label: string;
 }
 
 export interface Vehicle {
-  /** Also the image name: /img/vehicles/<id>.webp */
   id: string;
   en: string;
   zh: string;
-  desc: string;
-  /** Group id from catalog-taxonomy.json `vehicles.groups`. */
-  g: string;
-  /** Class id, key of `classes`. */
-  c: string;
-  /** Ratings 0-10 in the order of `vehicles.ratingKeys`; null when the game lists none. */
-  r: number[] | null;
+  base?: string;
+  modelZh?: string;
+  cat: VehicleCategory;
+  alsoBase?: boolean;
+  types: string[];
+  style?: string;
+  /** Image filename under /img/vehicles/; undefined when no source or fallback image resolves (e.g. street-surfer). */
+  pic?: string;
+  realModel?: {
+    name: string;
+    zh?: string;
+    aliases?: string[];
+    sources?: string | string[];
+    disputed?: boolean;
+    path?: string;
+    [key: string]: unknown;
+  };
+  aliases?: string[];
+  variantFeature?: string;
+  photoSource?: string;
+  photoBase?: string;
+  standoutSet?: string;
+  region?: string;
+  area?: string;
+  region_zh?: string;
+  area_zh?: string;
+  loc_zh?: string;
+  unlock?: string;
+  rec?: string;
+  egg?: string;
+  findTip?: { title?: string; steps?: string[]; url?: string; mapUrl?: string };
+  quotes?: string[];
+  source?: string;
+  mapSource?: string;
+  drivetrain?: string;
+  enginePosition?: string;
+  engineBasis?: string;
+  engineNote?: string;
+  realModelNote?: string;
+  drivingSource?: string;
+  modTest?: { shop?: string; note?: string; source?: string; url?: string };
+  sell_range?: number[];
+  reg?: number[];
+  seats?: number;
+  storage?: number;
+  chan?: string;
+  tracker?: string;
+  speed?: number;
+  accel?: number;
+  catalogRank?: number;
+  asphalt?: number;
+  offroad?: number;
+  asphaltHandling?: number;
+  offroadHandling?: number;
+  strength?: number;
+  asphaltGameta?: number;
+  x?: number;
+  y?: number;
+  [key: string]: unknown;
+}
+
+export interface VehiclesData {
+  types: string[];
+  typeGroups: VehicleTypeGroup[];
+  collectionTypes: CollectionTypeOption[];
+  vehicles: Vehicle[];
 }
 
 export interface WeaponsData {

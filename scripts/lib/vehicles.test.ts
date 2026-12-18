@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildTextDict, joaat } from "./text.ts";
-import { buildVehicles, buildWeapons, ratings } from "./vehicles.ts";
+import { buildWeapons, ratings } from "./vehicles.ts";
 
 const dict = buildTextDict(
   [
@@ -25,28 +25,6 @@ describe("ratings", () => {
 
   it("throws on a missing key", () => {
     expect(() => ratings({ ratings: { Speed: 1 } }, keys)).toThrow(/Strength/);
-  });
-});
-
-describe("buildVehicles", () => {
-  const out = buildVehicles(
-    [
-      { id: "a", name: "Fast", description: "d", group: "Cars", class: "Sports", labels: { name: "V_NAME", description: "V_DESC" }, ratings: { Speed: 9, Strength: 5 } },
-      { id: "b", name: "Slow", description: "d2", group: "Cars", class: "Donks" },
-      { id: "c", name: "Odd", description: "d3", group: "Bikes", class: "Unknown Class" },
-      { id: "d", name: "Twin", description: "d4", group: "Cars", class: "Sports" },
-    ],
-    { classZh: { Donks: "高脚车", Sports: "运动" }, ratingKeys: keys },
-    dict,
-  );
-
-  it("falls back from dictionary to the taxonomy to the English class", () => {
-    expect(out.classes).toEqual({ Sports: "跑车", Donks: "高脚车", "Unknown Class": "Unknown Class" });
-  });
-
-  it("builds vehicles with label text and ratings", () => {
-    expect(out.vehicles[0]).toEqual({ id: "a", en: "Fast", zh: "极速", desc: "很快。", g: "Cars", c: "Sports", r: [9, 5] });
-    expect(out.vehicles[1]).toMatchObject({ zh: "Slow", desc: "d2", r: null });
   });
 });
 

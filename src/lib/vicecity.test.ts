@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loadVcGangs, loadVcVehicle, buildVcIndex, buildVehicleIndex, findVcGang, findVcVehicle, itemThumb, variantImage, vehicleKey } from "./vicecity";
+import { loadVcGangs, buildVcIndex, findVcGang, itemThumb, variantImage } from "./vicecity";
 import type { VcClothing, VcGang } from "./vicecity";
 
 function clothing(over: Partial<VcClothing>): VcClothing {
@@ -81,31 +81,6 @@ describe("findVcGang", () => {
   });
 });
 
-describe("vehicle matching", () => {
-  const v = (slug: string, full_name: string, image: string | null) => ({ slug, name: slug, make: null, full_name, image });
-  const index = buildVehicleIndex([
-    v("dup-a", "Obey 8F Drafter", null),
-    v("dup-b", "Obey 8F Drafter", "b.webp"),
-    v("dup-c", "Obey 8F Drafter", "c.webp"),
-    v("arc", "Dundreary '93 Arcturus", "arc.webp"),
-  ]);
-
-  it("builds an order-independent token key", () => {
-    expect(vehicleKey("'93 Dundreary Arcturus")).toBe(vehicleKey("Dundreary '93 Arcturus"));
-    expect(vehicleKey("Obey 8F Drafter")).toBe("8f drafter obey");
-  });
-
-  it("matches our English name and keeps the first entry that has an image", () => {
-    expect(findVcVehicle(index, "'93 Dundreary Arcturus", "Cars")?.slug).toBe("arc");
-    expect(findVcVehicle(index, "Obey 8F Drafter", "Cars")?.slug).toBe("dup-b");
-    expect(findVcVehicle(index, "Nothing", "Cars")).toBeNull();
-  });
-
-  it("skips standout vehicles", () => {
-    expect(findVcVehicle(index, "'93 Dundreary Arcturus", "Standout")).toBeNull();
-  });
-});
-
 describe("vice.city load caching", () => {
   afterEach(() => vi.unstubAllGlobals());
   const ok = (body: unknown) => ({ ok: true, json: async () => body });
@@ -118,18 +93,6 @@ describe("vice.city load caching", () => {
     expect(a).toBe(b);
     expect(await a).toEqual([{ slug: "k" }]);
     await loadVcGangs();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it("retries a failed vehicle detail", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockRejectedValueOnce(new Error("net"))
-      .mockResolvedValue(ok({ data: { images: { default: "d.webp" } } }));
-    vi.stubGlobal("fetch", fetchMock);
-    expect(await loadVcVehicle("x")).toBeNull();
-    expect(await loadVcVehicle("x")).toEqual({ default: "d.webp", configurations: [] });
-    await loadVcVehicle("x");
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

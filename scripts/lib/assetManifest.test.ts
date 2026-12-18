@@ -78,7 +78,9 @@ describe("assetManifest", () => {
 
   it("checks data-referenced local images including clothing spec mappings", async () => {
     const root = await makeRoot();
-    await put(root, "data/vehicles.json", JSON.stringify({ classes: {}, vehicles: [{ id: "veh1" }] }));
+    await put(root, "data/vehicles.json", JSON.stringify({
+      vehicles: [{ id: "veh1", pic: "veh1.webp" }, { id: "nopic", pic: "" }],
+    }));
     await put(root, "data/weapons.json", JSON.stringify({ weapons: [{ id: "wep1" }], equipment: [] }));
     await put(root, "data/animals.json", JSON.stringify({ animals: [{ id: "ani1" }] }));
     await put(
@@ -114,11 +116,16 @@ describe("assetManifest", () => {
     await rm(join(root, "img/vehicles/veh1.webp"));
     const errors = await validateAssetReferences(root, clothingSpec);
     expect(errors.some((e) => e.includes("img/vehicles/veh1.webp"))).toBe(true);
+    expect(errors.some((e) => e.includes("img/vehicles/nopic.webp"))).toBe(false);
   });
 
   it("requires every duplicate-en variant and handles nested {J, L} clothing records", async () => {
     const root = await makeRoot();
-    await put(root, "data/vehicles.json", JSON.stringify({ classes: {}, vehicles: [] }));
+    await put(
+      root,
+      "data/vehicles.json",
+      JSON.stringify({ types: [], typeGroups: [], collectionTypes: [], vehicles: [] }),
+    );
     await put(root, "data/weapons.json", JSON.stringify({ weapons: [], equipment: [] }));
     await put(root, "data/animals.json", JSON.stringify({ animals: [] }));
     await put(

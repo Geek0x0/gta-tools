@@ -265,8 +265,8 @@ export async function validateAssetReferences(
   const vehicles = await readDataFile(assetRoot, "vehicles.json", errors);
   if (vehicles !== null) {
     for (const item of asArray(prop(vehicles, "vehicles"))) {
-      const id = stringProp(item, "id");
-      if (id) requireImage(`img/vehicles/${id}.webp`, "data/vehicles.json");
+      const pic = stringProp(item, "pic");
+      if (pic) requireImage(`img/vehicles/${pic}`, "data/vehicles.json");
     }
   }
 

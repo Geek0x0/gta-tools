@@ -42,7 +42,7 @@ export function CatalogHubPage() {
     ["watches", "手表", "各品牌腕表", catalog?.clothing.filter((c) => c.sub === "watches").length],
     ["barber", "发型妆容", "发型、胡须、妆容与美甲", catalog?.barber.length],
     ["tattoos", "纹身", "按身体部位浏览", catalog?.tattoos.length],
-    ["vehicles", "载具", "含评级与说明", vehicles?.vehicles.length],
+    ["vehicles", "载具", "收录类型、特别版与获取方式", vehicles?.vehicles.length],
     ["weapons", "武器", "含评级与说明，另有装备", weapons?.weapons.length],
     ["animals", "动物", "狩猎、钓鱼与其他", animals?.animals.length],
     ["stores", "服装店", "各店货架类别与位置", stores?.stores.length],
