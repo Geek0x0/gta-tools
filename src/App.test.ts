@@ -61,16 +61,20 @@ describe("mobile progress entry", () => {
     });
     reset();
     toggleFound("f0");
-    dataMock.useAsync.mockReturnValue({
-      data: {
-        snapshot: "2026-12-16",
-        trackable: { a: ["f0", "f1"] },
-        ownable: [],
-      },
-      error: false,
-      loading: false,
-      retry: vi.fn(),
-    });
+    dataMock.useAsync.mockImplementation((loader: unknown) =>
+      loader === null
+        ? { data: null, error: false, loading: false, retry: vi.fn() }
+        : {
+            data: {
+              snapshot: "2026-12-16",
+              trackable: { a: ["f0", "f1"] },
+              ownable: [],
+            },
+            error: false,
+            loading: false,
+            retry: vi.fn(),
+          },
+    );
 
     const html = renderToStaticMarkup(
       createElement(MemoryRouter, { initialEntries: ["/more"] }, createElement(App)),

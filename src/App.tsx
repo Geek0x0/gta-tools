@@ -4,6 +4,7 @@ import { LoadingState } from "./components/AsyncState";
 import { Icon } from "./components/icons";
 import type { IconName } from "./components/icons";
 import { FirstRunTips } from "./components/FirstRunTips";
+import { GlobalSearch } from "./components/GlobalSearch";
 import { Logo, Progress } from "./components/ui";
 import { loadProgressIndex, useAsync } from "./lib/data";
 import { summarizeProgress } from "./lib/progress";
@@ -88,6 +89,7 @@ export function App() {
             <span>{label}</span>
           </NavLink>
         ))}
+        <GlobalSearch />
         <RailProgress />
         <MobileProgress />
       </nav>
