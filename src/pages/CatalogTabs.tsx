@@ -4,6 +4,7 @@ import taxonomy from "../../scripts/spec/catalog-taxonomy.json";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
 import { MapTargetLink } from "../components/MapTargetLink";
+import { MediaImage } from "../components/MediaImage";
 import { VcCredit } from "../components/VcCredit";
 import type { PlacesData } from "../data/types";
 import { WEAPON_TARGET, animalTarget, vehicleTarget } from "../lib/catalogMap";
@@ -64,7 +65,7 @@ function MediaCard({
   return (
     <button className={`card${selected ? " selected" : ""}`} onClick={onSelect}>
       <span className={`media-wrap${zoomed ? " zoomed" : ""}`}>
-        <img className="media-img" src={`/img/${imgDir}/${item.id}.webp`} loading="lazy" alt="" />
+        <MediaImage className="media-img" src={`/img/${imgDir}/${item.id}.webp`} loading="lazy" alt="" />
       </span>
       <span className="card-body">
         <strong className="card-name">{item.zh}</strong>
@@ -94,7 +95,7 @@ function MediaDetail({
     <>
       {hero ?? (
         <span className={`media-wrap lg${zoomed ? " zoomed" : ""}`}>
-          <img className="media-img" src={`/img/${imgDir}/${item.id}.webp`} alt="" />
+          <MediaImage className="media-img" src={`/img/${imgDir}/${item.id}.webp`} alt="" />
         </span>
       )}
       <h2 className="detail-title">{item.zh}</h2>
@@ -129,7 +130,7 @@ function VehicleHero({ slug, fallback }: { slug: string; fallback: ReactNode }) 
   return (
     <>
       <div className="hd-wrap">
-        <img src={src} alt="" />
+        <MediaImage src={src} alt="" fallback={fallback} />
       </div>
       {configs.length > 1 && (
         <div className="conf-dots">

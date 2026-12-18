@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
 import type { IconName } from "../components/icons";
 import { MapTargetLink } from "../components/MapTargetLink";
+import { MediaImage } from "../components/MediaImage";
 import { OwnedToggle, Paged, Price, SignLabel, Tabs, TabLayout, useLimit } from "../components/ui";
 import type { FilterGroup } from "../components/ui";
 import type { BarberItem, CatalogData, Character, ClothingItem, PlacesData, Store, TattooItem } from "../data/types";
@@ -167,6 +168,7 @@ function localClothingSrc(
 
 function Visual({
   src,
+  fallbackSrc,
   sec,
   sub,
   col,
@@ -174,17 +176,13 @@ function Visual({
   size,
 }: {
   src: string | null;
+  fallbackSrc?: string | null;
   sec: string;
   sub: string;
   col?: string;
   sw?: string;
   size: "sm" | "lg" | "card";
 }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
-  if (src && !failed) {
-    return <img className={`visual ${size}`} src={src} loading="lazy" alt="" onError={() => setFailed(true)} />;
-  }
   const color = taxonomy.colors.find((c) => c.id === col);
   const icon: IconName = sub === "watches" ? "watch" : (SECTION_ICON[sec] ?? "accessory");
   const style = sw
@@ -192,10 +190,21 @@ function Visual({
     : color?.hex
       ? { background: `color-mix(in srgb, ${color.hex} 18%, var(--surface-2))` }
       : undefined;
-  return (
+  const fallbackNode = (
     <div className={`visual ${size} swatch-tile${!sw && col && !color?.hex ? " pattern" : ""}`} style={style}>
       <Icon name={icon} size={size === "sm" ? 28 : size === "card" ? 36 : 48} />
     </div>
+  );
+  if (!src) return fallbackNode;
+  return (
+    <MediaImage
+      className={`visual ${size}`}
+      src={src}
+      fallbackSrc={fallbackSrc}
+      loading="lazy"
+      alt=""
+      fallback={fallbackNode}
+    />
   );
 }
 
@@ -356,7 +365,7 @@ function ClothingTab({
               className={`card card-v${open?.id === it.id ? " selected" : ""}`}
               onClick={() => setOpenId(open?.id === it.id ? null : it.id)}
             >
-              <Visual src={src} sec={it.sec} sub={it.sub} col={vs[0]?.col?.[0]} sw={vs[0]?.sw} size="card" />
+              <Visual src={src} fallbackSrc={local} sec={it.sec} sub={it.sub} col={vs[0]?.col?.[0]} sw={vs[0]?.sw} size="card" />
               <span className="card-body">
                 <strong className="card-name clamp-2">{it.zh}</strong>
                 {showEn(it.zh, it.en) && <span className="en clamp-1">{it.en}</span>}
@@ -444,7 +453,7 @@ function ClothingDetail({
     (vc ? variantImage(vc, item.en, first?.en, first?.ch) : null);
   return (
     <>
-      {hero && <Visual src={hero} sec={item.sec} sub={item.sub} size="lg" />}
+      {hero && <Visual src={hero} fallbackSrc={localHero} sec={item.sec} sub={item.sub} size="lg" />}
       <h2 className="detail-title">{item.zh}</h2>
       {showEn(item.zh, item.en) && <div className="en">{item.en}</div>}
       <div className="rows">
