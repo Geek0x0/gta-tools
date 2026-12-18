@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildViceAtlasVehicles, parseViceAtlasCarsScript } from "./viceAtlas.ts";
+import {
+  buildViceAtlasVehicles,
+  parseViceAtlasCarsScript,
+  parseViceAtlasPhotoPack,
+} from "./viceAtlas.ts";
 import type { ViceAtlasSnapshot } from "./viceAtlas.ts";
 
 const root = join(import.meta.dirname, "../..");
@@ -13,6 +17,11 @@ describe("vice atlas source", () => {
   it("parses the source cars script", () => {
     const script = 'const cars = [{"id":"a","en":"A","cat":"street"}]; window.garageImageGroups={};';
     expect(parseViceAtlasCarsScript(script)).toEqual([{ id: "a", en: "A", cat: "street" }]);
+  });
+
+  it("parses photo packs into filename data URLs", () => {
+    const script = 'Object.assign(vehiclePhotoURLs,{"car.webp":"data:image/webp;base64,AAAA"});';
+    expect(parseViceAtlasPhotoPack(script)).toEqual({ "car.webp": "data:image/webp;base64,AAAA" });
   });
 
   it("builds the exact 594-vehicle taxonomy and counts", () => {

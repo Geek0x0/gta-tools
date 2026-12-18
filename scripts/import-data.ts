@@ -39,8 +39,13 @@ import { mergeSwatches } from "./lib/swatch.ts";
 import type { BarberSwatch, SwatchItem } from "./lib/swatch.ts";
 import { markerContent, markerPath } from "./lib/sourceMarkers.ts";
 import { buildTextDict } from "./lib/text.ts";
-import { buildVehicles, buildWeapons } from "./lib/vehicles.ts";
-import type { RawEquipment, RawVehicle, RawWeapon } from "./lib/vehicles.ts";
+import { buildWeapons } from "./lib/vehicles.ts";
+import type { RawEquipment, RawWeapon } from "./lib/vehicles.ts";
+import {
+  buildViceAtlasVehicles,
+  importViceAtlasPhotos,
+} from "./lib/viceAtlas.ts";
+import type { ViceAtlasSnapshot } from "./lib/viceAtlas.ts";
 
 interface CuratedVehicleLocation {
   key: string;
@@ -77,10 +82,6 @@ const ZIPS = {
     url: `${LP}/data/animals-8f0fb2bc5b.zip`,
     sha256: "8f0fb2bc5b0d602242171e1f8831e21eb60f95f71cc0e88567d0a94dc8bc5863",
   },
-  vehicles: {
-    url: `${LP}/data/vehicles-af50256f60.zip`,
-    sha256: "af50256f6093f9910e790d0ee43d85f12ccc14bae977a590abfb6b9c99f36d86",
-  },
   weapons: {
     url: `${LP}/data/weapons-936a50c45f.zip`,
     sha256: "936a50c45f14d0be067519897f10a56f9e5e7153e17c8c4d95ed959279ab3db5",
@@ -92,10 +93,6 @@ const ZIPS = {
   mapLayers: {
     url: `${LP}/data/map-layers-0121494c38.zip`,
     sha256: "0121494c38fd858e04136d9d92e13336032de66bc0a2feda6bf9e1a05ad56894",
-  },
-  vehicleImages: {
-    url: `${LP}/images/images-vehicles-a53cb43be5.zip`,
-    sha256: "54624af72fbb3bf65e2dc11a4b2723e52edc3a8c9dfbc65388cc208c12c7d1c1",
   },
   weaponImages: {
     url: `${LP}/images/images-weapons-914068a7b8.zip`,
@@ -486,10 +483,8 @@ const animalFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.animals)), {
   filter: (f) => f.name === "menu_animals.jsonl",
 });
 const animalImageCount = await writeImages(ZIPS.animalImages, () => cachedZip(ZIPS.animalImages), "animals");
-const vehicleImageCount = await writeImages(ZIPS.vehicleImages, () => cachedZip(ZIPS.vehicleImages), "vehicles");
 const weaponImageCount = await writeImages(ZIPS.weaponImages, () => cachedZip(ZIPS.weaponImages), "weapons");
 const aerialTileCount = await writeAerialTiles(ZIPS.aerial, () => cachedZip(ZIPS.aerial));
-const vehicleFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.vehicles)), { filter: (f) => f.name === "menu_vehicles.jsonl" });
 const weaponFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.weapons)), { filter: (f) => f.name === "menu_weapons.jsonl" });
 const storyFiles = unzipSync(new Uint8Array(await cachedZip(ZIPS.story)), {
   filter: (f) => f.name === "missions.jsonl" || f.name === "objectives.jsonl",
@@ -556,7 +551,13 @@ for (const c of summary.perCategory) {
   landmarks.push({ slug: c.slug, name: c.name, items: file.items });
 }
 
-const vehicles = buildVehicles(jsonl<RawVehicle>(vehicleFiles, "menu_vehicles.jsonl"), taxonomy.vehicles, dict);
+const vehicleSnapshot = await readSpec<ViceAtlasSnapshot>("vice-atlas-cars.json");
+const vehicles = buildViceAtlasVehicles(vehicleSnapshot);
+const vehicleImageCount = await importViceAtlasPhotos(
+  vehicles,
+  join(root, "public/img/vehicles"),
+  cacheDir,
+);
 const places = buildPlaces({
   datasets,
   landmarks,
@@ -677,8 +678,8 @@ const report: [string, number][] = [
   ["animals", animals.animals.length],
   ["animal images", animalImageCount],
   ["vehicles", vehicles.vehicles.length],
-  ["vehicles with ratings", vehicles.vehicles.filter((v) => v.r).length],
-  ["vehicle classes", Object.keys(vehicles.classes).length],
+  ["vehicle types", vehicles.types.length],
+  ["vehicle collection types", vehicles.collectionTypes.length],
   ["weapons", weapons.weapons.length],
   ["weapons with ratings", weapons.weapons.filter((w) => w.r).length],
   ["equipment", weapons.equipment.length],
