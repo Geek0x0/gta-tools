@@ -10,17 +10,17 @@ import type { HdKind } from "../lib/hdTiles";
 import { loadPlaces, loadRegions, useAsync } from "../lib/data";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
-import { CloseButton, Code, ScrollRow, Sheet, Toggle, useMediaQuery } from "../components/ui";
+import { PointCard } from "../components/PointCard";
+import { CloseButton, ScrollRow, Sheet, Toggle, useMediaQuery } from "../components/ui";
 import { TreasureProgress } from "../components/TreasureProgress";
 import { clusterPoints } from "../lib/cluster";
 import { defaultCats, foundByCategory, showEn, usePlaceIndex } from "../lib/places";
-import { SAFES_CATEGORY } from "../lib/guide";
-import { parseSafe } from "../lib/safe";
 import type { PlaceIndex } from "../lib/places";
 import { buildRoute, nextRouteStop, routeLength } from "../lib/route";
 import { resolveMapCollection } from "../lib/mapCollection";
 import { mapSearchCandidates, searchPlaces } from "../lib/placeSearch";
 import { treasureProgress } from "../lib/treasure";
+import { quickLayerIds, shouldCluster, visiblePoints } from "../lib/mapView";
 import { setBase, setCats, setLabels, toggleFound, useProgress } from "../lib/store";
 import type { BaseMap } from "../lib/store";
 
@@ -120,9 +120,6 @@ export function MapPage() {
   return <MapView places={places} />;
 }
 
-const CLUSTER_MAX_ZOOM = 2;
-const CLUSTER_MIN_POINTS = 300;
-
 function clusterSize(n: number): number {
   return n < 10 ? 22 : n < 50 ? 28 : 34;
 }
@@ -168,32 +165,11 @@ function MapView({ places }: { places: PlacesData }) {
     () => resolveMapCollection({ route: routeParam, place, points: pointsParam, cat: catParam }, index),
     [routeParam, place, pointsParam, catParam, index],
   );
-  const visible = useMemo(() => {
-    const out: { p: PlacePoint; color: string; trackable: boolean; found: boolean }[] = [];
-    if (collection) {
-      for (const p of collection.points) {
-        const meta = catMeta.get(p.c);
-        out.push({
-          p,
-          color: meta?.color ?? "#888",
-          trackable: !!(p.tr ?? meta?.track),
-          found: foundSet.has(p.k),
-        });
-      }
-      return out;
-    }
-    for (const cat of routeCat ? [routeCat] : enabled) {
-      const meta = catMeta.get(cat);
-      const color = meta?.color ?? "#888";
-      for (const p of pointsByCat.get(cat) ?? []) {
-        const found = foundSet.has(p.k);
-        if (found && hideFound) continue;
-        out.push({ p, color, trackable: !!(p.tr ?? meta?.track), found });
-      }
-    }
-    return out;
-  }, [collection, enabled, foundSet, hideFound, pointsByCat, catMeta, routeCat]);
-  const clustered = !routeCat && !collection && zoom <= CLUSTER_MAX_ZOOM && visible.length > CLUSTER_MIN_POINTS;
+  const visible = useMemo(
+    () => visiblePoints({ collection, routeCat, enabled, pointsByCat, catMeta, foundSet, hideFound }),
+    [collection, enabled, foundSet, hideFound, pointsByCat, catMeta, routeCat],
+  );
+  const clustered = shouldCluster({ routeCat, hasCollection: !!collection, zoom, count: visible.length });
 
   const stops = useMemo(() => {
     if (!routeCat) {
@@ -477,12 +453,7 @@ function MapView({ places }: { places: PlacesData }) {
   }
 
   const routeKm = useMemo(() => routeLength(stops.map((k) => pointByKey.get(k)!)) / 1000, [stops, pointByKey]);
-  const activeQuick = QUICK_LAYERS.map((q) => quickCats(q.group, q.cats));
-
-  function quickCats(group?: string, cats?: string[]): string[] {
-    const ids = group ? (places.groups.find((g) => g.id === group)?.categories.map((c) => c.id) ?? []) : (cats ?? []);
-    return ids.filter((id) => catMeta.has(id));
-  }
+  const activeQuick = QUICK_LAYERS.map((q) => quickLayerIds(places, catMeta, q));
 
   const panel = (
     <FilterPanel
@@ -625,115 +596,6 @@ function MapView({ places }: { places: PlacesData }) {
           <CloseButton onClick={() => setPanelOpen(false)} />
           {panel}
         </Sheet>
-      )}
-    </div>
-  );
-}
-
-function PointCard({
-  point,
-  meta,
-  onClose,
-  onToggleFound,
-}: {
-  point: PlacePoint;
-  meta: { zh: string; track: boolean; color: string } | undefined;
-  onClose: () => void;
-  onToggleFound: () => void;
-}) {
-  const { found } = useProgress();
-  const [copied, setCopied] = useState(false);
-  const generic = point.n === meta?.zh;
-  const trackable = point.tr ?? meta?.track;
-  const isFound = found.includes(point.k);
-  const safe = point.c === SAFES_CATEGORY && point.d ? parseSafe(point.d) : null;
-  const codes = point.code ? [point.code] : safe && (safe.status === "code" || safe.status === "candidates") ? safe.codes : [];
-
-  function copy(): void {
-    navigator.clipboard?.writeText(codes.join(" / ")).then(
-      () => {
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1500);
-      },
-      () => undefined,
-    );
-  }
-
-  return (
-    <div className="point-card enter" role="dialog" aria-label={point.n}>
-      <div className="sheet-handle" aria-hidden="true" />
-      <CloseButton onClick={onClose} />
-      <div className="pc-scroll">
-        <div className="pc-top">
-          <span className="pc-tag">
-            <i className="swatch" style={{ background: meta?.color }} />
-            {meta?.zh}
-          </span>
-          {point.a && <span className="muted pc-district">{point.a}</span>}
-        </div>
-        <h3 className="pc-title">{generic ? (point.a ?? point.n) : point.n}</h3>
-        {showEn(point.n, point.e, meta?.zh) && <div className="en">{point.e}</div>}
-        <div className="pc-body">
-          {safe ? (
-            <>
-              {safe.status === "candidates" && <p className="muted fine">{safe.label}</p>}
-              {codes.length > 0 ? (
-                <div className="code-list">
-                  {codes.map((c) => (
-                    <Code key={c}>{c}</Code>
-                  ))}
-                </div>
-              ) : (
-                <span className="status-tag">{safe.label}</span>
-              )}
-              <p className="muted fine">{point.d}</p>
-            </>
-          ) : (
-            point.d && <p className="desc">{point.d}</p>
-          )}
-          {point.h && (
-            <p className="desc">
-              <span className="muted">提示：</span>
-              {point.h}
-            </p>
-          )}
-          {point.cl?.map((c) => (
-            <p key={c} className="desc">
-              <span className="muted">挑战：</span>
-              {c}
-            </p>
-          ))}
-          {!safe && point.code && <Code>{point.code}</Code>}
-          {point.p && (
-            <a href={point.p} target="_blank" rel="noreferrer">
-              查看截图
-            </a>
-          )}
-        </div>
-      </div>
-      {(codes.length > 0 || trackable) && (
-        <div className="pc-actions">
-          {codes.length > 0 && (
-            <button className="btn" onClick={copy}>
-              {copied ? "已复制" : "复制密码"}
-            </button>
-          )}
-          {trackable && (
-            <button
-              className={`btn ${isFound ? "found-btn" : "primary"}`}
-              aria-pressed={isFound}
-              onClick={onToggleFound}
-            >
-              {isFound ? (
-                <>
-                  <Icon name="check" size={18} /> 已找到
-                </>
-              ) : (
-                "标记为已找到"
-              )}
-            </button>
-          )}
-        </div>
       )}
     </div>
   );
