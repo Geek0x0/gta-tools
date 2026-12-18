@@ -4,6 +4,7 @@ import {
   BLOCKED_PREFIXES,
   LARGE_FILE_LIMIT,
   checkResources,
+  parseGitBlobSize,
 } from "./resourceGuard.ts";
 import type { ResourceFile } from "./resourceGuard.ts";
 
@@ -137,5 +138,33 @@ describe("checkResources", () => {
   it("matches POSIX paths regardless of separator style", () => {
     expect(checkResources([file("public\\img\\a.webp")])).toHaveLength(1);
     expect(checkResources([file("./public/data/places.json", 4 * MIB)])).toEqual([]);
+  });
+});
+
+describe("parseGitBlobSize", () => {
+  it("parses git cat-file -s output", () => {
+    expect(parseGitBlobSize("12\n")).toBe(12);
+    expect(parseGitBlobSize("0")).toBe(0);
+    expect(parseGitBlobSize(" 1048576 \n")).toBe(1_048_576);
+  });
+
+  it("fails closed for any value that is not a non-negative safe integer", () => {
+    for (const stdout of [
+      "",
+      "\n",
+      "abc",
+      "12.5",
+      "-1",
+      "1e6",
+      "NaN",
+      "Infinity",
+      "12 34",
+      // Beyond Number.MAX_SAFE_INTEGER.
+      "9007199254740993",
+    ]) {
+      expect(() => parseGitBlobSize(stdout), `accepted: ${JSON.stringify(stdout)}`).toThrow(
+        /invalid git blob size/i,
+      );
+    }
   });
 });

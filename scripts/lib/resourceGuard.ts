@@ -74,6 +74,22 @@ function globToRegExp(pattern: string): RegExp {
 
 const ALLOWED_MATCHERS = ALLOWED_PATHS.map(globToRegExp);
 
+/**
+ * Parses `git cat-file -s` output, failing closed on anything that is not a
+ * non-negative safe integer. git prints a plain decimal byte count.
+ */
+export function parseGitBlobSize(stdout: string): number {
+  const text = stdout.trim();
+  if (!/^\d+$/.test(text)) {
+    throw new Error(`invalid git blob size: ${JSON.stringify(stdout)}`);
+  }
+  const size = Number(text);
+  if (!Number.isSafeInteger(size) || size < 0) {
+    throw new Error(`invalid git blob size: ${JSON.stringify(stdout)}`);
+  }
+  return size;
+}
+
 function normalizePath(path: string): string {
   const normalized = path.replaceAll("\\", "/");
   return normalized.startsWith("./") ? normalized.slice(2) : normalized;
