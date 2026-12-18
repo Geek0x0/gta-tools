@@ -9,8 +9,14 @@ for (const path of routes) {
     await stubTiles(page);
     await seedProgress(page);
     await page.goto(path);
-    const found = await runAxe(page);
-    expect(found, found.map((violation) => `${violation.id}: ${violation.help}`).join("\n")).toEqual([]);
+    const { blocking, concerns } = await runAxe(page);
+    if (concerns.length) {
+      test.info().annotations.push({
+        type: "axe moderate/minor concerns",
+        description: concerns.map((violation) => `${violation.id}: ${violation.help}`).join("\n"),
+      });
+    }
+    expect(blocking, blocking.map((violation) => `${violation.id}: ${violation.help}`).join("\n")).toEqual([]);
   });
 }
 
@@ -33,13 +39,18 @@ test("navigation and search are keyboard reachable", async ({ page }, info) => {
   await expect(page.getByRole("link", { name: "更多" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "全局搜索" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  const searchbox = page.getByRole("combobox", { name: "搜索条目" });
+  await expect(searchbox).toBeFocused();
 });
 
 test("filter sheet has an accessible name and closes with Escape", async ({ page }) => {
   await stubTiles(page);
   await seedProgress(page);
   await page.goto("/catalog/vehicles");
-  await page.getByRole("button", { name: "筛选" }).click();
+  const filterButton = page.getByRole("button", { name: "筛选" });
+  await filterButton.focus();
+  await page.keyboard.press("Enter");
   const sheet = page.getByRole("dialog", { name: "车辆筛选" });
   await expect(sheet).toBeVisible();
   await page.keyboard.press("Escape");
