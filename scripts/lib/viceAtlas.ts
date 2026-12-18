@@ -47,14 +47,14 @@ const TYPE_GROUP_DEFS: VehicleTypeGroup[] = [
   },
 ];
 
-const COLLECTION_TYPES: CollectionTypeOption[] = [
+const COLLECTION_TYPES: readonly CollectionTypeOption[] = Object.freeze([
   { id: "all", label: "全部" },
   { id: "rare", label: "稀有" },
   { id: "limited", label: "限定" },
   { id: "easter_egg", label: "彩蛋" },
   { id: "gang", label: "帮派据点" },
   { id: "street", label: "普通车" },
-];
+]);
 
 function isBase(vehicle: Vehicle): boolean {
   return vehicle.cat === "street" || vehicle.alsoBase === true;
@@ -206,7 +206,7 @@ export function buildViceAtlasVehicles(snapshot: ViceAtlasSnapshot): VehiclesDat
   return {
     types: typeGroups.flatMap((group) => group.types),
     typeGroups,
-    collectionTypes: COLLECTION_TYPES,
+    collectionTypes: COLLECTION_TYPES.map((option) => ({ ...option })),
     vehicles,
   };
 }

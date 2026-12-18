@@ -2712,6 +2712,17 @@ svg.row-pin,
   text-align: center;
 }
 
+.vehicle-source {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.vehicle-source a {
+  color: var(--muted);
+}
+
 .vehicle-detail {
   position: sticky;
   top: 16px;

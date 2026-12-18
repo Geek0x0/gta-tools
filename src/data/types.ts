@@ -209,7 +209,7 @@ export interface Vehicle {
   alsoBase?: boolean;
   types: string[];
   style?: string;
-  /** Image filename under /img/vehicles/; undefined for street-surfer. */
+  /** Image filename under /img/vehicles/; undefined when no source or fallback image resolves (e.g. street-surfer). */
   pic?: string;
   realModel?: {
     name: string;

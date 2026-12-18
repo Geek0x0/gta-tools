@@ -147,6 +147,34 @@ describe("committed public/data", () => {
     expect(vehicles.types).toHaveLength(19);
     expect(vehicles.vehicles.filter((v) => v.pic).length).toBe(593);
     expect(vehicles.vehicles.find((v) => v.id === "street-surfer")?.pic).toBeUndefined();
+
+    const perType: Record<string, number> = {};
+    for (const vehicle of vehicles.vehicles) {
+      for (const type of vehicle.types) {
+        perType[type] = (perType[type] ?? 0) + 1;
+      }
+    }
+    expect(perType).toEqual({
+      超跑: 35,
+      跑车: 26,
+      轿跑: 48,
+      肌肉车: 75,
+      轿车: 45,
+      SUV: 43,
+      越野: 17,
+      皮卡: 44,
+      厢式车: 25,
+      房车: 6,
+      卡车: 12,
+      运输车: 6,
+      作业车: 29,
+      应急车: 7,
+      军用: 8,
+      摩托: 73,
+      自行车: 13,
+      水上: 49,
+      飞行: 33,
+    });
   });
 
   it("does not add visible duplicate coordinate groups", async () => {

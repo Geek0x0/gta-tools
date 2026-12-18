@@ -8,6 +8,8 @@ import type { CollectionType, PlacesData, Vehicle } from "../data/types";
 import { vehicleTarget } from "../lib/catalogMap";
 import type { MapTarget } from "../lib/catalogMap";
 import { loadVehicles, useAsync } from "../lib/data";
+import { priceRange } from "../lib/format";
+import { safeExternalUrl } from "../lib/links";
 import { useNavState } from "../lib/navState";
 import {
   cardTags,
@@ -49,6 +51,17 @@ function relatedVehicles(vehicle: Vehicle, families: Map<string, Vehicle[]>, all
   return [];
 }
 
+function quoteRows(vehicle: Vehicle): { label: string; value: string }[] {
+  const rows: { label: string; value: string }[] = [];
+  if (vehicle.sell_range?.length) rows.push({ label: "出售价", value: priceRange(vehicle.sell_range) });
+  if (vehicle.reg?.length) rows.push({ label: "登记价", value: priceRange(vehicle.reg) });
+  if (vehicle.chan) rows.push({ label: "渠道", value: vehicle.chan });
+  if (vehicle.tracker) rows.push({ label: "追踪器", value: vehicle.tracker });
+  return rows;
+}
+
+const SOURCE_URL = "https://vice-atlas-c9b.pages.dev/cars/";
+
 function VehicleDetail({
   vehicle,
   related,
@@ -74,6 +87,9 @@ function VehicleDetail({
   addStat("强度", vehicle.strength);
   addStat("沥青操控", vehicle.asphaltHandling);
   addStat("越野操控", vehicle.offroadHandling);
+  const quoteFields = quoteRows(vehicle);
+  const tipUrl = safeExternalUrl(vehicle.findTip?.url);
+  const mapUrl = safeExternalUrl(vehicle.findTip?.mapUrl);
 
   return (
     <>
@@ -98,6 +114,19 @@ function VehicleDetail({
             </div>
           ))}
         </div>
+      )}
+      {quoteFields.length > 0 && (
+        <section className="vehicle-detail-section">
+          <h3>报价</h3>
+          <div className="vehicle-stats">
+            {quoteFields.map((quote) => (
+              <div key={quote.label} className="vehicle-stat">
+                <span className="muted fine">{quote.label}</span>
+                <span className="num">{quote.value}</span>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
       {vehicle.realModel && (
         <section className="vehicle-detail-section">
@@ -131,16 +160,16 @@ function VehicleDetail({
               ))}
             </ol>
           )}
-          {vehicle.findTip.url && (
+          {tipUrl && (
             <p>
-              <a href={vehicle.findTip.url} target="_blank" rel="noreferrer">
+              <a href={tipUrl} target="_blank" rel="noopener noreferrer">
                 查看提示来源
               </a>
             </p>
           )}
-          {vehicle.findTip.mapUrl && (
+          {mapUrl && (
             <p>
-              <a href={vehicle.findTip.mapUrl} target="_blank" rel="noreferrer">
+              <a href={mapUrl} target="_blank" rel="noopener noreferrer">
                 查看地图
               </a>
             </p>
@@ -237,6 +266,10 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
     showFeatured && featuredCandidates.length > 0 ? featuredCandidates[featuredIndex % featuredCandidates.length] : null;
   const visibleRows = rows.slice(0, limit);
   const typeOptions = [ALL_TYPE, ...data.types.slice(0, 3).map((item) => ({ id: item, label: item }))];
+  if (type !== ALL_TYPE.id && !typeOptions.some((option) => option.id === type)) {
+    typeOptions.push({ id: type, label: type });
+  }
+  const sourceUrl = safeExternalUrl(SOURCE_URL);
   const collectionOptions = data.collectionTypes.map((item) => ({
     id: item.id,
     label: item.label,
@@ -382,6 +415,17 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
           <button className="btn wide" onClick={more}>
             加载更多
           </button>
+        )}
+
+        {sourceUrl && (
+          <footer className="vehicle-source">
+            <span className="muted fine">
+              数据来源：
+              <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+                罪城车库
+              </a>
+            </span>
+          </footer>
         )}
       </div>
 

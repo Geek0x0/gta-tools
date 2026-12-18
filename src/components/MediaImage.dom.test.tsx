@@ -45,6 +45,15 @@ describe("MediaImage DOM", () => {
     expect(screen.getByText("本地备用")).toBeTruthy();
   });
 
+  it("renders a custom fallback node for an empty src without waiting for an error", () => {
+    const { container } = render(
+      <MediaImage src="" fallback={<span className="custom-fallback">本地备用</span>} />,
+    );
+
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByText("本地备用")).toBeTruthy();
+  });
+
   it("switches to fallbackSrc on primary error and shows the placeholder if it also fails", () => {
     const { container } = render(<MediaImage src="/img/primary.webp" fallbackSrc="/img/local.webp" />);
     fireEvent.error(container.querySelector("img")!);

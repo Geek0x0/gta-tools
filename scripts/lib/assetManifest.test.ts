@@ -121,7 +121,11 @@ describe("assetManifest", () => {
 
   it("requires every duplicate-en variant and handles nested {J, L} clothing records", async () => {
     const root = await makeRoot();
-    await put(root, "data/vehicles.json", JSON.stringify({ classes: {}, vehicles: [] }));
+    await put(
+      root,
+      "data/vehicles.json",
+      JSON.stringify({ types: [], typeGroups: [], collectionTypes: [], vehicles: [] }),
+    );
     await put(root, "data/weapons.json", JSON.stringify({ weapons: [], equipment: [] }));
     await put(root, "data/animals.json", JSON.stringify({ animals: [] }));
     await put(
