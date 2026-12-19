@@ -148,7 +148,8 @@ describe("MorePage import dialog", () => {
     const importButton = screen.getByRole("button", { name: "导入进度" });
 
     uploadJson(JSON.stringify({ app: "gta-tools", version: 1, found: ["f1"], owned: ["o1"] }));
-    await screen.findByRole("dialog", { name: "确认导入进度" });
+    const dialog = await screen.findByRole("dialog", { name: "确认导入进度" });
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
 
     fireEvent.keyDown(document, { key: "Escape" });
 
