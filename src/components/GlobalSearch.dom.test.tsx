@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SearchIndexData } from "../data/types";
@@ -129,6 +129,7 @@ describe("GlobalSearch", () => {
 
     typeQuery("e");
     await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+    await act(async () => {});
     const input = screen.getByRole("combobox");
     expect(input.getAttribute("aria-activedescendant")).toBe("global-search-option-0");
 
