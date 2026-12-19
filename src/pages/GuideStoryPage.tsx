@@ -99,7 +99,7 @@ export function GuideStoryPage() {
                             {new URL(s.url).hostname.replace(/^www\./, "")}
                           </a>
                         ) : (
-                          <span className="guide-note-id">{s.noteId}</span>
+                          <span className="guide-note-id" title={`笔记 ID：${s.noteId}`}>小红书</span>
                         )}
                       </span>
                     ))}

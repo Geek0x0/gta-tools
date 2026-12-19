@@ -22,13 +22,15 @@ function formatRange(done: number, target: number, unit: PlatinumUnit): string {
 function PlatinumRow({ req, state, manual }: { req: PlatinumRequirement; state: PlatinumRowState; manual: number | undefined }) {
   const en = showEn(req.zh, req.en);
   const isAuto = Boolean(req.auto);
+  const isMoney = req.unit === "money";
   const input = (
     <input
       className="platinum-input"
       type="number"
       min={0}
       max={req.target}
-      step={req.unit === "money" ? 1000 : 1}
+      step={isMoney ? 1000 : 1}
+      placeholder={isMoney ? "已完成金额" : "已完成数量"}
       aria-label={`${req.zh}手动进度`}
       value={manual ?? ""}
       onChange={(e) => setPlatinumManual(req.id, Number(e.target.value || 0), req.target)}
@@ -51,7 +53,7 @@ function PlatinumRow({ req, state, manual }: { req: PlatinumRequirement; state: 
       </div>
       <span className="num platinum-count">
         {isAuto
-          ? `自动 ${formatValue(state.autoDone, req.unit)}/${formatValue(req.target, req.unit)}`
+          ? `${formatValue(state.autoDone, req.unit)}/${formatValue(req.target, req.unit)}`
           : formatRange(state.done, req.target, req.unit)}
       </span>
       <span className="badge">{isAuto ? "自动" : "手动"}</span>

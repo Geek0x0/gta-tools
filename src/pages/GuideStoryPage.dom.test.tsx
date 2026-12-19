@@ -78,6 +78,13 @@ describe("GuideStoryPage", () => {
     expect(screen.getByText("提示内容一")).toBeTruthy();
   });
 
+  it("shows a source label instead of the raw note id", () => {
+    renderPage();
+    const label = screen.getAllByText("小红书")[0];
+    expect(label.getAttribute("title")).toContain("note-1");
+    expect(screen.queryByText("note-1")).toBeNull();
+  });
+
   it("keeps story content when the guide loader fails", () => {
     state.errors.guide = true;
     renderPage();

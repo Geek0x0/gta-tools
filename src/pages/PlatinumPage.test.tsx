@@ -37,7 +37,8 @@ it("renders 35 rows in three groups and a 0/35 hero", async () => {
   const moneyRow = screen.getByLabelText("销赃：毒品手动进度").closest('[data-testid="platinum-row"]')!;
   expect(moneyRow.textContent).toContain("$0 / $100,000");
   const stuntsRow = screen.getByLabelText("飞车特技手动进度").closest('[data-testid="platinum-row"]')!;
-  expect(stuntsRow.textContent).toContain("0/300");
+  expect(stuntsRow.querySelector(".platinum-count")!.textContent).toBe("0/300");
+  expect(stuntsRow.textContent).not.toContain("自动 0/300");
 });
 
 it("shows overall percent, the reference note, and auto-row presentation", async () => {
@@ -48,7 +49,8 @@ it("shows overall percent, the reference note, and auto-row presentation", async
 
   const stuntsInput = screen.getByLabelText("飞车特技手动进度");
   const stuntsRow = stuntsInput.closest('[data-testid="platinum-row"]')!;
-  expect(stuntsRow.textContent).toContain("自动 0/300");
+  expect(stuntsRow.querySelector(".platinum-count")!.textContent).toBe("0/300");
+  expect(stuntsRow.textContent).not.toContain("自动 0/300");
   const details = stuntsInput.closest("details");
   expect(details).toBeTruthy();
   expect((details as HTMLDetailsElement).open).toBe(false);
