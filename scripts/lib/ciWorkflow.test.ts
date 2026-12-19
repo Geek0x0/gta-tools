@@ -180,6 +180,18 @@ describe("CI workflows", () => {
     expectOrder(ci, ["npm run test:coverage", "npm run test:e2e", "npm run build"]);
   });
 
+  it("pins the visual baseline environment and installs Noto CJK fonts", () => {
+    expect(ci).toContain("runs-on: ubuntu-24.04");
+    expect(ci).not.toContain("runs-on: ubuntu-latest");
+    const fontStep = step(ci, "fonts-noto-cjk");
+    expect(fontStep).toContain("sudo apt-get install -y fonts-noto-cjk");
+    expectOrder(ci, [
+      "npx playwright install --with-deps chromium",
+      "fonts-noto-cjk",
+      "npm run test:e2e",
+    ]);
+  });
+
   it("uploads coverage and Playwright failure artifacts", () => {
     expect(ci).toContain("name: coverage");
     expect(ci).toContain("path: coverage/");

@@ -40,6 +40,7 @@ Thresholds are a ratchet: only raise them, following measured coverage rounded d
 - Use fixed `zh-CN` locale, UTC timezone, dark color scheme, reduced motion, and device scale factor 1.
 - Intercept external network requests, including HD PMTiles, aerial tiles, and third-party images. Replace tiles with inline 1×1 PNG data; do not add binary fixtures.
 - Keep default map base set to aerial and assert map readiness through `.map[data-map-ready="1"]`, not fixed sleeps.
+- Generate visual baselines on Ubuntu 24.04 with `fonts-noto-cjk` installed. The app's body font stack resolves to `Noto Sans CJK SC`; without that package, Chromium falls back to a different CJK font and screenshot text rendering changes. CI pins `runs-on: ubuntu-24.04` and installs `fonts-noto-cjk` before running Playwright. Changing the runner OS or CJK font package requires regenerating and reviewing baselines in the same PR.
 
 ## Visual baseline updates
 
