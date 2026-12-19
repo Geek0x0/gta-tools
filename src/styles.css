@@ -718,6 +718,22 @@ button {
   font-size: var(--fs-small);
 }
 
+.card-set-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.card-set-summary .progress {
+  flex: 1 1 120px;
+  margin-top: 0;
+}
+
 .hub-side {
   min-width: 72px;
   text-align: right;

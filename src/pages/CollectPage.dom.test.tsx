@@ -45,15 +45,42 @@ const mocks = vi.hoisted(() => {
     points,
     treasureCategories: treasure.map(([id]) => id),
   };
+  const cardPlaces: PlacesData = {
+    snapshot: "2026-12-16",
+    groups: [
+      {
+        id: "collectible_cards",
+        en: "Collectible Cards",
+        zh: "收集卡",
+        color: "#111111",
+        defaultOn: false,
+        categories: [
+          { id: "cards-a", en: "Cards A", zh: "红心杰克舞者", count: 2, track: true },
+          { id: "cards-b", en: "Cards B", zh: "洛圣都群星队", count: 2, track: true },
+        ],
+      },
+    ],
+    points: ["cards-a-0", "cards-a-1", "cards-b-0", "cards-b-1"].map((k) => ({
+      k,
+      c: k.slice(0, -2),
+      n: k,
+      x: 0,
+      y: 0,
+      s: "gtavimap" as const,
+    })),
+    treasureCategories: [],
+  };
   return {
     places,
+    cardPlaces,
+    active: places,
     found: ["keypad_doors-0", "native_keypad_safes-0", "native_stunt_jumps-0"],
   };
 });
 
 vi.mock("../lib/data", () => ({
   loadPlaces: vi.fn(),
-  useAsync: () => ({ data: mocks.places, error: false, loading: false, retry: () => {} }),
+  useAsync: () => ({ data: mocks.active, error: false, loading: false, retry: () => {} }),
 }));
 
 vi.mock("../lib/store", async (importOriginal) => {
@@ -73,6 +100,7 @@ function renderCategory(path: string) {
 }
 
 beforeEach(() => {
+  mocks.active = mocks.places;
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -86,6 +114,32 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("CollectPage", () => {
+  it("shows card set completion summary and completed badges", () => {
+    const originalFound = [...mocks.found];
+    mocks.active = mocks.cardPlaces;
+    mocks.found.splice(0, mocks.found.length, "cards-a-0", "cards-a-1", "cards-b-0");
+    try {
+      render(
+        <MemoryRouter>
+          <CollectPage />
+        </MemoryRouter>,
+      );
+
+      expect(screen.getByText("已集齐 1/2 套")).toBeTruthy();
+      const summary = screen.getByTestId("card-set-summary");
+      expect(summary.querySelector(".progress")).toBeTruthy();
+
+      const completeRow = screen.getByRole("link", { name: /红心杰克舞者/ });
+      expect(within(completeRow).getByText("已集齐")).toBeTruthy();
+
+      const incompleteRow = screen.getByRole("link", { name: /洛圣都群星队/ });
+      expect(within(incompleteRow).queryByText("已集齐")).toBeNull();
+    } finally {
+      mocks.active = mocks.places;
+      mocks.found.splice(0, mocks.found.length, ...originalFound);
+    }
+  });
+
   it("shows treasure progress and the total trackable count", () => {
     render(
       <MemoryRouter>
