@@ -5,6 +5,7 @@ import { Icon } from "../components/icons";
 import { TreasureProgress } from "../components/TreasureProgress";
 import { Chips, Code, HubHero, HubList, HubRow, PageHeader, Progress, SignHeading, SignLabel, Toggle } from "../components/ui";
 import type { PlacePoint, PlacesData } from "../data/types";
+import { cardSetProgress, CARD_SETS_GROUP_ID } from "../lib/cardSets";
 import { loadPlaces, useAsync } from "../lib/data";
 import { useNavState } from "../lib/navState";
 import { foundByCategory, showEn, usePlaceIndex } from "../lib/places";
@@ -25,6 +26,14 @@ function Overview({ places }: { places: PlacesData }) {
   const index = usePlaceIndex(places);
   const counts = useMemo(() => foundByCategory(found, index), [found, index]);
   const treasure = useMemo(() => treasureProgress(places, index, found), [places, index, found]);
+  const cardSets = useMemo(
+    () => cardSetProgress(places, index, found),
+    [places, index, found],
+  );
+  const cardSetsById = useMemo(
+    () => new Map(cardSets.sets.map((set) => [set.id, set])),
+    [cardSets],
+  );
   const groups = places.groups
     .map((g) => ({ g, cats: g.categories.filter((c) => index.trackableByCat.has(c.id)) }))
     .filter((x) => x.cats.length > 0);
@@ -66,6 +75,12 @@ function Overview({ places }: { places: PlacesData }) {
       {groups.map(({ g, cats }) => (
         <section key={g.id}>
           <SignHeading>{g.zh}</SignHeading>
+          {g.id === CARD_SETS_GROUP_ID && cardSets.total > 0 && (
+            <div className="card-set-summary" data-testid="card-set-summary">
+              <span>{`已集齐 ${cardSets.completed}/${cardSets.total} 套`}</span>
+              <Progress value={cardSets.completed} total={cardSets.total} />
+            </div>
+          )}
           <HubList>
             {cats.map((c, i) => {
               const n = counts.get(c.id) ?? 0;
@@ -76,6 +91,7 @@ function Overview({ places }: { places: PlacesData }) {
                   to={`/collect/${c.id}`}
                   index={i}
                   title={c.zh}
+                  sub={cardSetsById.get(c.id)?.complete ? "已集齐" : undefined}
                   value={`${n}/${t}`}
                   progress={{ value: n, total: t }}
                 />
