@@ -9,6 +9,7 @@ import { Logo, Progress } from "./components/ui";
 import { loadProgressIndex, useAsync } from "./lib/data";
 import { summarizeProgress } from "./lib/progress";
 import { useScrollRestore } from "./lib/scroll";
+import { useReplaceOverlayLinks } from "./lib/useBackClose";
 import { useProgress, useStorageError } from "./lib/store";
 
 const MapPage = lazy(() => import("./pages/MapPage").then((m) => ({ default: m.MapPage })));
@@ -92,6 +93,7 @@ function MobileProgress() {
 export function App() {
   const mainRef = useRef<HTMLElement>(null);
   useScrollRestore(mainRef);
+  useReplaceOverlayLinks();
   return (
     <div className="app">
       <nav className="nav">

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { loadSearchIndex, useAsync } from "../lib/data";
 import { decodeSearchIndex, normalizeSearchText, searchEntries } from "../lib/search";
 import { ErrorState, LoadingState } from "./AsyncState";
+import { useBackClose, overlayOnTop } from "../lib/useBackClose";
 import { Icon } from "./icons";
 
 const QUICK_LINKS: { label: string; route: string }[] = [
@@ -78,9 +79,11 @@ export function GlobalSearch() {
     setActive(0);
   }, []);
 
+  useBackClose(open, close);
+
   const go = useCallback(
     (route: string) => {
-      navigate(route);
+      navigate(route, { replace: overlayOnTop() });
       close();
     },
     [close, navigate],

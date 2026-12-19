@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useInRouterContext } from "react-router";
 import { ErrorState, LoadingState } from "../components/AsyncState";
 import { PageHeader, SignHeading } from "../components/ui";
+import { useBackClose } from "../lib/useBackClose";
 import { loadProgressIndex, useAsync } from "../lib/data";
 import { summarizeProgress, validProgressSets } from "../lib/progress";
 import {
@@ -75,6 +76,7 @@ export function MorePage() {
   const [vcOk, setVcOk] = useState<boolean | null>(null);
   const [lastExport, setLastExport] = useState<string | null>(() => getLastExport());
   const [pendingImport, setPendingImport] = useState<ParsedImport | null>(null);
+  useBackClose(!!pendingImport, () => setPendingImport(null));
   const hasProgress = found.length > 0 || owned.length > 0;
 
   useEffect(() => {

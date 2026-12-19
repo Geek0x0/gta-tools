@@ -506,7 +506,7 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
       )}
 
       {open && mobile && (
-        <Sheet label={vehicleTitle(open)} onClose={closeItem}>
+        <Sheet label={vehicleTitle(open)} onClose={closeItem} backClose={false}>
           <VehicleDetail
             vehicle={open}
             related={related}

@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
 import { priceRange } from "../lib/format";
 import { useNavState } from "../lib/navState";
+import { useBackClose } from "../lib/useBackClose";
 import { Icon } from "./icons";
 
 export function useMediaQuery(query: string): boolean {
@@ -304,14 +305,18 @@ export function Sheet({
   label,
   footer,
   close,
+  backClose = true,
   children,
 }: {
   onClose: () => void;
   label: string;
+  /** Set false for sheets whose open state already lives in the URL. */
+  backClose?: boolean;
   footer?: ReactNode;
   close?: ReactNode;
   children: ReactNode;
 }) {
+  useBackClose(backClose, onClose);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -490,6 +495,7 @@ export function TabLayout({
       {detail && detailOpen && !huge && (
         <Sheet
           onClose={detail.onClose}
+          backClose={false}
           label={detail.label}
           footer={detail.actions}
           close={<CloseButton onClick={detail.onClose} />}

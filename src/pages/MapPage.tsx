@@ -1,7 +1,7 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { PMTiles, leafletRasterLayer } from "pmtiles";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import type { PlacePoint, PlacesData } from "../data/types";
 import { ORIGIN_X, ORIGIN_Y, WORLD_SIZE_PER_PIXEL, landExtent, markerRadius, pmTileAddress } from "../lib/geo";
@@ -12,7 +12,9 @@ import { ErrorState, LoadingState } from "../components/AsyncState";
 import { Icon } from "../components/icons";
 import { PointCard } from "../components/PointCard";
 import { CloseButton, ScrollRow, Sheet, Toggle, useMediaQuery } from "../components/ui";
+import { useBackClose } from "../lib/useBackClose";
 import { TreasureProgress } from "../components/TreasureProgress";
+import { clearTarget, isClear } from "../lib/cardInset";
 import { clusterPoints } from "../lib/cluster";
 import { defaultCats, foundByCategory, showEn, usePlaceIndex } from "../lib/places";
 import type { PlaceIndex } from "../lib/places";
@@ -147,6 +149,8 @@ function MapView({ places }: { places: PlacesData }) {
   const [zoom, setZoom] = useState(1);
   const routeRef = useRef<string[]>([]);
   const markersRef = useRef<L.CircleMarker[]>([]);
+  const flyZoomRef = useRef<number | null>(null);
+  const [focusSeq, setFocusSeq] = useState(0);
 
   const enabledList = useMemo(() => progress.cats ?? defaultCats(places), [progress.cats, places]);
   const enabled = useMemo(() => new Set(enabledList), [enabledList]);
@@ -360,6 +364,7 @@ function MapView({ places }: { places: PlacesData }) {
   }, [zoom]);
 
   const selected = selectedKey ? pointByKey.get(selectedKey) : undefined;
+  useBackClose(!!selected, () => setSelectedKey(null));
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !selected) return;
@@ -379,8 +384,43 @@ function MapView({ places }: { places: PlacesData }) {
     if (!enabled.has(p.c) && !hiddenCats.has(p.c)) setCats([...enabledList, p.c]);
     setSelectedKey(p.k);
     setPanelOpen(false);
-    mapRef.current?.flyTo(L.latLng(p.y, p.x), 6);
+    requestFly();
   }
+
+  function requestFly(): void {
+    flyZoomRef.current = 6;
+    setFocusSeq((n) => n + 1);
+  }
+
+  // Keep the selected point clear of the point card and the top bar, using their rendered boxes.
+  useLayoutEffect(() => {
+    const map = mapRef.current;
+    const wrap = containerRef.current?.parentElement;
+    if (!map || !wrap || !selected) return;
+    const zoom = flyZoomRef.current;
+    flyZoomRef.current = null;
+    const bottom = (sel: string) => {
+      const el = wrap.querySelector<HTMLElement>(sel);
+      return el ? el.offsetTop + el.offsetHeight : 0;
+    };
+    const cardEl = wrap.querySelector<HTMLElement>(".point-card");
+    const size = map.getSize();
+    const o = {
+      size: { x: size.x, y: size.y },
+      top: Math.max(bottom(".map-search"), bottom(".quick")),
+      card: cardEl ? { left: cardEl.offsetLeft, right: cardEl.offsetLeft + cardEl.offsetWidth, top: cardEl.offsetTop } : null,
+    };
+    const ll = L.latLng(selected.y, selected.x);
+    const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const goal = clearTarget(o);
+    if (zoom !== null) {
+      const shift = L.point(goal.x - size.x / 2, goal.y - size.y / 2);
+      map.flyTo(map.unproject(map.project(ll, zoom).subtract(shift), zoom), zoom, { animate });
+    } else {
+      const at = map.latLngToContainerPoint(ll);
+      if (!isClear(at, o)) map.panBy([at.x - goal.x, at.y - goal.y], { animate });
+    }
+  }, [selectedKey, focusSeq]);
 
   useEffect(() => {
     const p = place ? pointByKey.get(place) : undefined;
@@ -405,7 +445,7 @@ function MapView({ places }: { places: PlacesData }) {
     if (collection.points.length === 1) {
       const p = collection.points[0];
       setSelectedKey(p.k);
-      mapRef.current?.flyTo(L.latLng(p.y, p.x), 6);
+      requestFly();
     } else {
       setSelectedKey(null);
       mapRef.current?.fitBounds(
