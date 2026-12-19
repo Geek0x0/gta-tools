@@ -191,14 +191,14 @@ export function MorePage() {
             </div>
           </div>
           {inRouter ? (
-            <Link to="/platinum" className="row">
+            <Link to="/platinum" className="row row-link">
               <div className="grow">
                 白金 100% 清单<div className="muted">35 项完整清单，自动同步可统计项</div>
               </div>
               <span className="num">›</span>
             </Link>
           ) : (
-            <a href="/platinum" className="row">
+            <a href="/platinum" className="row row-link">
               <div className="grow">
                 白金 100% 清单<div className="muted">35 项完整清单，自动同步可统计项</div>
               </div>

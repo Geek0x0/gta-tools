@@ -284,7 +284,19 @@ button {
   flex-wrap: wrap;
   gap: 2px 16px;
   margin: 0;
-  padding-left: 18px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.first-run-tips li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.first-run-tips li::before {
+  content: "\2022";
+  position: absolute;
+  left: 2px;
 }
 
 .first-run-tips-dismiss {
@@ -410,6 +422,10 @@ button {
   color: var(--text);
   font-size: var(--fs-3);
   outline: none;
+}
+
+.search-bar:focus-within {
+  box-shadow: inset 0 0 0 2px var(--sun);
 }
 
 .search-input::placeholder {
@@ -560,10 +576,12 @@ button {
     min-height: 48px;
     padding: 0 10px 0 20px;
     font-size: var(--fs-2);
+    white-space: nowrap;
   }
 
   .search-trigger-key {
     display: inline;
+    white-space: nowrap;
     margin-left: auto;
   }
 }
@@ -983,6 +1001,7 @@ button {
   color: var(--muted);
   border: 1px solid var(--line);
   border-radius: 3px;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -1917,13 +1936,14 @@ a.row-pin:focus-visible {
   font: inherit;
 }
 
-.leaflet-bar {
+/* doubled .leaflet-container beats leaflet.css (loaded after this file) incl. .leaflet-touch .leaflet-bar a:first-child */
+.leaflet-container.leaflet-container .leaflet-bar {
   border: 0;
   box-shadow: none;
 }
 
-.leaflet-bar a,
-.leaflet-bar a:hover {
+.leaflet-container.leaflet-container .leaflet-bar a,
+.leaflet-container.leaflet-container .leaflet-bar a:hover {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1937,11 +1957,16 @@ a.row-pin:focus-visible {
   font-size: var(--fs-4);
 }
 
-.leaflet-bar a + a {
+.leaflet-container.leaflet-container.leaflet-container .leaflet-bar a:first-child,
+.leaflet-container.leaflet-container.leaflet-container .leaflet-bar a:last-child {
+  border-radius: var(--radius);
+}
+
+.leaflet-container.leaflet-container .leaflet-bar a + a {
   margin-top: 4px;
 }
 
-.leaflet-bar a.leaflet-disabled {
+.leaflet-container.leaflet-container .leaflet-bar a.leaflet-disabled {
   color: var(--muted);
   opacity: 0.5;
 }
@@ -1977,18 +2002,18 @@ a.row-pin:focus-visible {
   cursor: default;
 }
 
-.leaflet-bar a.leaflet-disabled,
-.leaflet-bar a.leaflet-disabled:hover {
+.leaflet-container.leaflet-container .leaflet-bar a.leaflet-disabled,
+.leaflet-container.leaflet-container .leaflet-bar a.leaflet-disabled:hover {
   background: rgba(18, 21, 40, 0.92);
   color: rgba(242, 239, 233, 0.4);
   cursor: default;
 }
 
-.leaflet-right .leaflet-control {
+.leaflet-container.leaflet-container .leaflet-right .leaflet-control {
   margin-right: 12px;
 }
 
-.leaflet-bottom .leaflet-control {
+.leaflet-container.leaflet-container .leaflet-bottom .leaflet-control {
   margin-bottom: 48px;
 }
 
@@ -2280,7 +2305,7 @@ a.row-pin:focus-visible {
     order: 0;
     flex-direction: column;
     align-items: stretch;
-    width: 112px;
+    width: 128px;
     flex: none;
     border-top: 0;
     border-right: 1px solid var(--line);
@@ -2307,6 +2332,7 @@ a.row-pin:focus-visible {
     font-size: var(--fs-4);
     font-weight: 700;
     line-height: 1.2;
+    white-space: nowrap;
   }
 
   .rail-caption {
@@ -2314,7 +2340,7 @@ a.row-pin:focus-visible {
   }
 
   .storage-warning {
-    left: 112px;
+    left: 128px;
     bottom: 0;
   }
 
