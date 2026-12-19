@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { buildAssetManifest, findSourceMarkers, validateAssetManifest, validateAssetReferences } from "./assetManifest.ts";
+import { buildAssetManifest, findSourceMarkers, serializeAssetManifest, validateAssetManifest, validateAssetReferences } from "./assetManifest.ts";
 
 const roots: string[] = [];
 
@@ -44,6 +44,17 @@ async function makeBaseFixture(): Promise<string> {
 }
 
 describe("assetManifest", () => {
+  it("serializes the manifest with a trailing newline", () => {
+    const manifest = {
+      version: 1 as const,
+      snapshot: "2026-12-16",
+      data: { "places.json": "abc" },
+      images: {},
+      tiles: { count: 0, sha256: "" },
+    };
+    expect(serializeAssetManifest(manifest)).toBe(`${JSON.stringify(manifest)}\n`);
+  });
+
   it("builds data hashes, image/tile digests, and ignores .source markers", async () => {
     const root = await makeBaseFixture();
     const manifest = await buildAssetManifest(root);

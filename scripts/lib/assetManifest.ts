@@ -16,6 +16,10 @@ export interface AssetManifest {
   tiles: AssetDigest;
 }
 
+export function serializeAssetManifest(manifest: AssetManifest): string {
+  return `${JSON.stringify(manifest)}\n`;
+}
+
 function toPosix(path: string): string {
   return path.split(sep).join("/");
 }

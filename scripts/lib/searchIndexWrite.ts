@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { AnimalsData, CatalogData, CheatsData, PlacesData, VehiclesData, WeaponsData } from "../../src/data/types.ts";
+import type { AssetManifest } from "./assetManifest.ts";
+import { serializeAssetManifest } from "./assetManifest.ts";
 import { buildSearchIndex } from "./searchIndex.ts";
 
 export async function writeSearchIndex(root: string): Promise<{ docs: number }> {
@@ -18,8 +20,8 @@ export async function writeSearchIndex(root: string): Promise<{ docs: number }> 
   const body = JSON.stringify(index);
   await writeFile(join(root, "public/data/search-index.json"), body);
   const manifestPath = join(root, "scripts/spec/asset-manifest.json");
-  const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as { data: Record<string, string> };
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as AssetManifest;
   manifest.data["search-index.json"] = createHash("sha256").update(body).digest("hex");
-  await writeFile(manifestPath, JSON.stringify(manifest));
+  await writeFile(manifestPath, serializeAssetManifest(manifest));
   return { docs: index.docs.length };
 }

@@ -18,7 +18,7 @@ import {
 } from "./lib/aerial.ts";
 import { buildAnimals } from "./lib/animals.ts";
 import type { RawAnimal } from "./lib/animals.ts";
-import { buildAssetManifest } from "./lib/assetManifest.ts";
+import { buildAssetManifest, serializeAssetManifest } from "./lib/assetManifest.ts";
 import { buildCatalog } from "./lib/catalog.ts";
 import type { CatalogTaxonomy } from "./lib/catalog.ts";
 import { buildCheats } from "./lib/cheats.ts";
@@ -153,10 +153,14 @@ async function readSpec<T>(name: string): Promise<T> {
   return JSON.parse(await readFile(join(root, "scripts/spec", name), "utf8")) as T;
 }
 
-async function writeJson(rel: string, value: unknown): Promise<void> {
+async function writeText(rel: string, body: string): Promise<void> {
   const file = join(root, rel);
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, JSON.stringify(value));
+  await writeFile(file, body);
+}
+
+async function writeJson(rel: string, value: unknown): Promise<void> {
+  await writeText(rel, JSON.stringify(value));
 }
 
 async function countFiles(dir: string): Promise<number> {
@@ -645,7 +649,7 @@ async function importAll(): Promise<void> {
   await writeJson("public/data/regions.json", regions);
   await writeJson("public/data/stores.json", stores);
   await writeJson("public/data/search-index.json", buildSearchIndex({ places, catalog, vehicles, weapons, animals, cheats }));
-  await writeJson("scripts/spec/asset-manifest.json", await buildAssetManifest(join(root, "public")));
+  await writeText("scripts/spec/asset-manifest.json", serializeAssetManifest(await buildAssetManifest(join(root, "public"))));
 
   const P = places.points;
   const withField = (f: keyof (typeof P)[number]) => P.filter((p) => f in p).length;

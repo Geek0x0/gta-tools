@@ -29,7 +29,9 @@ describe("writeSearchIndex", () => {
 
     const first = await writeSearchIndex(root);
     const body = await readFile(join(root, "public/data/search-index.json"), "utf8");
-    const manifest = JSON.parse(await readFile(join(root, "scripts/spec/asset-manifest.json"), "utf8"));
+    const manifestRaw = await readFile(join(root, "scripts/spec/asset-manifest.json"), "utf8");
+    expect(manifestRaw.endsWith("\n")).toBe(true);
+    const manifest = JSON.parse(manifestRaw);
     expect(first.docs).toBe(0);
     expect(manifest.data["search-index.json"]).toBe(createHash("sha256").update(body).digest("hex"));
     expect(await writeSearchIndex(root)).toEqual(first);
