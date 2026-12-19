@@ -3,7 +3,7 @@ import { useState } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FiltersProps } from "./ui";
-import { Progress, Paged, TabLayout, Tabs, Toggle, useMediaQuery } from "./ui";
+import { HubRow, Progress, Paged, TabLayout, Tabs, Toggle, useMediaQuery } from "./ui";
 import { stubMatchMedia } from "../test/matchMedia";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -31,6 +31,23 @@ describe("shared UI", () => {
   it("renders progress proportional to value and total", () => {
     render(<Progress value={2} total={4} />);
     expect(document.querySelector(".progress i")?.getAttribute("style")).toContain("50%");
+  });
+
+  it("marks a complete HubRow as done and leaves partial rows alone", () => {
+    render(
+      <MemoryRouter>
+        <HubRow to="/a" index={0} title="A" value="7/7" progress={{ value: 7, total: 7 }} />
+        <HubRow to="/b" index={1} title="B" value="1/5" progress={{ value: 1, total: 5 }} />
+        <HubRow to="/c" index={2} title="C" sub="已集齐" value="2/2" progress={{ value: 2, total: 2 }} />
+      </MemoryRouter>,
+    );
+    const [a, b, c] = Array.from(document.querySelectorAll(".hub-row"));
+    expect(a.classList.contains("done")).toBe(true);
+    expect(a.textContent).toContain("已完成");
+    expect(b.classList.contains("done")).toBe(false);
+    expect(b.textContent).not.toContain("已完成");
+    expect(c.textContent).toContain("已集齐");
+    expect(c.textContent).not.toContain("已完成");
   });
 
   it("toggles a checkbox through label click", () => {

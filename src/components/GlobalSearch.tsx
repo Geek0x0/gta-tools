@@ -272,6 +272,9 @@ export function GlobalSearch() {
                         >
                           <span className="search-option-name">{hit.entry.name}</span>
                           {hit.entry.en ? <span className="search-option-en">{hit.entry.en}</span> : null}
+                          {hit.count > 1 ? (
+                            <span className="search-option-count">×{hit.count}</span>
+                          ) : null}
                           <span className="search-option-group">{hit.entry.group}</span>
                         </div>
                       ))}

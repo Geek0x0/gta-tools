@@ -44,7 +44,6 @@ function PlatinumRow({ req, state, manual }: { req: PlatinumRequirement; state: 
           {en && <span className="muted"> {en}</span>}
         </div>
         {req.note && <div className="muted">{req.note}</div>}
-        <Progress value={Math.min(state.done, req.target)} total={req.target} />
         {isAuto && state.manual > 0 && (
           <div className="muted">
             含手动 {formatValue(state.manual, req.unit)}，当前 {formatRange(state.done, req.target, req.unit)}
@@ -65,6 +64,7 @@ function PlatinumRow({ req, state, manual }: { req: PlatinumRequirement; state: 
       ) : (
         input
       )}
+      <Progress value={Math.min(state.done, req.target)} total={req.target} edge />
     </div>
   );
 }

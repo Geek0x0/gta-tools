@@ -82,6 +82,7 @@ describe("mobile progress entry", () => {
     expect(html).toContain('class="mobile-progress"');
     expect(html).toContain('href="/more"');
     expect(html).toContain('aria-label="查看总进度"');
-    expect(html).toContain("总进度 1/2");
+    expect(html).toContain("50%");
+    expect(html).toContain("已找到 1/2");
   });
 });

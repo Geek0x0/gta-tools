@@ -35,6 +35,16 @@ const FEATURED_IDS = [
   "searing-zombie-bobber",
 ];
 
+function featuredFacts(vehicle: Vehicle): [string, string][] {
+  const facts: [string, string | undefined][] = [
+    ["现实原型", vehicle.realModel && `${vehicle.realModel.name}${vehicle.realModel.zh ? ` · ${vehicle.realModel.zh}` : ""}`],
+    ["位置", vehicle.loc_zh],
+    ["获取条件", vehicle.unlock],
+    ["寻找提示", vehicle.findTip?.title],
+  ];
+  return facts.filter((fact): fact is [string, string] => Boolean(fact[1])).slice(0, 3);
+}
+
 const ALL_TYPE = { id: "all", label: "全部" };
 
 function vehicleImageSrc(vehicle: Vehicle): string {
@@ -399,6 +409,16 @@ export function VehiclesTab({ places }: { places: PlacesData | null }) {
                     </span>
                   ))}
                 </span>
+                {featuredFacts(featured).length > 0 && (
+                  <span className="vehicle-featured-facts">
+                    {featuredFacts(featured).map(([label, value]) => (
+                      <span key={label} className="vehicle-featured-fact">
+                        <span className="muted fine">{label}</span>
+                        <span>{value}</span>
+                      </span>
+                    ))}
+                  </span>
+                )}
               </span>
             </button>
             <button

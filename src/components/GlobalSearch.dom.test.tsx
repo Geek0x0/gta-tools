@@ -104,6 +104,25 @@ describe("GlobalSearch", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("renders duplicate rows once with a count", async () => {
+    loader.impl = async () => ({
+      version: 1,
+      snapshot: "x",
+      docs: [
+        ["p", "车辆起火", "Burning Car", "事故", "/map?a=1", ""],
+        ["p", "车辆起火", "Burning Car", "事故", "/map?a=2", ""],
+      ],
+    });
+    renderPalette();
+    await openPalette();
+    typeQuery("车");
+    const options = await screen.findAllByRole("option");
+    expect(options).toHaveLength(1);
+    expect(options[0].textContent).toContain("×2");
+    fireEvent.click(options[0]);
+    expect(screen.getByTestId("location").textContent).toBe("/map?a=1");
+  });
+
   it("opens with Ctrl+K and navigates with ArrowDown plus Enter", async () => {
     mockFetch();
     renderPalette();

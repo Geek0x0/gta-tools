@@ -325,13 +325,17 @@ function MapView({ places }: { places: PlacesData }) {
     };
     if (clustered) {
       const z = map.getZoom();
-      const input = visible.map(({ p, color }) => ({ k: p.k, x: p.x, y: p.y, color }));
+      const input = visible.map(({ p, color, trackable, found }) => ({ k: p.k, x: p.x, y: p.y, color, found: trackable ? found : undefined }));
       const { clusters, loose } = clusterPoints(input, z);
       for (const c of clusters) {
         const size = clusterSize(c.n);
         const el = document.createElement("div");
         el.className = `cluster-disc num${c.n >= 50 ? " lg" : ""}`;
         el.style.borderColor = c.color;
+        if (c.tracked > 0) {
+          el.style.setProperty("--p", String((c.found / c.tracked) * 100));
+          el.title = `已找到 ${c.found}/${c.tracked}`;
+        }
         el.textContent = String(c.n);
         L.marker(L.latLng(c.y, c.x), {
           icon: L.divIcon({ className: "cluster", html: el, iconSize: [size, size] }),

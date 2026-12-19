@@ -29,6 +29,8 @@ export interface SearchEntry {
 export interface SearchHit {
   entry: SearchEntry;
   score: number;
+  /** Number of matching entries that render identically and collapse into this hit. */
+  count: number;
 }
 
 /**
@@ -63,7 +65,7 @@ export function searchEntries(
   const q = normalizeSearchText(query);
   if (!q || limit <= 0) return [];
 
-  const scored: SearchHit[] = [];
+  const scored: Omit<SearchHit, "count">[] = [];
   for (const entry of entries) {
     const score = entry.hay.startsWith(q) ? 0 : entry.hay.includes(q) ? 1 : -1;
     if (score >= 0) scored.push({ entry, score });
@@ -78,12 +80,22 @@ export function searchEntries(
   );
 
   const hits: SearchHit[] = [];
+  const byKey = new Map<string, SearchHit>();
   const perType = new Map<SearchDocType, number>();
-  for (const hit of scored) {
-    if (hits.length >= limit) break;
-    const taken = perType.get(hit.entry.type) ?? 0;
+  for (const { entry, score } of scored) {
+    const e = entry;
+    const key = JSON.stringify([e.type, e.name, e.en, e.group]);
+    const dup = byKey.get(key);
+    if (dup) {
+      dup.count++;
+      continue;
+    }
+    if (hits.length >= limit) continue;
+    const taken = perType.get(e.type) ?? 0;
     if (taken >= SEARCH_TYPE_CAP) continue;
-    perType.set(hit.entry.type, taken + 1);
+    perType.set(e.type, taken + 1);
+    const hit = { entry, score, count: 1 };
+    byKey.set(key, hit);
     hits.push(hit);
   }
   return hits;

@@ -74,9 +74,17 @@ function MobileProgress() {
   const { data: index } = useAsync(loadProgressIndex);
   const summary = index ? summarizeProgress(found, [], index) : null;
   if (!summary) return null;
+  // floor so it never reads 100% before completion
+  const pct = summary.foundTotal ? Math.floor((summary.found / summary.foundTotal) * 100) : 0;
   return (
-    <Link to="/more" className="mobile-progress" aria-label="查看总进度">
-      总进度 {summary.found}/{summary.foundTotal}
+    <Link
+      to="/more"
+      className="mobile-progress"
+      aria-label="查看总进度"
+      title={`已找到 ${summary.found}/${summary.foundTotal}`}
+    >
+      <span className="num mobile-progress-value">{pct}%</span>
+      <span>进度</span>
     </Link>
   );
 }

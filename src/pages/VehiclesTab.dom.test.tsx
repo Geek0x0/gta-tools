@@ -34,6 +34,7 @@ const fixture: VehiclesData = {
       base: "'96 Pegassi Infernus",
       types: ["超跑"],
       pic: "gold-rope-infernus.webp",
+      realModel: { name: "Ferrari F40", zh: "法拉利 F40" },
       sell_range: [9200, 17160],
       reg: [34750],
       chan: "出售",
@@ -202,6 +203,13 @@ describe("VehiclesTab search, details, and featured map target", () => {
     expect(screen.getByRole("dialog", { name: "金纹炼狱魔" })).toBeTruthy();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "关闭" }));
     expect(screen.queryByRole("dialog", { name: "金纹炼狱魔" })).toBeNull();
+  });
+
+  it("shows the real model on the featured card", () => {
+    const { container } = renderTab();
+    const featured = container.querySelector(".vehicle-featured") as HTMLElement;
+    expect(within(featured).getByText("现实原型")).toBeTruthy();
+    expect(within(featured).getByText("Ferrari F40 · 法拉利 F40")).toBeTruthy();
   });
 
   it("links the featured vehicle to its map target", () => {

@@ -27,9 +27,9 @@ export function PageHeader({ title, sub }: { title: string; sub?: string }) {
   );
 }
 
-export function Progress({ value, total }: { value: number; total: number }) {
+export function Progress({ value, total, edge }: { value: number; total: number; edge?: boolean }) {
   return (
-    <div className="progress">
+    <div className={edge ? "progress progress-edge" : "progress"}>
       <i style={{ width: total ? `${Math.min(100, (value / total) * 100)}%` : 0 }} />
     </div>
   );
@@ -68,8 +68,10 @@ export function HubRow({
   value: ReactNode;
   progress?: { value: number; total: number };
 }) {
+  const done = !!progress && progress.total > 0 && progress.value >= progress.total;
+  sub ??= done ? "已完成" : undefined;
   return (
-    <Link to={to} className="hub-row" style={{ "--i": index } as CSSProperties}>
+    <Link to={to} className={done ? "hub-row done" : "hub-row"} style={{ "--i": index } as CSSProperties}>
       <span className="hub-index num">{String(index + 1).padStart(2, "0")}</span>
       <span className="hub-main">
         <span className="hub-title">{title}</span>
@@ -77,8 +79,8 @@ export function HubRow({
       </span>
       <span className="hub-side">
         <span className="hub-value num">{value}</span>
-        {progress && <Progress {...progress} />}
       </span>
+      {progress && <Progress {...progress} edge />}
     </Link>
   );
 }

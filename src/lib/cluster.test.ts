@@ -36,4 +36,9 @@ describe("clusterPoints", () => {
     expect(clusterPoints([pt("a", 0, 0, "#a"), pt("b", 1, 1, "#b"), pt("c", 2, 2, "#b")], 1).clusters[0].color).toBe("#b");
     expect(clusterPoints([pt("a", 0, 0, "#a"), pt("b", 1, 1, "#b"), pt("c", 2, 2, "#a"), pt("d", 3, 3, "#b")], 1).clusters[0].color).toBe("#a");
   });
+
+  it("counts found among trackable points only", () => {
+    const [c] = clusterPoints([{ ...pt("a", 0, 0), found: true }, { ...pt("b", 1, 1), found: false }, pt("c", 2, 2), { ...pt("d", 3, 3), found: true }], 1).clusters;
+    expect(c).toMatchObject({ n: 4, tracked: 3, found: 2 });
+  });
 });

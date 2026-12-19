@@ -70,4 +70,33 @@ describe("searchEntries", () => {
     expect(hits.filter((hit) => hit.entry.type === "l")).toHaveLength(8);
     expect(hits.filter((hit) => hit.entry.type === "v")).toHaveLength(6);
   });
+
+  it("collapses identical rows into one hit with a count and the first route", () => {
+    const dup = decodeSearchIndex({
+      version: 1,
+      snapshot: "2026-12-16",
+      docs: [
+        doc("p", "车辆起火", "Burning Car", "事故", "/map?a=1"),
+        doc("p", "车辆起火", "Burning Car", "事故", "/map?a=2"),
+        doc("p", "车辆起火", "Burning Car", "其他", "/map?a=3"),
+        doc("c", "车辆起火", "Burning Car", "事故", "/map?a=4"),
+      ],
+    });
+    const hits = searchEntries(dup, "车");
+    expect(hits).toHaveLength(3);
+    const first = hits.find((hit) => hit.entry.group === "事故" && hit.entry.type === "p")!;
+    expect(first.count).toBe(2);
+    expect(first.entry.route).toBe("/map?a=1");
+    expect(hits.filter((hit) => hit.count === 1)).toHaveLength(2);
+  });
+
+  it("counts collapsed hits against the type cap", () => {
+    const docs = [
+      ...Array.from({ length: 20 }, (_, i) => doc("p", "重复", "", "组", `/p${i}`)),
+      ...Array.from({ length: 9 }, (_, i) => doc("p", `重复${i}`, "", "组", `/q${i}`)),
+    ];
+    const hits = searchEntries(decodeSearchIndex({ version: 1, snapshot: "x", docs }), "重复");
+    expect(hits).toHaveLength(8);
+    expect(hits[0].count).toBe(20);
+  });
 });

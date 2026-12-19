@@ -138,7 +138,7 @@ button {
 .main > .async-state {
   width: 100%;
   max-width: 1040px;
-  margin: 0 auto;
+  margin: 0 auto 0 max(0px, calc((100% - 1320px) / 2)); /* left edge shared with .page.wide */
   padding: 16px 16px 32px;
 }
 
@@ -329,11 +329,13 @@ button {
 @media (max-width: 899.98px) {
   .nav a.mobile-progress {
     display: flex;
-    flex: 0 0 auto;
-    padding: 0 8px;
-    color: var(--text);
+  }
+
+  .mobile-progress-value {
+    height: 22px;
+    font-size: var(--fs-3);
+    line-height: 22px;
     letter-spacing: 0;
-    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -513,6 +515,11 @@ button {
   font-size: var(--fs-small);
 }
 
+.search-option-count {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
 .search-option-group {
   margin-left: auto;
   color: var(--muted);
@@ -616,12 +623,13 @@ button {
 .page {
   width: 100%;
   max-width: 1040px;
-  margin: 0 auto;
+  margin: 0 auto 0 max(0px, calc((100% - 1320px) / 2)); /* left edge shared with .page.wide */
   padding: 16px 16px 32px;
 }
 
 .page.wide {
   max-width: 1320px;
+  margin-inline: auto;
 }
 
 .hub {
@@ -712,6 +720,7 @@ button {
 }
 
 .hub-row {
+  position: relative;
   display: grid;
   grid-template-columns: 40px 1fr auto;
   align-items: center;
@@ -786,6 +795,22 @@ button {
   margin-top: 4px;
   background: var(--line);
   overflow: hidden;
+}
+
+/* the row's own bottom divider acts as the track */
+.row {
+  position: relative;
+}
+
+.progress-edge {
+  position: absolute;
+  inset: auto 0 -1px;
+  margin: 0;
+  background: transparent;
+}
+
+.hub-row.done .hub-value {
+  color: var(--ok);
 }
 
 .progress > i {
@@ -1046,6 +1071,7 @@ button {
 }
 
 .toggle {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1537,10 +1563,6 @@ button {
 .platinum-main {
   flex: 1 1 180px;
   min-width: 0;
-}
-
-.platinum-main .progress {
-  max-width: 220px;
 }
 
 .platinum-count {
@@ -2040,13 +2062,29 @@ a.row-pin:focus-visible {
   justify-content: center;
   width: 100%;
   height: 100%;
-  border: 2px solid var(--text);
+  --rw: 2px;
+  position: relative;
+  border: var(--rw) solid var(--text);
   border-radius: 50%;
   background: rgba(18, 21, 40, 0.92);
   color: var(--text);
   font-size: var(--fs-3);
   font-weight: 700;
   cursor: pointer;
+}
+
+/* found share of the ring, clockwise from 12 o'clock */
+.cluster-disc::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--rw) * -1);
+  padding: var(--rw);
+  border-radius: 50%;
+  background: conic-gradient(var(--ok) calc(var(--p, 0) * 1%), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 
 .region-label span {
@@ -2711,7 +2749,7 @@ a.row-pin:focus-visible {
 }
 
 .cluster-disc {
-  border-width: 1.5px;
+  --rw: 1.5px;
   background: rgba(18, 21, 40, 0.78);
   font-size: var(--fs-1);
 }
@@ -3072,10 +3110,48 @@ svg.row-pin,
   margin-top: 2px;
 }
 
+.vehicle-featured-facts {
+  display: grid;
+  gap: 4px 24px;
+  margin-top: 8px;
+}
+
+.vehicle-featured-fact {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--fs-2, 0.875rem);
+}
+
+.vehicle-featured-fact > .muted {
+  flex: 0 0 4.5em;
+}
+
+.vehicle-featured-fact > span:last-child {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
 .vehicle-featured-next {
-  align-self: flex-end;
-  margin: 0 8px 4px;
+  position: absolute;
+  top: 6px;
+  right: 8px;
   min-height: 32px;
+}
+
+@media (max-width: 599px) {
+  .vehicle-featured-fact:nth-child(n + 2) {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .vehicle-featured-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .vehicle-grid {
@@ -3360,5 +3436,67 @@ svg.row-pin,
 
   .guide-weapon-price {
     margin-left: auto;
+  }
+}
+
+/* mobile touch targets: standalone controls get a 44px hit area (WCAG 2.5.8 target size) */
+@media (max-width: 899.98px) {
+  .text-btn,
+  .back,
+  .input,
+  .btn,
+  .chip,
+  .toggle,
+  .platinum-input,
+  .platinum-extra summary,
+  .filter-btn,
+  .vehicle-type-toggle,
+  .vehicle-featured-next,
+  .disclosure-btn,
+  .fc-chip,
+  .seg button,
+  .fc-icon {
+    min-height: 44px;
+  }
+
+  .row-pin,
+  .filter-btn,
+  .toggle:not(:has(.toggle-label)),
+  .extent-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .row-pin {
+    width: 44px;
+    height: 44px;
+  }
+
+  .extent-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* wider hit area, same visual spacing */
+  .tabs {
+    gap: 2px;
+  }
+
+  .tab {
+    padding: 0 8px;
+  }
+
+  .tab.on::after {
+    left: 8px;
+    right: 8px;
+  }
+
+  .back {
+    min-width: 44px;
+  }
+
+  .fc-chip,
+  .seg button {
+    min-width: 44px;
   }
 }
